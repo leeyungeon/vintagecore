@@ -223,6 +223,40 @@
       return `VC-${ymd}-${rand}`;
     }
 
+    function parseOrderItems(rawItems) {
+      if (!rawItems) return [];
+      if (Array.isArray(rawItems)) return rawItems;
+      try {
+        const parsed = JSON.parse(rawItems);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderItemsListHtml(rawItems) {
+      const items = parseOrderItems(rawItems);
+      if (items.length === 0) {
+        return `<div style="margin-top:0.5rem; padding:0.6rem; background:#f4f1ea; border-radius:4px;"><strong>구매 상품:</strong> 상품 정보 없음</div>`;
+      }
+      const listHtml = items.map(item => `
+        <li>
+          ${item.name || '상품명 없음'}
+          (${item.size || '-'}) -
+          ${Number(item.price || 0).toLocaleString()}원
+        </li>
+      `).join('');
+
+      return `
+        <div style="margin-top:0.5rem; padding:0.6rem; background:#f4f1ea; border-radius:4px;">
+          <strong>구매 상품 (${items.length}개):</strong>
+          <ul style="margin:0.3rem 0 0 1.2rem; font-size:0.95rem;">
+            ${listHtml}
+          </ul>
+        </div>
+      `;
+    }
+
     async function loadProducts() {
       const { data, error } = await supabase.from('products').select('*').order('id', { ascending: true });
       if (!error && Array.isArray(data) && data.length > 0) {
@@ -234,17 +268,28 @@
     async function loadShopBankInfo() {
       const accEl = document.getElementById('shopAccountDisplay');
       const holderEl = document.getElementById('shopHolderDisplay');
+      accEl.innerText = '불러오는 중...';
+      holderEl.innerText = '';
+
       const { data, error } = await supabase
         .from('shop_settings')
         .select('bank_name, account_number, account_holder')
         .eq('id', 1)
         .maybeSingle();
 
-      if (error || !data) {
+      if (error) {
+        console.error('shop_settings 조회 오류:', error);
         accEl.innerText = '계좌 정보를 불러오지 못했습니다.';
-        holderEl.innerText = '관리자에게 문의해 주세요.';
+        holderEl.innerText = `오류: ${error.message}`;
         return;
       }
+
+      if (!data) {
+        accEl.innerText = '등록된 입금 계좌가 없습니다.';
+        holderEl.innerText = 'Supabase shop_settings 테이블에 id=1 행을 추가해 주세요.';
+        return;
+      }
+
       accEl.innerText = `${data.bank_name} ${data.account_number}`;
       holderEl.innerText = `예금주: ${data.account_holder}`;
     }
@@ -484,7 +529,7 @@
       if (!currentUser) return;
       const { data, error } = await supabase
         .from('orders')
-        .select('order_number, total_amount, status, created_at')
+        .select('order_number, total_amount, status, created_at, items')
         .eq('user_id', currentUser.id)
         .order('created_at', { ascending: false });
 
@@ -495,7 +540,8 @@
       container.innerHTML = data.map(o => `
         <div class="order-card">
           <div class="order-num">주문번호: ${o.order_number}</div>
-          <div>결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${o.status}</strong></div>
+          ${renderItemsListHtml(o.items)}
+          <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${o.status}</strong></div>
         </div>
       `).join('');
     };
@@ -529,7 +575,8 @@
           <div class="order-num">주문번호: ${o.order_number}</div>
           <div>주문자: ${o.customer_name} / 연락처: ${o.customer_phone} / 입금자: ${o.depositor_name}</div>
           <div>주소: ${o.customer_address}</div>
-          <div>결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${o.status}</strong></div>
+          ${renderItemsListHtml(o.items)}
+          <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${o.status}</strong></div>
           <div style="margin-top:0.5rem;">
             <select onchange="updateOrderStatus(${o.id}, this.value)">
               ${['입금대기', '입금확인', '배송중', '완료', '취소'].map(st =>
