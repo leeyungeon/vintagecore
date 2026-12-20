@@ -191,7 +191,6 @@
     const SUPABASE_ANON_KEY = "sb_publishable_NLlPfHGMkZz5SbwQpK1TnA_RG4wVrog";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // 기본 상품 데이터 (DB products 테이블이 비어 있을 때 자동 fallback)
     const fallbackProducts = [
       { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "stone-black.jpg" },
       { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M", img: "stone-black.jpg" },
@@ -215,6 +214,7 @@
     let cart = JSON.parse(localStorage.getItem('vc_cart')) || [];
     let currentUser = null;
     let adminProfile = null;
+    let adminCheckError = null;
     let isSyncingAuth = false;
 
     function generateOrderNumber() {
@@ -250,7 +250,9 @@
     }
 
     async function checkAdmin(userId) {
+      adminCheckError = null;
       if (!userId) return null;
+
       const { data, error } = await supabase
         .from('admin_users')
         .select('user_id, admin_name, phone')
@@ -259,6 +261,7 @@
 
       if (error) {
         console.error('admin_users 조회 오류:', error);
+        adminCheckError = error.message;
         return null;
       }
       return data;
@@ -273,6 +276,7 @@
           console.error('세션 조회 오류:', error);
           currentUser = null;
           adminProfile = null;
+          adminCheckError = error.message;
           return;
         }
         currentUser = session?.user ?? null;
@@ -292,9 +296,10 @@
       const logoutBtn = document.getElementById('logoutBtn');
 
       if (currentUser) {
+        const baseName = currentUser.user_metadata?.name || currentUser.email;
         status.innerText = adminProfile
           ? `어드민: ${adminProfile.admin_name}`
-          : (currentUser.user_metadata?.name || currentUser.email);
+          : (adminCheckError ? `${baseName} (어드민 확인오류: ${adminCheckError})` : baseName);
         authBtn.style.display = 'none';
         loginOpenBtn.style.display = 'none';
         myOrdersNavBtn.style.display = 'inline-block';
@@ -312,7 +317,8 @@
 
     window.showSection = function(id) {
       if (id === 'admin' && !adminProfile) {
-        return alert('등록된 관리자 계정만 접근할 수 있습니다.');
+        const detail = adminCheckError ? `\n오류: ${adminCheckError}` : `\n현재 UID: ${currentUser?.id || '없음'}`;
+        return alert(`등록된 관리자 계정만 접근할 수 있습니다.${detail}`);
       }
       document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
       document.getElementById(id).classList.add('active');
@@ -405,7 +411,7 @@
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) return alert(`로그인 실패: ${error.message}`);
       await syncAuthState();
-      alert('로그인되었습니다.');
+      alert(adminProfile ? `관리자(${adminProfile.admin_name})로 로그인되었습니다.` : '로그인되었습니다.');
       window.showSection('shop');
     });
 
@@ -413,6 +419,7 @@
       await supabase.auth.signOut();
       currentUser = null;
       adminProfile = null;
+      adminCheckError = null;
       updateUserUI();
       window.showSection('shop');
     };
@@ -495,7 +502,10 @@
 
     window.openAdminPanel = async function() {
       await syncAuthState();
-      if (!adminProfile) return alert('등록된 관리자 계정이 아닙니다.');
+      if (!adminProfile) {
+        const detail = adminCheckError ? `\n오류: ${adminCheckError}` : `\n현재 UID: ${currentUser?.id || '없음'}`;
+        return alert(`등록된 관리자 계정이 아닙니다.${detail}`);
+      }
       window.showSection('admin');
       await window.loadAdminOrders();
     };
