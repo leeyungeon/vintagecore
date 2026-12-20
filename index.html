@@ -94,7 +94,7 @@
     <div class="notice-box" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
       <h2 id="noticeTitle">📢 VINTAGECORE 이용 공지</h2>
       <div class="notice-content">
-        <p>• 레플리카 제품 특성상 보증및A/S가 불가합니다.</p>
+        <p>• 레플리카 제품 특성상 보증 및 A/S가 불가합니다.</p>
         <p>• 모든 주문은 무통장입금 확인 후 순차적으로 발송됩니다.</p>
         <p>• 아래 필수 확인 항목에 모두 체크하셔야 쇼핑몰에 입장할 수 있습니다.</p>
       </div>
@@ -108,9 +108,9 @@
           <span>[필수] 무통장입금 및 주문 확인 절차를 숙지했습니다.</span>
         </label>
       </div>
-      <p id="noticeWarn" class="notice-warn">본상품들은 레플리카입니다 숙지해주세요.</p>
-     <button id="enterShopBtn" class="btn" onclick="enterShop()" disabled>동의하고 입장하기</button>
-
+      <p id="noticeWarn" class="notice-warn">본 상품들은 레플리카입니다. 모든 항목에 동의해야 입장할 수 있습니다.</p>
+      <button id="enterShopBtn" class="btn" onclick="enterShop()" disabled>동의하고 입장하기</button>
+    </div>
   </div>
 
   <header>
@@ -187,66 +187,64 @@
 
   <script>
     // ========================================================
-    // ★ 여기 아래에 본인의 은행, 계좌번호, 예금주를 입력하세요!
+    // ★ 여기 아래에 본인의 은행, 계좌번호, 예금주를 따옴표("") 안에 입력하세요!
     // ========================================================
     const MY_BANK_INFO = {
       bank: "은행명 입력 (예: 카카오뱅크)",
       accountNumber: "여기에 계좌번호 입력 (예: 3333-00-0000000)",
-      holder: 이윤건
+      holder: "이윤건"
     };
 
-    // 샘플 빈티지 상품 데이터 (사진 파일명을 저장소에 함께 올린 이름과 맞추세요)
+    // 상품 데이터 (사진 파일명을 저장소에 올린 이름과 맞추어 img에 넣으세요)
     const products = [
-    { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S" },
-      { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M" },
-      { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL" },
-      { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "2XL" },
-      { id: 5, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "3XL" },
-      { id: 6, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "S" },
-      { id: 7, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "M" },
-      { id: 8, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "L" },
-      { id: 9, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "XL" },
-      { id: 10, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "2XL" },
-      { id: 11, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "3XL" },
-      { id: 12, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "M" },
-      { id: 13, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "L" },
-      { id: 14, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "XL" },
-      { id: 15, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 80000, size: "2XL" },
-      { id: 16, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 80000, size: "3XL" },
+      { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "" },
+      { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M", img: "" },
+      { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL", img: "" },
+      { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "2XL", img: "" },
+      { id: 5, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "3XL", img: "" },
+      { id: 6, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "S", img: "" },
+      { id: 7, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "M", img: "" },
+      { id: 8, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "L", img: "" },
+      { id: 9, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "XL", img: "" },
+      { id: 10, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "2XL", img: "" },
+      { id: 11, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "3XL", img: "" },
+      { id: 12, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "M", img: "" },
+      { id: 13, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "L", img: "" },
+      { id: 14, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "XL", img: "" },
+      { id: 15, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 80000, size: "2XL", img: "" },
+      { id: 16, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 80000, size: "3XL", img: "" }
     ];
 
     let cart = JSON.parse(localStorage.getItem('vc_cart')) || [];
     let currentUser = JSON.parse(localStorage.getItem('vc_user')) || null;
 
     // 공지 팝업 제어
-    const noticeOverlay = document.getElementById('noticeOverlay');
-    const noticeCheckboxes = document.querySelectorAll('.notice-checkbox');
-    const enterShopBtn = document.getElementById('enterShopBtn');
-    const noticeWarn = document.getElementById('noticeWarn');
-
     function updateNoticeButton() {
-      const allChecked = Array.from(noticeCheckboxes).every(cb => cb.checked);
+      const checkboxes = document.querySelectorAll('.notice-checkbox');
+      const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+      const enterShopBtn = document.getElementById('enterShopBtn');
+      const noticeWarn = document.getElementById('noticeWarn');
+
       enterShopBtn.disabled = !allChecked;
       noticeWarn.style.display = allChecked ? 'none' : 'block';
     }
 
     function openNotice() {
-      noticeOverlay.classList.remove('hidden');
+      document.getElementById('noticeOverlay').classList.remove('hidden');
       document.body.classList.add('modal-open');
       updateNoticeButton();
     }
 
-    noticeCheckboxes.forEach(cb => cb.addEventListener('change', updateNoticeButton));
-
-    enterShopBtn.addEventListener('click', function() {
-      const allChecked = Array.from(noticeCheckboxes).every(cb => cb.checked);
+    function enterShop() {
+      const checkboxes = document.querySelectorAll('.notice-checkbox');
+      const allChecked = Array.from(checkboxes).every(cb => cb.checked);
       if (!allChecked) {
         alert('모든 공지 항목에 체크하셔야 입장할 수 있습니다.');
         return;
       }
-      noticeOverlay.classList.add('hidden');
+      document.getElementById('noticeOverlay').classList.add('hidden');
       document.body.classList.remove('modal-open');
-    });
+    }
 
     function init() {
       renderProducts();
