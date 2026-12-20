@@ -94,23 +94,23 @@
     <div class="notice-box" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
       <h2 id="noticeTitle">📢 VINTAGECORE 이용 공지</h2>
       <div class="notice-content">
-        <p>• 빈티지 제품 특성상 미세한 사용감이나 오염이 있을 수 있습니다.</p>
+        <p>• 레플리카 제품 특성상 보증및A/S가 불가합니다.</p>
         <p>• 모든 주문은 무통장입금 확인 후 순차적으로 발송됩니다.</p>
         <p>• 아래 필수 확인 항목에 모두 체크하셔야 쇼핑몰에 입장할 수 있습니다.</p>
       </div>
       <div class="notice-checks">
         <label class="notice-check-item">
-          <input type="checkbox" class="notice-checkbox">
+          <input type="checkbox" class="notice-checkbox" onchange="updateNoticeButton()">
           <span>[필수] 모든 주문은 무통장입금 확인 후 순차적으로 발송됩니다.</span>
         </label>
         <label class="notice-check-item">
-          <input type="checkbox" class="notice-checkbox">
+          <input type="checkbox" class="notice-checkbox" onchange="updateNoticeButton()">
           <span>[필수] 무통장입금 및 주문 확인 절차를 숙지했습니다.</span>
         </label>
       </div>
       <p id="noticeWarn" class="notice-warn">본상품들은 레플리카입니다 슥지해주세요.</p>
-      <button id="enterShopBtn" class="btn" disabled>동의하고 입장하기</button>
-    </div>
+     <button id="enterShopBtn" class="btn" onclick="enterShop()" disabled>동의하고 입장하기</button>
+
   </div>
 
   <header>
@@ -389,5 +389,14 @@
 
     init();
   </script>
+    function enterShop() {
+  const allChecked = Array.from(document.querySelectorAll('.notice-checkbox')).every(cb => cb.checked);
+  if (!allChecked) {
+    alert('모든 공지 항목에 체크하셔야 입장할 수 있습니다.');
+    return;
+  }
+  document.getElementById('noticeOverlay').classList.add('hidden');
+  document.body.classList.remove('modal-open');
+}
 </body>
 </html>
