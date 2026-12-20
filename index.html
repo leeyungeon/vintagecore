@@ -215,6 +215,7 @@
     let cart = JSON.parse(localStorage.getItem('vc_cart')) || [];
     let currentUser = null;
     let adminProfile = null;
+    let isSyncingAuth = false;
 
     function generateOrderNumber() {
       const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -255,15 +256,31 @@
         .select('user_id, admin_name, phone')
         .eq('user_id', userId)
         .maybeSingle();
-      if (error || !data) return null;
+
+      if (error) {
+        console.error('admin_users 조회 오류:', error);
+        return null;
+      }
       return data;
     }
 
     async function syncAuthState() {
-      const { data: { session } } = await supabase.auth.getSession();
-      currentUser = session?.user ?? null;
-      adminProfile = currentUser ? await checkAdmin(currentUser.id) : null;
-      updateUserUI();
+      if (isSyncingAuth) return;
+      isSyncingAuth = true;
+      try {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (error) {
+          console.error('세션 조회 오류:', error);
+          currentUser = null;
+          adminProfile = null;
+          return;
+        }
+        currentUser = session?.user ?? null;
+        adminProfile = currentUser ? await checkAdmin(currentUser.id) : null;
+      } finally {
+        isSyncingAuth = false;
+        updateUserUI();
+      }
     }
 
     function updateUserUI() {
@@ -521,7 +538,9 @@
       await window.loadAdminOrders();
     };
 
-    supabase.auth.onAuthStateChange(() => { syncAuthState(); });
+    supabase.auth.onAuthStateChange(async () => {
+      await syncAuthState();
+    });
 
     renderCart();
     window.updateNoticeButton();
