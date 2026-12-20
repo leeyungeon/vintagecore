@@ -389,14 +389,5 @@
 
     init();
   </script>
-    function enterShop() {
-  const allChecked = Array.from(document.querySelectorAll('.notice-checkbox')).every(cb => cb.checked);
-  if (!allChecked) {
-    alert('모든 공지 항목에 체크하셔야 입장할 수 있습니다.');
-    return;
-  }
-  document.getElementById('noticeOverlay').classList.add('hidden');
-  document.body.classList.remove('modal-open');
-}
 </body>
 </html>
