@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>로그인 - VINTAGECORE</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background-color: #f4f1ea; color: #2b2927; line-height: 1.6; }
+    header { background: #1e1c1a; color: #f4f1ea; padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    header h1 { letter-spacing: 3px; font-size: 1.5rem; cursor: pointer; }
+    .container { max-width: 480px; margin: 4rem auto; padding: 0 1rem; }
+    .card { background: #fff; padding: 2rem; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    h2 { margin-bottom: 1.5rem; border-bottom: 2px solid #2b2927; padding-bottom: 0.5rem; }
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; margin-bottom: 0.3rem; font-weight: bold; }
+    .form-group input { width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 3px; }
+    .btn { background: #2b2927; color: #fff; border: none; padding: 0.7rem 1.2rem; cursor: pointer; border-radius: 3px; width: 100%; margin-top: 0.5rem; font-size: 1rem; }
+    .btn:hover { background: #47433f; }
+    .btn-outline { background: transparent; color: #2b2927; border: 1px solid #2b2927; margin-top: 0.8rem; }
+    .help-text { margin-top: 1rem; font-size: 0.9rem; color: #666; text-align: center; }
+    .error-msg { color: #b02a2a; font-size: 0.9rem; margin-bottom: 1rem; display: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 onclick="location.href='index.html'">VINTAGECORE</h1>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>로그인</h2>
+      <p id="errorMsg" class="error-msg">이름 또는 전화번호가 일치하지 않습니다.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginName">이름</label>
+          <input type="text" id="loginName" required placeholder="가입한 이름을 입력하세요">
+        </div>
+        <div class="form-group">
+          <label for="loginPhone">전화번호</label>
+          <input type="tel" id="loginPhone" required placeholder="예: 010-0000-0000">
+        </div>
+        <button type="submit" class="btn">로그인</button>
+      </form>
+      <button class="btn btn-outline" onclick="location.href='index.html'">메인 쇼핑몰로 돌아가기</button>
+      <p class="help-text">아직 회원이 아니라면 메인 페이지의 '회원가입'을 먼저 진행해 주세요.</p>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const inputName = document.getElementById('loginName').value.trim();
+      const inputPhone = document.getElementById('loginPhone').value.trim();
+      const errorMsg = document.getElementById('errorMsg');
+      const savedUser = JSON.parse(localStorage.getItem('vc_user'));
+
+      if (!savedUser) {
+        errorMsg.innerText = '저장된 회원 정보가 없습니다. 먼저 회원가입을 진행해 주세요.';
+        errorMsg.style.display = 'block';
+        return;
+      }
+
+      if (savedUser.name === inputName && savedUser.phone === inputPhone) {
+        localStorage.setItem('vc_logged_in', 'true');
+        alert(`${savedUser.name}님, 로그인되었습니다.`);
+        location.href = 'index.html';
+      } else {
+        errorMsg.innerText = '이름 또는 전화번호가 일치하지 않습니다.';
+        errorMsg.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
