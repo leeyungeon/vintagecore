@@ -49,11 +49,15 @@
   </div>
 
   <script>
+    function normalizePhone(phone) {
+      return (phone || '').replace(/[^0-9]/g, '');
+    }
+
     document.getElementById('loginForm').addEventListener('submit', function(e) {
       e.preventDefault();
 
       const inputName = document.getElementById('loginName').value.trim();
-      const inputPhone = document.getElementById('loginPhone').value.trim();
+      const inputPhone = normalizePhone(document.getElementById('loginPhone').value);
       const errorMsg = document.getElementById('errorMsg');
       const savedUser = JSON.parse(localStorage.getItem('vc_user'));
 
@@ -63,7 +67,9 @@
         return;
       }
 
-      if (savedUser.name === inputName && savedUser.phone === inputPhone) {
+      const savedPhone = normalizePhone(savedUser.phone);
+
+      if (savedUser.name === inputName && savedPhone === inputPhone) {
         localStorage.setItem('vc_logged_in', 'true');
         alert(`${savedUser.name}님, 로그인되었습니다.`);
         location.href = 'index.html';
