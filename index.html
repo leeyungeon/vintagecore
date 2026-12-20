@@ -7,9 +7,10 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background-color: #f4f1ea; color: #2b2927; line-height: 1.6; }
-    header { background: #1e1c1a; color: #f4f1ea; padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    header { background: #1e1c1a; color: #f4f1ea; padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
     header h1 { letter-spacing: 3px; font-size: 1.5rem; cursor: pointer; }
-    nav button { background: transparent; color: #f4f1ea; border: 1px solid #f4f1ea; padding: 0.4rem 0.9rem; margin-left: 0.5rem; cursor: pointer; border-radius: 3px; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+    nav button { background: transparent; color: #f4f1ea; border: 1px solid #f4f1ea; padding: 0.4rem 0.8rem; cursor: pointer; border-radius: 3px; }
     nav button:hover { background: #f4f1ea; color: #1e1c1a; }
     .container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
     .section { display: none; background: #fff; padding: 2rem; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
@@ -25,71 +26,28 @@
     .btn-outline { background: transparent; color: #2b2927; border: 1px solid #2b2927; }
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; margin-bottom: 0.3rem; font-weight: bold; }
-    .form-group input { width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 3px; }
+    .form-group input, .form-group select { width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 3px; }
     .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid #eee; }
     .bank-box { background: #f4f1ea; border: 2px dashed #2b2927; padding: 1.5rem; margin: 1.5rem 0; text-align: center; }
     .bank-number { font-size: 1.3rem; font-weight: bold; color: #8c3b2b; margin: 0.5rem 0; }
-    .user-badge { font-size: 0.9rem; margin-right: 1rem; color: #d4c5a9; }
+    .user-badge { font-size: 0.9rem; margin-right: 0.5rem; color: #d4c5a9; }
+    .order-card { border: 1px solid #ddd5c7; background: #faf9f6; padding: 1rem; border-radius: 4px; margin-bottom: 1rem; }
+    .order-num { font-weight: bold; color: #8c3b2b; font-size: 1.05rem; }
 
-    /* 접속 시 뜨는 공지 모달 스타일 */
     body.modal-open { overflow: hidden; }
-    .notice-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 18, 16, 0.82);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 9999;
-    }
+    .notice-overlay { position: fixed; inset: 0; background: rgba(20, 18, 16, 0.82); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 9999; }
     .notice-overlay.hidden { display: none; }
-    .notice-box {
-      background: #fff;
-      color: #2b2927;
-      width: 100%;
-      max-width: 480px;
-      padding: 2rem;
-      border-radius: 8px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
-    }
-    .notice-box h2 { margin-bottom: 1rem; font-size: 1.3rem; }
-    .notice-content {
-      background: #f4f1ea;
-      padding: 1rem;
-      border-radius: 4px;
-      font-size: 0.95rem;
-      margin-bottom: 1.2rem;
-      max-height: 180px;
-      overflow-y: auto;
-    }
+    .notice-box { background: #fff; color: #2b2927; width: 100%; max-width: 480px; padding: 2rem; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+    .notice-content { background: #f4f1ea; padding: 1rem; border-radius: 4px; font-size: 0.95rem; margin-bottom: 1.2rem; max-height: 180px; overflow-y: auto; }
     .notice-content p + p { margin-top: 0.5rem; }
     .notice-checks { margin-bottom: 1.2rem; }
-    .notice-check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 0.5rem;
-      margin-bottom: 0.6rem;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    .notice-check-item input[type="checkbox"] {
-      margin-top: 0.25rem;
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-    .notice-warn {
-      color: #8c3b2b;
-      font-size: 0.85rem;
-      margin-bottom: 0.5rem;
-      text-align: center;
-    }
+    .notice-check-item { display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.6rem; font-size: 0.95rem; cursor: pointer; }
+    .notice-warn { color: #8c3b2b; font-size: 0.85rem; margin-bottom: 0.5rem; text-align: center; }
   </style>
 </head>
 <body class="modal-open">
 
-  <!-- 접속 시 무조건 먼저 뜨는 공지 팝업 -->
+  <!-- 공지 모달 -->
   <div id="noticeOverlay" class="notice-overlay">
     <div class="notice-box" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
       <h2 id="noticeTitle">📢 VINTAGECORE 이용 공지</h2>
@@ -97,7 +55,7 @@
         <p>• 레플리카 제품 특성상 보증 및 A/S가 불가합니다.</p>
         <p>• 직구대행 특성상 배송은 2달안으로 소요됩니다.</p>
         <p>• 아래 필수 확인 항목에 모두 체크하셔야 쇼핑몰에 입장할 수 있습니다.</p>
-        <p>• 문의또는 배송조희는 카톡id:vintage_core로 문의 부탁드립니다.</p>
+        <p>• 문의 또는 배송조회는 카톡 id: vintage_core로 문의 부탁드립니다.</p>
       </div>
       <div class="notice-checks">
         <label class="notice-check-item">
@@ -121,23 +79,33 @@
       <button onclick="openNotice()">공지보기</button>
       <button onclick="showSection('shop')">상품보기</button>
       <button onclick="showSection('cart')">장바구니 (<span id="cartCount">0</span>)</button>
+      <button id="myOrdersNavBtn" style="display:none;" onclick="openMyOrders()">내 주문</button>
       <button id="authBtn" onclick="showSection('signup')">회원가입</button>
-      <button id="loginLinkBtn" onclick="location.href='login.html'">로그인</button>
+      <button id="loginOpenBtn" onclick="showSection('login')">로그인</button>
+      <button id="adminNavBtn" style="display:none;" onclick="openAdminPanel()">어드민</button>
       <button id="logoutBtn" style="display:none;" onclick="logout()">로그아웃</button>
     </nav>
   </header>
 
   <div class="container">
-    <!-- 1. 상품 목록 섹션 -->
+    <!-- 1. 상품 목록 -->
     <section id="shop" class="section active">
       <h2>VINTAGECORE ARCHIVE</h2>
       <div class="product-grid" id="productList"></div>
     </section>
 
-    <!-- 2. 회원가입 섹션 -->
+    <!-- 2. 회원가입 -->
     <section id="signup" class="section">
       <h2>회원가입</h2>
       <form id="signupForm">
+        <div class="form-group">
+          <label>이메일 (로그인용)</label>
+          <input type="email" id="signupEmail" required placeholder="example@email.com">
+        </div>
+        <div class="form-group">
+          <label>비밀번호 (6자 이상)</label>
+          <input type="password" id="signupPassword" required minlength="6">
+        </div>
         <div class="form-group">
           <label>이름</label>
           <input type="text" id="userName" required placeholder="홍길동">
@@ -148,17 +116,33 @@
         </div>
         <div class="form-group">
           <label>집주소</label>
-          <input type="text" id="userAddress" required placeholder="시/구/동 아파트 주소 등등 상세주소 입력">
+          <input type="text" id="userAddress" required placeholder="시/구/동 아파트 상세주소">
         </div>
         <div class="form-group">
-          <label>환불계좌 (은행명 및 계좌번호)</label>
+          <label>환불계좌</label>
           <input type="text" id="userRefundAccount" required placeholder="예: 카카오뱅크 3333-00-0000000">
         </div>
         <button type="submit" class="btn">가입 완료</button>
       </form>
     </section>
 
-    <!-- 3. 장바구니 섹션 -->
+    <!-- 3. 로그인 -->
+    <section id="login" class="section">
+      <h2>로그인</h2>
+      <form id="loginForm">
+        <div class="form-group">
+          <label>이메일</label>
+          <input type="email" id="loginEmail" required>
+        </div>
+        <div class="form-group">
+          <label>비밀번호</label>
+          <input type="password" id="loginPassword" required>
+        </div>
+        <button type="submit" class="btn">로그인</button>
+      </form>
+    </section>
+
+    <!-- 4. 장바구니 -->
     <section id="cart" class="section">
       <h2>장바구니</h2>
       <div id="cartItems">장바구니가 비어 있습니다.</div>
@@ -168,13 +152,13 @@
       <button class="btn" onclick="goToCheckout()">무통장입금 결제하기</button>
     </section>
 
-    <!-- 4. 결제(무통장입금) 섹션 -->
+    <!-- 5. 결제 -->
     <section id="checkout" class="section">
       <h2>무통장입금 안내</h2>
       <div id="orderSummary"></div>
       <div class="bank-box">
         <p>아래 계좌로 총 결제금액을 입금해 주세요.</p>
-        <div class="bank-number" id="shopAccountDisplay"></div>
+        <div class="bank-number" id="shopAccountDisplay">불러오는 중...</div>
         <p id="shopHolderDisplay"></p>
       </div>
       <div class="form-group">
@@ -184,110 +168,184 @@
       <button class="btn" onclick="completeOrder()">주문 및 입금 확인 요청</button>
       <button class="btn btn-outline" onclick="showSection('cart')">장바구니로 돌아가기</button>
     </section>
+
+    <!-- 6. 내 주문 조회 -->
+    <section id="myOrders" class="section">
+      <h2>내 주문 내역</h2>
+      <div id="myOrdersList">불러오는 중...</div>
+    </section>
+
+    <!-- 7. 어드민 주문 관리 (등록된 관리자 전용) -->
+    <section id="admin" class="section">
+      <h2>어드민 주문 관리 (등록된 관리자 전용)</h2>
+      <p id="adminInfo" style="margin-bottom:1rem; color:#555;"></p>
+      <button class="btn btn-outline" style="width:auto; margin-bottom:1rem;" onclick="loadAdminOrders()">새로고침</button>
+      <div id="adminOrdersList">불러오는 중...</div>
+    </section>
   </div>
 
-  <script>
-    // ========================================================
-    // ★ 여기 아래에 본인의 은행, 계좌번호, 예금주를 따옴표("") 안에 입력하세요!
-    // ========================================================
-    const MY_BANK_INFO = {
-      bank: "하나은행",
-      accountNumber: "53491078666207",
-      holder: "이윤건"
-    };
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-    // 상품 데이터 (사진 파일명을 저장소에 올린 이름과 맞추어 img에 넣으세요)
-   const products = [
-  { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "stone-black.jpg" },
-  { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M", img: "stone-black.jpg" },
-  { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL", img: "stone-black.jpg" },
-  { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "2XL", img: "stone-black.jpg" },
-  { id: 5, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "3XL", img: "stone-black.jpg" },
-  { id: 6, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "S", img: "stone-white.jpg" },
-  { id: 7, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "M", img: "stone-white.jpg" },
-  { id: 8, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "L", img: "stone-white.jpg" },
-  { id: 9, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "XL", img: "stone-white.jpg" },
-  { id: 10, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "2XL", img: "stone-white.jpg" },
-  { id: 11, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "3XL", img: "stone-white.jpg" },
-  { id: 12, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "M", img: "bape-green.jpg" },
-  { id: 13, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "L", img: "bape-green.jpg" },
-  { id: 14, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "XL", img: "bape-green.jpg" },
-  { id: 15, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "2XL", img: "bape-green.jpg" },
-  { id: 16, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "3XL", img: "bape-green.jpg" }
-];
+    const SUPABASE_URL = "YOUR_SUPABASE_URL";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+    // 기본 상품 데이터 (DB products 테이블이 비어 있을 때 자동 fallback)
+    const fallbackProducts = [
+      { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "stone-black.jpg" },
+      { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M", img: "stone-black.jpg" },
+      { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL", img: "stone-black.jpg" },
+      { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "2XL", img: "stone-black.jpg" },
+      { id: 5, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "3XL", img: "stone-black.jpg" },
+      { id: 6, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "S", img: "stone-white.jpg" },
+      { id: 7, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "M", img: "stone-white.jpg" },
+      { id: 8, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "L", img: "stone-white.jpg" },
+      { id: 9, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "XL", img: "stone-white.jpg" },
+      { id: 10, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "2XL", img: "stone-white.jpg" },
+      { id: 11, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "3XL", img: "stone-white.jpg" },
+      { id: 12, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "M", img: "bape-green.jpg" },
+      { id: 13, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "L", img: "bape-green.jpg" },
+      { id: 14, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "XL", img: "bape-green.jpg" },
+      { id: 15, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "2XL", img: "bape-green.jpg" },
+      { id: 16, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "3XL", img: "bape-green.jpg" }
+    ];
+
+    let products = [...fallbackProducts];
     let cart = JSON.parse(localStorage.getItem('vc_cart')) || [];
-    let currentUser = JSON.parse(localStorage.getItem('vc_user')) || null;
+    let currentUser = null;
+    let adminProfile = null;
 
-    // 공지 팝업 제어
-    function updateNoticeButton() {
-      const checkboxes = document.querySelectorAll('.notice-checkbox');
-      const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-      const enterShopBtn = document.getElementById('enterShopBtn');
-      const noticeWarn = document.getElementById('noticeWarn');
-
-      enterShopBtn.disabled = !allChecked;
-      noticeWarn.style.display = allChecked ? 'none' : 'block';
+    function generateOrderNumber() {
+      const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const rand = Math.floor(100000 + Math.random() * 900000);
+      return `VC-${ymd}-${rand}`;
     }
 
-    function openNotice() {
-      document.getElementById('noticeOverlay').classList.remove('hidden');
-      document.body.classList.add('modal-open');
-      updateNoticeButton();
+    async function loadProducts() {
+      const { data, error } = await supabase.from('products').select('*').order('id', { ascending: true });
+      if (!error && Array.isArray(data) && data.length > 0) {
+        products = data;
+      }
+      renderProducts();
     }
 
-    function enterShop() {
-      const checkboxes = document.querySelectorAll('.notice-checkbox');
-      const allChecked = Array.from(checkboxes).every(cb => cb.checked);
-      if (!allChecked) {
-        alert('모든 공지 항목에 체크하셔야 입장할 수 있습니다.');
+    async function loadShopBankInfo() {
+      const accEl = document.getElementById('shopAccountDisplay');
+      const holderEl = document.getElementById('shopHolderDisplay');
+      const { data, error } = await supabase
+        .from('shop_settings')
+        .select('bank_name, account_number, account_holder')
+        .eq('id', 1)
+        .maybeSingle();
+
+      if (error || !data) {
+        accEl.innerText = '계좌 정보를 불러오지 못했습니다.';
+        holderEl.innerText = '관리자에게 문의해 주세요.';
         return;
       }
-      document.getElementById('noticeOverlay').classList.add('hidden');
-      document.body.classList.remove('modal-open');
+      accEl.innerText = `${data.bank_name} ${data.account_number}`;
+      holderEl.innerText = `예금주: ${data.account_holder}`;
     }
 
-    function init() {
-      renderProducts();
-      renderCart();
+    async function checkAdmin(userId) {
+      if (!userId) return null;
+      const { data, error } = await supabase
+        .from('admin_users')
+        .select('user_id, admin_name, phone')
+        .eq('user_id', userId)
+        .maybeSingle();
+      if (error || !data) return null;
+      return data;
+    }
+
+    async function syncAuthState() {
+      const { data: { session } } = await supabase.auth.getSession();
+      currentUser = session?.user ?? null;
+      adminProfile = currentUser ? await checkAdmin(currentUser.id) : null;
       updateUserUI();
-      updateNoticeButton();
-      document.getElementById('shopAccountDisplay').innerText = `${MY_BANK_INFO.bank} ${MY_BANK_INFO.accountNumber}`;
-      document.getElementById('shopHolderDisplay').innerText = `예금주: ${MY_BANK_INFO.holder}`;
     }
 
-    function showSection(id) {
+    function updateUserUI() {
+      const status = document.getElementById('userStatus');
+      const authBtn = document.getElementById('authBtn');
+      const loginOpenBtn = document.getElementById('loginOpenBtn');
+      const myOrdersNavBtn = document.getElementById('myOrdersNavBtn');
+      const adminNavBtn = document.getElementById('adminNavBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      if (currentUser) {
+        status.innerText = adminProfile
+          ? `어드민: ${adminProfile.admin_name}`
+          : (currentUser.user_metadata?.name || currentUser.email);
+        authBtn.style.display = 'none';
+        loginOpenBtn.style.display = 'none';
+        myOrdersNavBtn.style.display = 'inline-block';
+        adminNavBtn.style.display = adminProfile ? 'inline-block' : 'none';
+        logoutBtn.style.display = 'inline-block';
+      } else {
+        status.innerText = '';
+        authBtn.style.display = 'inline-block';
+        loginOpenBtn.style.display = 'inline-block';
+        myOrdersNavBtn.style.display = 'none';
+        adminNavBtn.style.display = 'none';
+        logoutBtn.style.display = 'none';
+      }
+    }
+
+    window.showSection = function(id) {
+      if (id === 'admin' && !adminProfile) {
+        return alert('등록된 관리자 계정만 접근할 수 있습니다.');
+      }
       document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
       document.getElementById(id).classList.add('active');
-    }
+    };
+
+    window.updateNoticeButton = function() {
+      const allChecked = Array.from(document.querySelectorAll('.notice-checkbox')).every(cb => cb.checked);
+      document.getElementById('enterShopBtn').disabled = !allChecked;
+      document.getElementById('noticeWarn').style.display = allChecked ? 'none' : 'block';
+    };
+
+    window.openNotice = function() {
+      document.getElementById('noticeOverlay').classList.remove('hidden');
+      document.body.classList.add('modal-open');
+      window.updateNoticeButton();
+    };
+
+    window.enterShop = function() {
+      const allChecked = Array.from(document.querySelectorAll('.notice-checkbox')).every(cb => cb.checked);
+      if (!allChecked) return alert('모든 공지 항목에 체크하셔야 입장할 수 있습니다.');
+      document.getElementById('noticeOverlay').classList.add('hidden');
+      document.body.classList.remove('modal-open');
+    };
 
     function renderProducts() {
       const list = document.getElementById('productList');
       list.innerHTML = products.map(p => `
         <div class="product-card">
-          <div class="product-img">
-            ${p.img ? `<img src="${p.img}" alt="${p.name}">` : `VINTAGECORE<br>(${p.size})`}
-          </div>
+          <div class="product-img">${p.img ? `<img src="${p.img}" alt="${p.name}">` : `VINTAGECORE`}</div>
           <h3>${p.name}</h3>
-          <p>${p.price.toLocaleString()}원 (${p.size})</p>
+          <p>${Number(p.price).toLocaleString()}원 (${p.size})</p>
           <button class="btn" onclick="addToCart(${p.id})">장바구니 담기</button>
         </div>
       `).join('');
     }
 
-    function addToCart(productId) {
+    window.addToCart = function(productId) {
       const product = products.find(p => p.id === productId);
+      if (!product) return;
       cart.push(product);
       localStorage.setItem('vc_cart', JSON.stringify(cart));
       renderCart();
       alert(`${product.name}이(가) 장바구니에 담겼습니다.`);
-    }
+    };
 
-    function removeFromCart(index) {
+    window.removeFromCart = function(index) {
       cart.splice(index, 1);
       localStorage.setItem('vc_cart', JSON.stringify(cart));
       renderCart();
-    }
+    };
 
     function renderCart() {
       document.getElementById('cartCount').innerText = cart.length;
@@ -297,96 +355,178 @@
         document.getElementById('cartTotal').innerText = '0';
         return;
       }
-      let total = 0;
-      container.innerHTML = cart.map((item, idx) => {
-        total += item.price;
-        return `
-          <div class="cart-item">
-            <span>${item.name} (${item.size}) - ${item.price.toLocaleString()}원</span>
-            <button onclick="removeFromCart(${idx})" style="padding:0.2rem 0.5rem; cursor:pointer;">삭제</button>
-          </div>
-        `;
-      }).join('');
+      const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
+      container.innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          <span>${item.name} (${item.size}) - ${Number(item.price).toLocaleString()}원</span>
+          <button onclick="removeFromCart(${idx})" style="padding:0.2rem 0.5rem; cursor:pointer;">삭제</button>
+        </div>
+      `).join('');
       document.getElementById('cartTotal').innerText = total.toLocaleString();
     }
 
-    document.getElementById('signupForm').addEventListener('submit', function(e) {
+    document.getElementById('signupForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      currentUser = {
+      const email = document.getElementById('signupEmail').value.trim();
+      const password = document.getElementById('signupPassword').value;
+      const meta = {
         name: document.getElementById('userName').value.trim(),
         phone: document.getElementById('userPhone').value.trim(),
         address: document.getElementById('userAddress').value.trim(),
         refundAccount: document.getElementById('userRefundAccount').value.trim()
       };
-      localStorage.setItem('vc_user', JSON.stringify(currentUser));
-      localStorage.setItem('vc_logged_in', 'true');
-      alert('회원가입이 완료되었습니다!');
-      updateUserUI();
-      showSection('shop');
+      const { error } = await supabase.auth.signUp({ email, password, options: { data: meta } });
+      if (error) return alert(`회원가입 실패: ${error.message}`);
+      alert('회원가입이 완료되었습니다. 이메일 인증 후 로그인해 주세요.');
+      window.showSection('login');
     });
 
-    function updateUserUI() {
-      const status = document.getElementById('userStatus');
-      const authBtn = document.getElementById('authBtn');
-      const loginLinkBtn = document.getElementById('loginLinkBtn');
-      const logoutBtn = document.getElementById('logoutBtn');
-      const isLoggedIn = localStorage.getItem('vc_logged_in') === 'true';
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return alert(`로그인 실패: ${error.message}`);
+      await syncAuthState();
+      alert('로그인되었습니다.');
+      window.showSection('shop');
+    });
 
-      if (currentUser && isLoggedIn) {
-        status.innerText = `${currentUser.name}님`;
-        authBtn.style.display = 'none';
-        loginLinkBtn.style.display = 'none';
-        logoutBtn.style.display = 'inline-block';
-      } else {
-        status.innerText = '';
-        authBtn.style.display = 'inline-block';
-        loginLinkBtn.style.display = 'inline-block';
-        logoutBtn.style.display = 'none';
-      }
-    }
-
-    function logout() {
-      localStorage.removeItem('vc_logged_in');
+    window.logout = async function() {
+      await supabase.auth.signOut();
+      currentUser = null;
+      adminProfile = null;
       updateUserUI();
-      showSection('shop');
-    }
+      window.showSection('shop');
+    };
 
-    function goToCheckout() {
-      const isLoggedIn = localStorage.getItem('vc_logged_in') === 'true';
-      if (cart.length === 0) {
-        alert('장바구니에 상품이 없습니다.');
-        return;
+    window.goToCheckout = async function() {
+      if (cart.length === 0) return alert('장바구니에 상품이 없습니다.');
+      if (!currentUser) {
+        alert('결제를 진행하려면 먼저 로그인해 주세요.');
+        return window.showSection('login');
       }
-      if (!currentUser || !isLoggedIn) {
-        alert('결제를 진행하려면 먼저 회원가입 또는 로그인을 해주세요.');
-        location.href = 'login.html';
-        return;
-      }
-      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      const m = currentUser.user_metadata || {};
+      const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
       document.getElementById('orderSummary').innerHTML = `
-        <p><strong>주문자:</strong> ${currentUser.name} (${currentUser.phone})</p>
-        <p><strong>배송지:</strong> ${currentUser.address}</p>
-        <p><strong>환불계좌:</strong> ${currentUser.refundAccount}</p>
+        <p><strong>주문자:</strong> ${m.name || '-'} (${m.phone || '-'})</p>
+        <p><strong>배송지:</strong> ${m.address || '-'}</p>
+        <p><strong>환불계좌:</strong> ${m.refundAccount || '-'}</p>
         <p><strong>결제금액:</strong> ${total.toLocaleString()}원</p>
       `;
-      document.getElementById('depositorName').value = currentUser.name;
-      showSection('checkout');
-    }
+      document.getElementById('depositorName').value = m.name || '';
+      await loadShopBankInfo();
+      window.showSection('checkout');
+    };
 
-    function completeOrder() {
+    window.completeOrder = async function() {
+      if (!currentUser) return alert('로그인이 필요합니다.');
       const depositor = document.getElementById('depositorName').value.trim();
-      if (!depositor) {
-        alert('입금자명을 입력해 주세요.');
-        return;
-      }
-      alert(`${depositor}님, 주문이 접수되었습니다!\n안내된 계좌로 입금해 주시면 확인 후 발송됩니다.`);
+      if (!depositor) return alert('입금자명을 입력해 주세요.');
+
+      const m = currentUser.user_metadata || {};
+      const orderNumber = generateOrderNumber();
+      const totalAmount = cart.reduce((sum, item) => sum + Number(item.price), 0);
+
+      const { error } = await supabase.from('orders').insert({
+        order_number: orderNumber,
+        user_id: currentUser.id,
+        customer_name: m.name || depositor,
+        customer_phone: m.phone || '',
+        customer_address: m.address || '',
+        refund_account: m.refundAccount || '',
+        depositor_name: depositor,
+        total_amount: totalAmount,
+        items: cart
+      });
+
+      if (error) return alert(`주문 저장 실패: ${error.message}`);
+
+      alert(`주문이 접수되었습니다!\n주문번호: ${orderNumber}\n안내된 계좌로 입금해 주세요.`);
       cart = [];
       localStorage.removeItem('vc_cart');
       renderCart();
-      showSection('shop');
-    }
+      window.showSection('myOrders');
+      await window.loadMyOrders();
+    };
 
-    init();
+    window.openMyOrders = async function() {
+      if (!currentUser) return window.showSection('login');
+      window.showSection('myOrders');
+      await window.loadMyOrders();
+    };
+
+    window.loadMyOrders = async function() {
+      if (!currentUser) return;
+      const { data, error } = await supabase
+        .from('orders')
+        .select('order_number, total_amount, status, created_at')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+
+      const container = document.getElementById('myOrdersList');
+      if (error) return container.innerHTML = `조회 오류: ${error.message}`;
+      if (!data || data.length === 0) return container.innerHTML = '주문 내역이 없습니다.';
+
+      container.innerHTML = data.map(o => `
+        <div class="order-card">
+          <div class="order-num">주문번호: ${o.order_number}</div>
+          <div>결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${o.status}</strong></div>
+        </div>
+      `).join('');
+    };
+
+    window.openAdminPanel = async function() {
+      await syncAuthState();
+      if (!adminProfile) return alert('등록된 관리자 계정이 아닙니다.');
+      window.showSection('admin');
+      await window.loadAdminOrders();
+    };
+
+    window.loadAdminOrders = async function() {
+      if (!adminProfile) return;
+      document.getElementById('adminInfo').innerText =
+        `등록 관리자: ${adminProfile.admin_name} (${adminProfile.phone})`;
+
+      const { data, error } = await supabase
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      const container = document.getElementById('adminOrdersList');
+      if (error) return container.innerHTML = `조회 오류: ${error.message}`;
+      if (!data || data.length === 0) return container.innerHTML = '접수된 주문이 없습니다.';
+
+      container.innerHTML = data.map(o => `
+        <div class="order-card">
+          <div class="order-num">주문번호: ${o.order_number}</div>
+          <div>주문자: ${o.customer_name} / 연락처: ${o.customer_phone} / 입금자: ${o.depositor_name}</div>
+          <div>주소: ${o.customer_address}</div>
+          <div>결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${o.status}</strong></div>
+          <div style="margin-top:0.5rem;">
+            <select onchange="updateOrderStatus(${o.id}, this.value)">
+              ${['입금대기', '입금확인', '배송중', '완료', '취소'].map(st =>
+                `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`
+              ).join('')}
+            </select>
+          </div>
+        </div>
+      `).join('');
+    };
+
+    window.updateOrderStatus = async function(orderId, status) {
+      if (!adminProfile) return alert('관리자 권한이 없습니다.');
+      const { error } = await supabase.from('orders').update({ status }).eq('id', orderId);
+      if (error) return alert(`상태 변경 실패: ${error.message}`);
+      await window.loadAdminOrders();
+    };
+
+    supabase.auth.onAuthStateChange(() => { syncAuthState(); });
+
+    renderCart();
+    window.updateNoticeButton();
+    await loadProducts();
+    await syncAuthState();
   </script>
 </body>
 </html>
