@@ -190,30 +190,30 @@
     // ★ 여기 아래에 본인의 은행, 계좌번호, 예금주를 따옴표("") 안에 입력하세요!
     // ========================================================
     const MY_BANK_INFO = {
-      bank: "은행명 입력 (예: 카카오뱅크)",
-      accountNumber: "여기에 계좌번호 입력 (예: 3333-00-0000000)",
+      bank: "하나은행",
+      accountNumber: "53491078666207",
       holder: "이윤건"
     };
 
     // 상품 데이터 (사진 파일명을 저장소에 올린 이름과 맞추어 img에 넣으세요)
-    const products = [
-      { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "" },
-      { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M", img: "" },
-      { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL", img: "" },
-      { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "2XL", img: "" },
-      { id: 5, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "3XL", img: "" },
-      { id: 6, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "S", img: "" },
-      { id: 7, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "M", img: "" },
-      { id: 8, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "L", img: "" },
-      { id: 9, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "XL", img: "" },
-      { id: 10, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "2XL", img: "" },
-      { id: 11, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "3XL", img: "" },
-      { id: 12, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "M", img: "" },
-      { id: 13, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "L", img: "" },
-      { id: 14, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "XL", img: "" },
-      { id: 15, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 80000, size: "2XL", img: "" },
-      { id: 16, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 80000, size: "3XL", img: "" }
-    ];
+   const products = [
+  { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "stone-black.jpg" },
+  { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M", img: "stone-black.jpg" },
+  { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL", img: "stone-black.jpg" },
+  { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "2XL", img: "stone-black.jpg" },
+  { id: 5, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "3XL", img: "stone-black.jpg" },
+  { id: 6, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "S", img: "stone-white.jpg" },
+  { id: 7, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "M", img: "stone-white.jpg" },
+  { id: 8, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "L", img: "stone-white.jpg" },
+  { id: 9, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "XL", img: "stone-white.jpg" },
+  { id: 10, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "2XL", img: "stone-white.jpg" },
+  { id: 11, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "3XL", img: "stone-white.jpg" },
+  { id: 12, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "M", img: "bape-green.jpg" },
+  { id: 13, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "L", img: "bape-green.jpg" },
+  { id: 14, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "XL", img: "bape-green.jpg" },
+  { id: 15, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 80000, size: "2XL", img: "bape-green.jpg" },
+  { id: 16, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 80000, size: "3XL", img: "bape-green.jpg" }
+];
 
     let cart = JSON.parse(localStorage.getItem('vc_cart')) || [];
     let currentUser = JSON.parse(localStorage.getItem('vc_user')) || null;
