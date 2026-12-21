@@ -2762,7 +2762,98 @@ ${names}
       syncBrandJsPreview(brand);
 
       document.getElementById('adminProdName').value = '';
-      alert(`${name} (${sizes.join(', ')}) 항목 ${createdEntries.length}개가 추가되었습니다.`);
+
+      // 1) Supabase products 테이블 자동 저장 시도
+      let dbSavedCount = 0;
+      let dbErrorMsg = '';
+      try {
+        const dbRows = createdEntries.map((item) => ({
+          name: item.name,
+          price: item.price,
+          size: item.size,
+          img: item.img,
+          is_sold_out: false
+        }));
+        const { data: insertedRows, error: insErr } = await supabase
+          .from('products')
+          .insert(dbRows)
+          .select('*');
+
+        if (insErr) {
+          dbErrorMsg = insErr.message;
+        } else if (Array.isArray(insertedRows) && insertedRows.length > 0) {
+          dbSavedCount = insertedRows.length;
+          // DB가 부여한 실제 id로 동기화
+          const nonCreated = products.filter(p => !createdEntries.some(c => c.id === p.id));
+          const normalizedInserted = insertedRows.map((row, idx) => ({
+            ...row,
+            brand: row.brand || createdEntries[idx]?.brand || brand,
+            category: row.category || createdEntries[idx]?.category || category,
+            is_sold_out: Boolean(row.is_sold_out)
+          }));
+          products = orderProductsByBrand([...nonCreated, ...normalizedInserted]);
+          usingFallbackProducts = false;
+          lastProductsFingerprint = getProductsFingerprint(products);
+          groupedProducts = buildProductGroups(products);
+          window.renderProducts();
+          syncOpenSizeModal();
+          renderAdminStockList();
+          syncBrandJsPreview(brand);
+        }
+      } catch (dbEx) {
+        dbErrorMsg = dbEx && dbEx.message ? dbEx.message : String(dbEx);
+      }
+
+      // 2) GitHub 설정이 있으면 이미지 & products.js 자동 반영 시도
+      let ghSummary = '';
+      const ghCfg = getGhConfig();
+      if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
+        const statusEl = document.getElementById('ghStatusMsg');
+        const ghMessages = [];
+        try {
+          if (pendingUploadedImageDataUrl && pendingUploadedImageDataUrl.includes(',') && imgPath && !imgPath.startsWith('data:')) {
+            if (statusEl) statusEl.innerText = `${imgPath} 이미지 자동 업로드 중...`;
+            await upsertGithubFile({
+              owner: ghCfg.owner,
+              repo: ghCfg.repo,
+              branch: ghCfg.branch,
+              token: ghCfg.token,
+              filePath: imgPath,
+              base64Content: pendingUploadedImageDataUrl.split(',')[1],
+              commitMessage: `Add product image ${imgPath} from VintageCore Admin`
+            });
+            ghMessages.push(`이미지(${imgPath}) 업로드 완료`);
+          }
+
+          const jsPath = `brands/${brandToFolderSlug(brand)}/products.js`;
+          const jsCode = document.getElementById('adminBrandJsOutput')?.value || '';
+          if (statusEl) statusEl.innerText = `${jsPath} 자동 커밋 중...`;
+          await upsertGithubFile({
+            owner: ghCfg.owner,
+            repo: ghCfg.repo,
+            branch: ghCfg.branch,
+            token: ghCfg.token,
+            filePath: jsPath,
+            base64Content: utf8ToBase64(jsCode),
+            commitMessage: `Update ${jsPath} from VintageCore Admin`
+          });
+          ghMessages.push(`${jsPath} 커밋 완료`);
+          if (statusEl) statusEl.innerText = `자동 반영 완료: ${ghMessages.join(' / ')}`;
+          ghSummary = `GitHub: ${ghMessages.join(', ')}`;
+        } catch (ghErr) {
+          const gmsg = ghErr && ghErr.message ? ghErr.message : String(ghErr);
+          if (statusEl) statusEl.innerText = `GitHub 자동 반영 실패: ${gmsg}`;
+          ghSummary = `GitHub 실패(${gmsg})`;
+        }
+      } else {
+        ghSummary = 'GitHub: 토큰/저장소 미입력(파일 다운로드/수동 커밋 가능)';
+      }
+
+      const dbSummary = dbSavedCount > 0
+        ? `DB(${dbSavedCount}건) 즉시 반영됨`
+        : `DB 미반영${dbErrorMsg ? `(${dbErrorMsg})` : ''}`;
+
+      alert(`${name} (${sizes.join(', ')}) ${createdEntries.length}개 추가 완료\n- ${dbSummary}\n- ${ghSummary}`);
     };
 
     window.copyBrandJsCode = async function() {
