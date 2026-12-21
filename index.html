@@ -915,16 +915,16 @@
       </div>
       <div class="notice-checks">
         <label class="notice-check-item">
-          <input type="checkbox" class="notice-checkbox" onchange="updateNoticeButton()">
+          <input type="checkbox" class="notice-checkbox">
           <span>[필수] 모든 주문은 무통장입금 확인 후 순차적으로 발송됩니다.</span>
         </label>
         <label class="notice-check-item">
-          <input type="checkbox" class="notice-checkbox" onchange="updateNoticeButton()">
+          <input type="checkbox" class="notice-checkbox">
           <span>[필수] 무통장입금 및 주문 확인 절차를 숙지했습니다.</span>
         </label>
       </div>
       <p id="noticeWarn" class="notice-warn">본 상품들은 레플리카입니다. 모든 항목에 동의해야 입장할 수 있습니다.</p>
-      <button type="button" id="enterShopBtn" class="btn" onclick="enterShop()" disabled>동의하고 입장하기</button>
+      <button type="button" id="enterShopBtn" class="btn" disabled>동의하고 입장하기</button>
     </div>
   </div>
 
@@ -1021,10 +1021,10 @@
               <li><button type="button" class="sort-option" data-sort="bestseller" data-label="베스트셀러">베스트셀러</button></li>
               <li><button type="button" class="sort-option" data-sort="alpha-asc" data-label="알파벳순, A-Z">알파벳순, A-Z</button></li>
               <li><button type="button" class="sort-option" data-sort="alpha-desc" data-label="알파벳순, Z-A">알파벳순, Z-A</button></li>
-              <li><button type="button" class="sort-option" data-sort="price-asc" onclick="selectSortOption('price-asc', '가격(낮은 가격부터)')">가격(낮은 가격부터)</button></li>
-              <li><button type="button" class="sort-option" data-sort="price-desc" onclick="selectSortOption('price-desc', '가격(높은 가격부터)')">가격(높은 가격부터)</button></li>
-              <li><button type="button" class="sort-option" data-sort="date-asc" onclick="selectSortOption('date-asc', '날짜(오래된 날짜부터)')">날짜(오래된 날짜부터)</button></li>
-              <li><button type="button" class="sort-option" data-sort="date-desc" onclick="selectSortOption('date-desc', '날짜(최신 날짜부터)')">날짜(최신 날짜부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="price-asc" data-label="가격(낮은 가격부터)">가격(낮은 가격부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="price-desc" data-label="가격(높은 가격부터)">가격(높은 가격부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="date-asc" data-label="날짜(오래된 날짜부터)">날짜(오래된 날짜부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="date-desc" data-label="날짜(최신 날짜부터)">날짜(최신 날짜부터)</button></li>
             </ul>
           </div>
         </div>
@@ -1644,6 +1644,20 @@
 document.querySelectorAll('.notice-checkbox').forEach(cb => {
   cb.addEventListener('change', updateNoticeButton);
 });
+      const noticeOverlayEl = document.getElementById('noticeOverlay');
+      if (noticeOverlayEl) {
+        noticeOverlayEl.addEventListener('change', (e) => {
+          if (e.target && e.target.classList && e.target.classList.contains('notice-checkbox')) {
+            updateNoticeButton();
+          }
+        });
+        noticeOverlayEl.addEventListener('click', (e) => {
+          const btn = e.target && e.target.closest ? e.target.closest('#enterShopBtn') : null;
+          if (btn && !btn.disabled) {
+            enterShop();
+          }
+        });
+      }
 const enterBtn = document.getElementById('enterShopBtn');
 if (enterBtn) enterBtn.addEventListener('click', enterShop);
 
@@ -1741,12 +1755,6 @@ document.addEventListener('change', (e) => {
     bindAllEvents();
 
         groupedProducts = buildProductGroups(products);
-        window.renderProducts();
-        syncOpenSizeModal();
-        if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
-          renderAdminStockList();
-        }
-      }
         window.renderProducts();
         syncOpenSizeModal();
         if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
