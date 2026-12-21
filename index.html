@@ -168,6 +168,9 @@
     .drawer-cat-btn.active {
       text-decoration: underline;
     }
+    .category-drawer {
+      overflow: visible;
+    }
     .drawer-brand-item {
       position: relative;
     }
@@ -192,24 +195,32 @@
     }
     .drawer-subtypes {
       display: none;
+      position: absolute;
+      top: -0.35rem;
+      left: calc(100% + 1.1rem);
+      min-width: 165px;
+      background: #ffffff;
+      border: 1px solid #000000;
+      box-shadow: 6px 10px 24px rgba(0, 0, 0, 0.14);
       list-style: none;
-      padding-left: 0.75rem;
-      margin: 0.2rem 0 0.45rem;
-      border-left: 1px solid #e5e5e5;
+      padding: 0.55rem 0.85rem;
+      margin: 0;
+      z-index: 1400;
     }
-    .drawer-brand-item.open .drawer-subtypes {
+    .drawer-brand-item.open .drawer-subtypes,
+    .drawer-brand-item:hover .drawer-subtypes {
       display: block;
     }
     .drawer-subtype-btn {
       background: transparent;
       border: none;
-      color: #444444;
-      font-size: 0.69rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
+      color: #333333;
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       text-align: left;
-      padding: 0.18rem 0;
+      padding: 0.28rem 0;
       cursor: pointer;
       width: 100%;
     }
@@ -1968,12 +1979,31 @@ if (sizeOptionsWrap) {
   });
 }
 
-function setOpenDrawerBrand(brandName) {
+let flyoutLeaveTimer = null;
+
+function openDrawerBrandFlyout(brandName, toggleMode = false) {
+  clearTimeout(flyoutLeaveTimer);
   document.querySelectorAll('.drawer-brand-item').forEach(item => {
-    const isTarget = item.dataset.brandItem === brandName;
-    item.classList.toggle('open', isTarget ? !item.classList.contains('open') : false);
+    if (item.dataset.brandItem === brandName) {
+      item.classList.toggle('open', toggleMode ? !item.classList.contains('open') : true);
+    } else {
+      item.classList.remove('open');
+    }
   });
 }
+
+function scheduleCloseBrandFlyout() {
+  clearTimeout(flyoutLeaveTimer);
+  flyoutLeaveTimer = setTimeout(() => {
+    document.querySelectorAll('.drawer-brand-item').forEach(item => item.classList.remove('open'));
+  }, 150);
+}
+
+document.querySelectorAll('.drawer-brand-item[data-brand-item]').forEach(item => {
+  const brandName = item.dataset.brandItem;
+  item.addEventListener('mouseenter', () => openDrawerBrandFlyout(brandName, false));
+  item.addEventListener('mouseleave', scheduleCloseBrandFlyout);
+});
 
 document.querySelectorAll('.drawer-cat-btn[data-brand]').forEach(btn => {
   btn.addEventListener('click', (e) => {
@@ -1983,7 +2013,7 @@ document.querySelectorAll('.drawer-cat-btn[data-brand]').forEach(btn => {
       window.selectBrandCategory('ALL', 'ALL');
       return;
     }
-    setOpenDrawerBrand(brand);
+    openDrawerBrandFlyout(brand, true);
   });
 });
 document.querySelectorAll('.drawer-subtype-btn[data-brand][data-subtype]').forEach(btn => {
@@ -1996,7 +2026,7 @@ document.querySelectorAll('.drawer-sub-toggle[data-toggle-brand]').forEach(btn =
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
     const brand = btn.dataset.toggleBrand;
-    if (brand) setOpenDrawerBrand(brand);
+    if (brand) openDrawerBrandFlyout(brand, true);
   });
 });
 
