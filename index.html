@@ -1458,6 +1458,29 @@
       }
     }
 
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeUrl(url) {
+      const raw = String(url ?? '').trim();
+      if (!raw) return '';
+      if (/^(https?:\/\/|\/|\.\/|\.\.\/|[a-zA-Z0-9_-]+\/[a-zA-Z0-9_./-]*$)/i.test(raw) && !/^\s*javascript:/i.test(raw)) {
+        return raw;
+      }
+      return '';
+    }
+
+    function safeConsoleError(contextLabel, err) {
+      const code = err?.code || err?.status || 'UNKNOWN';
+      console.error(`[${contextLabel}] 오류 코드: ${code}`);
+    }
+
     function renderItemsListHtml(rawItems) {
       const items = parseOrderItems(rawItems);
       if (items.length === 0) {
@@ -1465,8 +1488,8 @@
       }
       const listHtml = items.map(item => `
         <li>
-          ${item.name || '상품명 없음'}
-          (${item.size || '-'}) -
+          ${escapeHtml(item.name || '상품명 없음')}
+          (${escapeHtml(item.size || '-')}) -
           ${Number(item.price || 0).toLocaleString()}원
         </li>
       `).join('');
@@ -1633,7 +1656,7 @@
         .maybeSingle();
 
       if (error) {
-        console.error('shop_settings 조회 오류:', error);
+        safeConsoleError('SHOP_SETTINGS_FETCH', error);
         accEl.innerText = '계좌 정보를 불러오지 못했습니다.';
         holderEl.innerText = `오류: ${error.message}`;
         return;
@@ -1660,7 +1683,7 @@
         .maybeSingle();
 
       if (error) {
-        console.error('admin_users 조회 오류:', error);
+        safeConsoleError('ADMIN_CHECK', error);
         adminCheckError = error.message;
         return null;
       }
@@ -1673,7 +1696,7 @@
       try {
         const { data: { session }, error } = await supabase.auth.getSession();
         if (error) {
-          console.error('세션 조회 오류:', error);
+          safeConsoleError('SESSION_FETCH', error);
           currentUser = null;
           adminProfile = null;
           adminCheckError = error.message;
@@ -1790,10 +1813,12 @@
           const idx = groupedProducts.indexOf(grp);
           const variants = getSafeVariants(grp);
           const allSoldOut = variants.every(v => v.is_sold_out);
+          const safeImg = sanitizeUrl(grp.img);
+          const safeName = escapeHtml(grp.name);
           return `
             <div class="product-card" role="button" tabindex="0" onclick="openSizeModal(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSizeModal(${idx});}">
-              <div class="product-img">${grp.img ? `<img src="${grp.img}" alt="${grp.name}" decoding="async">` : `VINTAGECORE`}</div>
-              <h3>${grp.name}</h3>
+              <div class="product-img">${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" decoding="async">` : `VINTAGECORE`}</div>
+              <h3>${safeName}</h3>
               <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
               ${allSoldOut ? `<p class="product-soldout-label">매진</p>` : ''}
             </div>
@@ -1814,11 +1839,13 @@
           bestsellerListEl.innerHTML = bestSellers.map((grp, rank) => {
             const idx = groupedProducts.indexOf(grp);
             const allSoldOut = getSafeVariants(grp).every(v => v.is_sold_out);
+            const safeImg = sanitizeUrl(grp.img);
+            const safeName = escapeHtml(grp.name);
             return `
               <div class="product-card" role="button" tabindex="0" onclick="openSizeModal(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSizeModal(${idx});}">
-                <div class="product-img">${grp.img ? `<img src="${grp.img}" alt="${grp.name}" decoding="async">` : `VINTAGECORE`}</div>
+                <div class="product-img">${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" decoding="async">` : `VINTAGECORE`}</div>
                 <span class="bestseller-badge">BEST 0${rank + 1}</span>
-                <h3>${grp.name}</h3>
+                <h3>${safeName}</h3>
                 <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
                 ${allSoldOut ? `<p class="product-soldout-label">매진</p>` : ''}
               </div>
@@ -1836,10 +1863,11 @@
       activeGroupKey = grp.groupKey;
       selectedSizeOption = null;
 
+      const safeImg = sanitizeUrl(grp.img);
       document.getElementById('sizeModalTitle').innerText = grp.name;
       document.getElementById('sizeModalPrice').innerText = `${Number(grp.price).toLocaleString()}원`;
-      document.getElementById('sizeModalThumb').innerHTML = grp.img
-        ? `<img src="${grp.img}" alt="${grp.name}" decoding="async">`
+      document.getElementById('sizeModalThumb').innerHTML = safeImg
+        ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(grp.name)}" decoding="async">`
         : `VINTAGECORE`;
 
       document.getElementById('sizeModalOverlay').classList.remove('hidden');
@@ -1918,7 +1946,7 @@
       const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
       container.innerHTML = cart.map((item, idx) => `
         <div class="cart-item">
-          <span>${item.name} (${item.size}) - ${Number(item.price).toLocaleString()}원</span>
+          <span>${escapeHtml(item.name)} (${escapeHtml(item.size)}) - ${Number(item.price).toLocaleString()}원</span>
           <button onclick="removeFromCart(${idx})" style="padding:0.2rem 0.5rem; cursor:pointer;">삭제</button>
         </div>
       `).join('');
@@ -1977,9 +2005,9 @@ ${names}
       const m = currentUser.user_metadata || {};
       const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
       document.getElementById('orderSummary').innerHTML = `
-        <p><strong>주문자:</strong> ${m.name || '-'} (${m.phone || '-'})</p>
-        <p><strong>배송지:</strong> ${m.address || '-'}</p>
-        <p><strong>환불계좌:</strong> ${m.refundAccount || '-'}</p>
+        <p><strong>주문자:</strong> ${escapeHtml(m.name || '-')} (${escapeHtml(m.phone || '-')})</p>
+        <p><strong>배송지:</strong> ${escapeHtml(m.address || '-')}</p>
+        <p><strong>환불계좌:</strong> ${escapeHtml(m.refundAccount || '-')}</p>
         <p><strong>결제금액:</strong> ${total.toLocaleString()}원</p>
       `;
       document.getElementById('depositorName').value = m.name || '';
@@ -2003,19 +2031,49 @@ ${names}
 
       const m = currentUser.user_metadata || {};
       const orderNumber = generateOrderNumber();
-      const totalAmount = cart.reduce((sum, item) => sum + Number(item.price), 0);
+      let authoritativeItems = cart;
+      if (!usingFallbackProducts) {
+        const productById = new Map(products.map(p => [String(p.id), p]));
+        authoritativeItems = cart.map(item => {
+          const dbProd = productById.get(String(item.id));
+          return {
+            ...item,
+            name: dbProd?.name ?? item.name,
+            price: dbProd ? Number(dbProd.price) : Number(item.price),
+            size: dbProd?.size ?? item.size
+          };
+        });
+      }
+      const totalAmount = authoritativeItems.reduce((sum, item) => sum + Math.max(0, Number(item.price || 0)), 0);
 
-      const { error } = await supabase.from('orders').insert({
-        order_number: orderNumber,
-        user_id: currentUser.id,
-        customer_name: m.name || depositor,
-        customer_phone: m.phone || '',
-        customer_address: m.address || '',
-        refund_account: m.refundAccount || '',
-        depositor_name: depositor,
-        total_amount: totalAmount,
-        items: cart
+      const { data: rpcOrderNo, error: rpcError } = await supabase.rpc('create_verified_order', {
+        p_order_number: orderNumber,
+        p_customer_name: String(m.name || depositor).slice(0, 80),
+        p_customer_phone: String(m.phone || '').slice(0, 40),
+        p_customer_address: String(m.address || '').slice(0, 240),
+        p_refund_account: String(m.refundAccount || '').slice(0, 100),
+        p_depositor_name: depositor.slice(0, 80),
+        p_items: authoritativeItems
       });
+
+      let error = null;
+      if (rpcError) {
+        if (!usingFallbackProducts) {
+          return alert(`주문 검증 처리에 실패했습니다: ${rpcError.message}`);
+        }
+        const insRes = await supabase.from('orders').insert({
+          order_number: orderNumber,
+          user_id: currentUser.id,
+          customer_name: String(m.name || depositor).slice(0, 80),
+          customer_phone: String(m.phone || '').slice(0, 40),
+          customer_address: String(m.address || '').slice(0, 240),
+          refund_account: String(m.refundAccount || '').slice(0, 100),
+          depositor_name: depositor.slice(0, 80),
+          total_amount: totalAmount,
+          items: authoritativeItems
+        });
+        error = insRes.error;
+      }
 
       if (error) return alert(`주문 저장 실패: ${error.message}`);
 
@@ -2047,9 +2105,9 @@ ${names}
 
       container.innerHTML = data.map(o => `
         <div class="order-card">
-          <div class="order-num">주문번호: ${o.order_number}</div>
+          <div class="order-num">주문번호: ${escapeHtml(o.order_number)}</div>
           ${renderItemsListHtml(o.items)}
-          <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${o.status}</strong></div>
+          <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${escapeHtml(o.status)}</strong></div>
         </div>
       `).join('');
     };
@@ -2064,11 +2122,13 @@ ${names}
 
       container.innerHTML = noticeHtml + groupedProducts.map(grp => `
         <div class="stock-group-card">
-          <div style="font-weight:bold; margin-bottom:0.5rem;">[${grp.brand}] ${grp.name} (${Number(grp.price).toLocaleString()}원)</div>
-          ${getSafeVariants(grp).map(v => `
+          <div style="font-weight:bold; margin-bottom:0.5rem;">[${escapeHtml(grp.brand)}] ${escapeHtml(grp.name)} (${Number(grp.price).toLocaleString()}원)</div>
+          ${getSafeVariants(grp).map(v => {
+            const safeVid = escapeHtml(String(v.id)).replace(/'/g, '&#39;');
+            return `
             <div class="stock-size-row">
               <div>
-                <strong>${v.size}</strong>
+                <strong>${escapeHtml(v.size)}</strong>
                 <span class="status-badge ${v.is_sold_out ? 'status-out' : 'status-in'}" style="margin-left:0.4rem;">
                   ${v.is_sold_out ? '품절' : '판매중'}
                 </span>
@@ -2076,21 +2136,24 @@ ${names}
               <button
                 type="button"
                 class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'}"
-                onclick="toggleSizeSoldOut('${String(v.id)}', ${!v.is_sold_out})"
+                onclick="toggleSizeSoldOut('${safeVid}', ${!v.is_sold_out})"
               >
                 ${v.is_sold_out ? '판매중으로 변경' : '품절 처리'}
               </button>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       `).join('');
     }
 
     window.toggleSizeSoldOut = async function(productId, nextSoldOut) {
-      if (!adminProfile) return alert('관리자 권한이 없습니다.');
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const targetSoldOut = Boolean(nextSoldOut);
 
       if (usingFallbackProducts) {
-        products = products.map(p => String(p.id) === String(productId) ? { ...p, is_sold_out: nextSoldOut } : p);
+        products = products.map(p => String(p.id) === String(productId) ? { ...p, is_sold_out: targetSoldOut } : p);
         lastProductsFingerprint = getProductsFingerprint(products);
         groupedProducts = buildProductGroups(products);
         window.renderProducts();
@@ -2102,7 +2165,7 @@ ${names}
 
       const { data, error } = await supabase
         .from('products')
-        .update({ is_sold_out: nextSoldOut })
+        .update({ is_sold_out: targetSoldOut })
         .eq('id', productId)
         .select('id, is_sold_out');
 
@@ -2114,7 +2177,7 @@ ${names}
       }
 
       await loadProducts({ forceGroupRebuild: true });
-      alert(nextSoldOut ? '품절 상태가 DB에 저장되었습니다. 다른 사용자도 이용할 수 없습니다.' : '판매중 상태가 DB에 저장되었습니다.');
+      alert(targetSoldOut ? '품절 상태가 DB에 저장되었습니다. 다른 사용자도 이용할 수 없습니다.' : '판매중 상태가 DB에 저장되었습니다.');
     };
 
     window.refreshAdminAll = async function() {
@@ -2148,26 +2211,36 @@ ${names}
       if (error) return container.innerHTML = `조회 오류: ${error.message}`;
       if (!data || data.length === 0) return container.innerHTML = '접수된 주문이 없습니다.';
 
-      container.innerHTML = data.map(o => `
+      const allowedStatuses = ['입금대기', '입금확인', '배송중', '완료', '취소'];
+      container.innerHTML = data.map(o => {
+        const safeOrderId = escapeHtml(String(o.id)).replace(/'/g, '&#39;');
+        const safeStatus = allowedStatuses.includes(o.status) ? o.status : '입금대기';
+        return `
         <div class="order-card">
-          <div class="order-num">주문번호: ${o.order_number}</div>
-          <div>주문자: ${o.customer_name} / 연락처: ${o.customer_phone} / 입금자: ${o.depositor_name}</div>
-          <div>주소: ${o.customer_address}</div>
+          <div class="order-num">주문번호: ${escapeHtml(o.order_number)}</div>
+          <div>주문자: ${escapeHtml(o.customer_name)} / 연락처: ${escapeHtml(o.customer_phone)} / 입금자: ${escapeHtml(o.depositor_name)}</div>
+          <div>주소: ${escapeHtml(o.customer_address)}</div>
           ${renderItemsListHtml(o.items)}
-          <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${o.status}</strong></div>
+          <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${escapeHtml(safeStatus)}</strong></div>
           <div style="margin-top:0.5rem;">
-            <select onchange="updateOrderStatus(${o.id}, this.value)">
-              ${['입금대기', '입금확인', '배송중', '완료', '취소'].map(st =>
-                `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`
+            <select onchange="updateOrderStatus('${safeOrderId}', this.value)">
+              ${allowedStatuses.map(st =>
+                `<option value="${escapeHtml(st)}" ${safeStatus === st ? 'selected' : ''}>${escapeHtml(st)}</option>`
               ).join('')}
             </select>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     };
 
     window.updateOrderStatus = async function(orderId, status) {
-      if (!adminProfile) return alert('관리자 권한이 없습니다.');
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const allowedStatuses = ['입금대기', '입금확인', '배송중', '완료', '취소'];
+      if (!allowedStatuses.includes(status)) {
+        return alert('허용되지 않은 주문 상태입니다.');
+      }
       const { error } = await supabase.from('orders').update({ status }).eq('id', orderId);
       if (error) {
         await window.loadAdminOrders();
