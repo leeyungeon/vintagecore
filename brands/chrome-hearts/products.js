@@ -65,12 +65,21 @@ window.VINTAGECORE_BRAND_PRODUCTS["CHROME HEARTS"] = [
     "is_sold_out": false
   },
   {
-    "id": 649,
-    "category": "HOODIES",
+    "id": 650,
+    "category": "ACCESSORIES",
     "name": "Chrome Hearts CH Hollywood Trucker Hat Camo",
     "price": 33000,
     "size": "FREE",
     "img": "brands/chrome-hearts/a_1ca791b2adf643bba5d9fc96d0eb9384.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 651,
+    "category": "ACCESSORIES",
+    "name": "Chrome Hearts Spacer Fuck You Ring Silver",
+    "price": 23000,
+    "size": "FREE",
+    "img": "brands/chrome-hearts/a_5a1c347b67484fa08838a71f8c72017a.jpg",
     "is_sold_out": false
   }
 ];
