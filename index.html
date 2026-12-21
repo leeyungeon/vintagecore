@@ -861,7 +861,7 @@
       <aside class="category-drawer" id="categoryDrawer" aria-label="브랜드별 카테고리">
         <div class="drawer-group-title">전체</div>
         <ul class="drawer-list">
-          <li><button type="button" class="drawer-cat-btn active" data-brand="ALL" onclick="selectBrandCategory('ALL')">ALL PRODUCTS</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="ALL" onclick="selectBrandCategory('ALL')">ALL PRODUCTS</button></li>
         </ul>
         <div class="drawer-group-title">BRANDS</div>
         <ul class="drawer-list">
@@ -876,7 +876,7 @@
       </aside>
     </div>
 
-    <h1 onclick="selectBrandCategory('ALL')">VINTAGECORE</h1>
+    <h1 onclick="goHome()">VINTAGECORE</h1>
 
     <nav>
       <span id="userStatus" class="user-badge"></span>
@@ -1019,7 +1019,6 @@
     const SUPABASE_ANON_KEY = "sb_publishable_NLlPfHGMkZz5SbwQpK1TnA_RG4wVrog";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // ALL PRODUCTS에서 나열할 브랜드 순서
     const BRAND_ORDER = [
       "STONE ISLAND",
       "BAPE",
@@ -1045,14 +1044,12 @@
       return 'OTHER';
     }
 
-    // brands/<브랜드>/products.js 파일들에서 BRAND_ORDER 순서대로 모두 읽기
     function getAllBrandProductsInOrder() {
       const brandStore = window.VINTAGECORE_BRAND_PRODUCTS;
       const result = [];
       const seenKeys = new Set();
 
       if (brandStore && typeof brandStore === 'object') {
-        // 1) 지정된 BRAND_ORDER 순서대로 수집
         BRAND_ORDER.forEach((brand) => {
           const list = brandStore[brand];
           if (Array.isArray(list)) {
@@ -1071,7 +1068,6 @@
           }
         });
 
-        // 2) BRAND_ORDER 외 추가 키가 있다면 뒤에 이어 붙이기
         Object.keys(brandStore).forEach((rawKey) => {
           const upperKey = String(rawKey).trim().toUpperCase();
           if (BRAND_ORDER.includes(upperKey)) return;
@@ -1093,7 +1089,6 @@
         });
       }
 
-      // 3) 브랜드 폴더 파일이 비어 있을 때만 루트 products.js 폴백 사용
       if (result.length === 0 && Array.isArray(window.VINTAGECORE_PRODUCTS)) {
         BRAND_ORDER.forEach((brand) => {
           window.VINTAGECORE_PRODUCTS.forEach((item, idx) => {
@@ -1205,7 +1200,26 @@
       document.body.classList.remove('drawer-open');
     };
 
-    // ALL PRODUCTS 및 개별 브랜드 버튼 모두 목록 화면으로 전환해 렌더링
+    // VINTAGECORE 로고 클릭 시 히어로 배너 슬라이더가 포함된 첫 화면(전체상품)으로 이동
+    window.goHome = async function() {
+      currentBrandFilter = 'ALL';
+      document.querySelectorAll('.drawer-cat-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      const shopSec = document.getElementById('shop');
+      if (shopSec) {
+        shopSec.classList.remove('brand-view');
+      }
+      const heading = document.getElementById('shopSectionHeading');
+      if (heading) {
+        heading.innerText = '전체상품';
+      }
+      window.closeCategoryDrawer();
+      await window.showSection('shop', { forceBrandView: false });
+      window.renderProducts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
     window.selectBrandCategory = async function(brand) {
       currentBrandFilter = brand || 'ALL';
       document.querySelectorAll('.drawer-cat-btn').forEach(btn => {
@@ -1683,7 +1697,7 @@
       if (error) return alert(`로그인 실패: ${error.message}`);
       await syncAuthState();
       alert(adminProfile ? `관리자(${adminProfile.admin_name})로 로그인되었습니다.` : '로그인되었습니다.');
-      await window.showSection('shop');
+      await window.goHome();
     });
 
     window.logout = async function() {
@@ -1692,7 +1706,7 @@
       adminProfile = null;
       adminCheckError = null;
       updateUserUI();
-      await window.showSection('shop');
+      await window.goHome();
     };
 
     window.goToCheckout = async function() {
