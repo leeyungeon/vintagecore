@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self';">
   <title>VINTAGECORE - 레플리카 전문 샵</title>
   <script>
     (function() {
@@ -2297,29 +2297,48 @@ document.addEventListener('change', (e) => {
       holderEl.innerText = `예금주: ${data.account_holder}`;
     }
 
+    function withTimeout(promise, ms = 6000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('요청 시간 초과')), ms))
+      ]);
+    }
+
     async function checkAdmin(userId) {
       adminCheckError = null;
       if (!userId) return null;
 
-      const { data, error } = await supabase
-        .from('admin_users')
-        .select('user_id, admin_name, phone')
-        .eq('user_id', userId)
-        .maybeSingle();
+      try {
+        const { data, error } = await withTimeout(
+          supabase
+            .from('admin_users')
+            .select('user_id, admin_name, phone')
+            .eq('user_id', userId)
+            .maybeSingle(),
+          6000
+        );
 
-      if (error) {
-        safeConsoleError('ADMIN_CHECK', error);
-        adminCheckError = error.message;
+        if (error) {
+          safeConsoleError('ADMIN_CHECK', error);
+          adminCheckError = error.message;
+          return null;
+        }
+        return data;
+      } catch (err) {
+        safeConsoleError('ADMIN_CHECK_TIMEOUT', err);
+        adminCheckError = err?.message || '관리자 확인 시간 초과';
         return null;
       }
-      return data;
     }
 
     async function syncAuthState() {
       if (isSyncingAuth) return;
       isSyncingAuth = true;
       try {
-        const { data: { session }, error } = await supabase.auth.getSession();
+        const { data: { session }, error } = await withTimeout(
+          supabase.auth.getSession(),
+          6000
+        );
         if (error) {
           safeConsoleError('SESSION_FETCH', error);
           currentUser = null;
@@ -2329,6 +2348,9 @@ document.addEventListener('change', (e) => {
         }
         currentUser = session?.user ?? null;
         adminProfile = currentUser ? await checkAdmin(currentUser.id) : null;
+      } catch (err) {
+        safeConsoleError('SESSION_FETCH_TIMEOUT', err);
+        adminCheckError = err?.message || '세션 확인 시간 초과';
       } finally {
         isSyncingAuth = false;
         updateUserUI();
@@ -2365,6 +2387,11 @@ document.addEventListener('change', (e) => {
 
     window.showSection = async function(id, options = {}) {
       window.closeCategoryDrawer();
+      const targetSec = document.getElementById(id);
+      if (!targetSec) return;
+      if (id === 'admin' && !adminProfile) {
+        await syncAuthState();
+      }
       if (id === 'admin' && !adminProfile) {
         const detail = adminCheckError ? `
 오류: ${adminCheckError}` : `
@@ -2372,7 +2399,7 @@ document.addEventListener('change', (e) => {
         return alert(`등록된 관리자 계정만 접근할 수 있습니다.${detail}`);
       }
       document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
+      targetSec.classList.add('active');
 
       if (id === 'shop') {
         const shopSec = document.getElementById('shop');
@@ -2609,12 +2636,26 @@ document.addEventListener('change', (e) => {
     });
 
     window.logout = async function() {
-      await supabase.auth.signOut();
+      try {
+        await withTimeout(supabase.auth.signOut({ scope: 'local' }), 4000);
+      } catch (e) {
+        try {
+          await withTimeout(supabase.auth.signOut(), 3000);
+        } catch (_) {}
+      }
       currentUser = null;
       adminProfile = null;
       adminCheckError = null;
+      isSyncingAuth = false;
       cart = [];
       localStorage.removeItem('vc_cart');
+      try {
+        Object.keys(localStorage).forEach((k) => {
+          if (k.startsWith('sb-') && k.endsWith('-auth-token')) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (_) {}
       renderCart();
       updateUserUI();
       await window.goHome();
