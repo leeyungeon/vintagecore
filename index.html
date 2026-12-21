@@ -896,9 +896,9 @@
       <div class="hero-slider">
         <button type="button" class="hero-arrow hero-prev" onclick="moveHeroSlide(-1)" aria-label="이전 배너">‹</button>
         <div class="hero-track" id="heroTrack">
-          <div class="hero-slide"><img src="banner1.jpg" alt="VINTAGECORE 배너 1"></div>
-          <div class="hero-slide"><img src="banner2.jpg" alt="VINTAGECORE 배너 2"></div>
-          <div class="hero-slide"><img src="banner3.jpg" alt="VINTAGECORE 배너 3"></div>
+          <div class="hero-slide"><img src="banner1.jpg" alt="VINTAGECORE 배너 1" decoding="async"></div>
+          <div class="hero-slide"><img src="banner2.jpg" alt="VINTAGECORE 배너 2" decoding="async"></div>
+          <div class="hero-slide"><img src="banner3.jpg" alt="VINTAGECORE 배너 3" decoding="async"></div>
         </div>
         <button type="button" class="hero-arrow hero-next" onclick="moveHeroSlide(1)" aria-label="다음 배너">›</button>
       </div>
@@ -1127,10 +1127,17 @@
       });
     }
 
+    function getProductsFingerprint(list) {
+      return (Array.isArray(list) ? list : [])
+        .map(p => `${p.id ?? ''}:${p.name ?? ''}:${p.price ?? ''}:${p.size ?? ''}:${p.brand ?? ''}:${p.is_sold_out ? 1 : 0}`)
+        .join('|');
+    }
+
     const folderProducts = getAllBrandProductsInOrder();
     let products = [...folderProducts];
     let usingFallbackProducts = true;
     let groupedProducts = [];
+    let lastProductsFingerprint = getProductsFingerprint(products);
     let currentBrandFilter = 'ALL';
     let activeGroupKey = null;
     let selectedSizeOption = null;
@@ -1200,7 +1207,6 @@
       document.body.classList.remove('drawer-open');
     };
 
-    // VINTAGECORE 로고 클릭 시 히어로 배너 슬라이더가 포함된 첫 화면(전체상품)으로 이동
     window.goHome = async function() {
       currentBrandFilter = 'ALL';
       document.querySelectorAll('.drawer-cat-btn').forEach(btn => {
@@ -1215,12 +1221,13 @@
         heading.innerText = '전체상품';
       }
       window.closeCategoryDrawer();
-      await window.showSection('shop', { forceBrandView: false });
+      await window.showSection('shop', { forceBrandView: false, skipLoad: true });
       window.renderProducts();
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      loadProducts({ silent: true });
     };
 
-    window.selectBrandCategory = async function(brand) {
+    window.selectBrandCategory = function(brand) {
       currentBrandFilter = brand || 'ALL';
       document.querySelectorAll('.drawer-cat-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.brand === currentBrandFilter);
@@ -1239,8 +1246,9 @@
       }
 
       window.closeCategoryDrawer();
-      await window.showSection('shop', { forceBrandView: true });
+      window.showSection('shop', { forceBrandView: true, skipLoad: true });
       window.renderProducts();
+      loadProducts({ silent: true });
     };
 
     function generateOrderNumber() {
@@ -1372,21 +1380,32 @@
       }
     }
 
-    async function loadProducts() {
+    async function loadProducts(options = {}) {
+      const { silent = false, forceGroupRebuild = false } = options;
       const brandOrderedList = getAllBrandProductsInOrder();
       const { data, error } = await supabase.from('products').select('*').order('id', { ascending: true });
+
+      let nextProducts;
       if (!error && Array.isArray(data) && data.length > 0) {
-        products = orderProductsByBrand(data.map(p => ({ ...p, is_sold_out: Boolean(p.is_sold_out) })));
+        nextProducts = orderProductsByBrand(data.map(p => ({ ...p, is_sold_out: Boolean(p.is_sold_out) })));
         usingFallbackProducts = false;
       } else {
-        products = [...brandOrderedList];
+        nextProducts = [...brandOrderedList];
         usingFallbackProducts = true;
       }
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
-      if (adminProfile && document.getElementById('admin').classList.contains('active')) {
-        renderAdminStockList();
+
+      const nextFingerprint = getProductsFingerprint(nextProducts);
+      const changed = forceGroupRebuild || nextFingerprint !== lastProductsFingerprint || groupedProducts.length === 0;
+      products = nextProducts;
+      lastProductsFingerprint = nextFingerprint;
+
+      if (changed) {
+        groupedProducts = buildProductGroups(products);
+        window.renderProducts();
+        syncOpenSizeModal();
+        if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
+          renderAdminStockList();
+        }
       }
     }
 
@@ -1397,14 +1416,14 @@
           'postgres_changes',
           { event: '*', schema: 'public', table: 'products' },
           async () => {
-            await loadProducts();
+            await loadProducts({ forceGroupRebuild: true });
           }
         )
         .subscribe();
     }
 
     async function findSoldOutCartItems() {
-      await loadProducts();
+      await loadProducts({ silent: true });
       if (usingFallbackProducts) return [];
       const soldOutMap = new Map(products.map(p => [String(p.id), Boolean(p.is_sold_out)]));
       return cart.filter(item => soldOutMap.get(String(item.id)) === true);
@@ -1519,7 +1538,9 @@
         if (shopSec && !options.forceBrandView) {
           shopSec.classList.remove('brand-view');
         }
-        await loadProducts();
+        if (!options.skipLoad) {
+          await loadProducts({ silent: true });
+        }
       } else if (id === 'myOrders' && currentUser) {
         await window.loadMyOrders();
       } else if (id === 'admin' && adminProfile) {
@@ -1567,7 +1588,7 @@
         const allSoldOut = variants.every(v => v.is_sold_out);
         return `
           <div class="product-card" role="button" tabindex="0" onclick="openSizeModal(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSizeModal(${idx});}">
-            <div class="product-img">${grp.img ? `<img src="${grp.img}" alt="${grp.name}">` : `VINTAGECORE`}</div>
+            <div class="product-img">${grp.img ? `<img src="${grp.img}" alt="${grp.name}" decoding="async">` : `VINTAGECORE`}</div>
             <h3>${grp.name}</h3>
             <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
             ${allSoldOut ? `<p class="product-soldout-label">매진</p>` : ''}
@@ -1576,9 +1597,8 @@
       }).join('');
     };
 
-    window.openSizeModal = async function(groupIndex) {
+    window.openSizeModal = function(groupIndex) {
       window.closeCategoryDrawer();
-      await loadProducts();
       const grp = groupedProducts[groupIndex];
       if (!grp) return;
 
@@ -1588,11 +1608,12 @@
       document.getElementById('sizeModalTitle').innerText = grp.name;
       document.getElementById('sizeModalPrice').innerText = `${Number(grp.price).toLocaleString()}원`;
       document.getElementById('sizeModalThumb').innerHTML = grp.img
-        ? `<img src="${grp.img}" alt="${grp.name}">`
+        ? `<img src="${grp.img}" alt="${grp.name}" decoding="async">`
         : `VINTAGECORE`;
 
       document.getElementById('sizeModalOverlay').classList.remove('hidden');
       syncOpenSizeModal();
+      loadProducts({ silent: true });
     };
 
     window.selectSizeOption = function(variantIndex) {
@@ -1613,7 +1634,7 @@
     };
 
     window.confirmAddSelectedSize = async function() {
-      await loadProducts();
+      await loadProducts({ silent: true });
       const latestProduct = !usingFallbackProducts && selectedSizeOption
         ? products.find(p => String(p.id) === String(selectedSizeOption.id))
         : selectedSizeOption;
@@ -1833,6 +1854,7 @@
 
       if (usingFallbackProducts) {
         products = products.map(p => String(p.id) === String(productId) ? { ...p, is_sold_out: nextSoldOut } : p);
+        lastProductsFingerprint = getProductsFingerprint(products);
         groupedProducts = buildProductGroups(products);
         window.renderProducts();
         syncOpenSizeModal();
@@ -1854,12 +1876,12 @@
         return alert('DB에서 해당 상품 행을 수정하지 못했습니다. 관리자 권한 및 상품 id를 확인해 주세요.');
       }
 
-      await loadProducts();
+      await loadProducts({ forceGroupRebuild: true });
       alert(nextSoldOut ? '품절 상태가 DB에 저장되었습니다. 다른 사용자도 이용할 수 없습니다.' : '판매중 상태가 DB에 저장되었습니다.');
     };
 
     window.refreshAdminAll = async function() {
-      await loadProducts();
+      await loadProducts({ forceGroupRebuild: true });
       renderAdminStockList();
       await window.loadAdminOrders();
     };
@@ -1924,9 +1946,9 @@
     window.renderProducts();
     renderCart();
     updateNoticeButton();
-    await loadProducts();
+    loadProducts({ silent: true });
     subscribeProductsRealtime();
-    await syncAuthState();
+    syncAuthState();
 
     // 배너 무한 슬라이드 (10초 간격)
     (function initHeroSlider() {
