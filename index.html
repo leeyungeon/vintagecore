@@ -2753,19 +2753,12 @@ ${names}
         is_sold_out: false
       }));
 
-      products = orderProductsByBrand([...products, ...createdEntries]);
-      lastProductsFingerprint = getProductsFingerprint(products);
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
-      renderAdminStockList();
-      syncBrandJsPreview(brand);
+      const previousProducts = [...products];
 
-      document.getElementById('adminProdName').value = '';
-
-      // 1) Supabase products 테이블 자동 저장 시도
+      // 1) Supabase products 테이블에 먼저 저장 시도 (실패 시 화면에서 사라지는 유령 항목 방지)
       let dbSavedCount = 0;
       let dbErrorMsg = '';
+      let insertedNormalized = [];
       try {
         const dbRows = createdEntries.map((item) => ({
           name: item.name,
@@ -2783,25 +2776,34 @@ ${names}
           dbErrorMsg = insErr.message;
         } else if (Array.isArray(insertedRows) && insertedRows.length > 0) {
           dbSavedCount = insertedRows.length;
-          // DB가 부여한 실제 id로 동기화
-          const nonCreated = products.filter(p => !createdEntries.some(c => c.id === p.id));
-          const normalizedInserted = insertedRows.map((row, idx) => ({
+          insertedNormalized = insertedRows.map((row, idx) => ({
             ...row,
             brand: row.brand || createdEntries[idx]?.brand || brand,
             category: row.category || createdEntries[idx]?.category || category,
             is_sold_out: Boolean(row.is_sold_out)
           }));
-          products = orderProductsByBrand([...nonCreated, ...normalizedInserted]);
-          usingFallbackProducts = false;
-          lastProductsFingerprint = getProductsFingerprint(products);
-          groupedProducts = buildProductGroups(products);
-          window.renderProducts();
-          syncOpenSizeModal();
-          renderAdminStockList();
-          syncBrandJsPreview(brand);
         }
       } catch (dbEx) {
         dbErrorMsg = dbEx && dbEx.message ? dbEx.message : String(dbEx);
+      }
+
+      if (dbSavedCount > 0) {
+        products = orderProductsByBrand([...previousProducts, ...insertedNormalized]);
+        usingFallbackProducts = false;
+      } else {
+        // DB 저장이 안 된 경우 화면에 임시로만 띄워 새로고침/동기화 시 사라지는 혼란을 막기 위해 원복
+        products = previousProducts;
+      }
+
+      lastProductsFingerprint = getProductsFingerprint(products);
+      groupedProducts = buildProductGroups(products);
+      window.renderProducts();
+      syncOpenSizeModal();
+      renderAdminStockList();
+      syncBrandJsPreview(brand);
+
+      if (dbSavedCount > 0) {
+        document.getElementById('adminProdName').value = '';
       }
 
       // 2) GitHub 설정이 있으면 이미지 & products.js 자동 반영 시도
