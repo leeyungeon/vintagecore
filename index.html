@@ -241,7 +241,7 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const fallbackProducts = [
-    { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "stone-black.jpg", is_sold_out: false },
+     { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "stone-black.jpg", is_sold_out: false },
       { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M", img: "stone-black.jpg", is_sold_out: false },
       { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "L", img: "stone-black.jpg", is_sold_out: false },
       { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL", img: "stone-black.jpg", is_sold_out: false },
@@ -415,6 +415,26 @@
       }
     }
 
+    function subscribeProductsRealtime() {
+      supabase
+        .channel('public-products-soldout')
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'products' },
+          async () => {
+            await loadProducts();
+          }
+        )
+        .subscribe();
+    }
+
+    async function findSoldOutCartItems() {
+      await loadProducts();
+      if (usingFallbackProducts) return [];
+      const soldOutMap = new Map(products.map(p => [String(p.id), Boolean(p.is_sold_out)]));
+      return cart.filter(item => soldOutMap.get(String(item.id)) === true);
+    }
+
     async function loadShopBankInfo() {
       const accEl = document.getElementById('shopAccountDisplay');
       const holderEl = document.getElementById('shopHolderDisplay');
@@ -569,10 +589,8 @@
       }).join('');
     }
 
-    window.openSizeModal = function(groupIndex) {
-      if (!groupedProducts || groupedProducts.length === 0) {
-        groupedProducts = buildProductGroups(products);
-      }
+    window.openSizeModal = async function(groupIndex) {
+      await loadProducts();
       const grp = groupedProducts[groupIndex];
       if (!grp) return;
 
@@ -606,9 +624,15 @@
       confirmBtn.innerText = `${variant.size} 사이즈 장바구니 담기`;
     };
 
-    window.confirmAddSelectedSize = function() {
-      if (!selectedSizeOption || selectedSizeOption.is_sold_out) {
-        return alert('구매 가능한 사이즈를 먼저 선택해 주세요.');
+    window.confirmAddSelectedSize = async function() {
+      await loadProducts();
+      const latestProduct = !usingFallbackProducts && selectedSizeOption
+        ? products.find(p => String(p.id) === String(selectedSizeOption.id))
+        : selectedSizeOption;
+
+      if (!selectedSizeOption || selectedSizeOption.is_sold_out || latestProduct?.is_sold_out) {
+        syncOpenSizeModal();
+        return alert('해당 사이즈는 품절되어 선택할 수 없습니다.');
       }
       cart.push({
         id: selectedSizeOption.id,
@@ -703,6 +727,11 @@
         alert('결제를 진행하려면 먼저 로그인해 주세요.');
         return window.showSection('login');
       }
+      const soldOutItems = await findSoldOutCartItems();
+      if (soldOutItems.length > 0) {
+        const names = soldOutItems.map(i => `${i.name} (${i.size})`).join(', ');
+        return alert(`품절된 상품이 포함되어 결제를 진행할 수 없습니다:\n${names}\n장바구니에서 삭제해 주세요.`);
+      }
       const m = currentUser.user_metadata || {};
       const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
       document.getElementById('orderSummary').innerHTML = `
@@ -718,8 +747,15 @@
 
     window.completeOrder = async function() {
       if (!currentUser) return alert('로그인이 필요합니다.');
+      if (cart.length === 0) return alert('장바구니에 상품이 없습니다.');
       const depositor = document.getElementById('depositorName').value.trim();
       if (!depositor) return alert('입금자명을 입력해 주세요.');
+
+      const soldOutItems = await findSoldOutCartItems();
+      if (soldOutItems.length > 0) {
+        const names = soldOutItems.map(i => `${i.name} (${i.size})`).join(', ');
+        return alert(`주문 중 품절 처리된 상품이 있습니다:\n${names}\n장바구니에서 해당 상품을 제거해 주세요.`);
+      }
 
       const m = currentUser.user_metadata || {};
       const orderNumber = generateOrderNumber();
@@ -777,7 +813,7 @@
       if (!adminProfile) return;
 
       const noticeHtml = usingFallbackProducts
-        ? `<p style="margin-bottom:0.8rem; color:#8c3b2b; font-size:0.9rem;">현재 DB의 products 테이블이 비어 있어 기본 목록으로 표시 중입니다. 영구 저장을 위해 Supabase products 테이블에 상품을 등록해 주세요.</p>`
+        ? `<p style="margin-bottom:0.8rem; color:#8c3b2b; font-size:0.9rem;">현재 DB의 products 테이블이 비어 있어 기본 목록으로 표시 중입니다. 다른 사용자에게도 DB 저장 품절을 적용하려면 Supabase products 테이블에 상품 행을 등록해 주세요.</p>`
         : '';
 
       container.innerHTML = noticeHtml + groupedProducts.map(grp => `
@@ -813,21 +849,25 @@
         renderProducts();
         syncOpenSizeModal();
         renderAdminStockList();
-        alert(nextSoldOut ? '품절 상태로 변경되었습니다.' : '판매중 상태로 변경되었습니다.');
+        alert('기본 목록에서 변경되었습니다. DB 영구 저장을 위해 Supabase products 테이블에 상품을 등록해 주세요.');
         return;
       }
 
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('products')
         .update({ is_sold_out: nextSoldOut })
-        .eq('id', productId);
+        .eq('id', productId)
+        .select('id, is_sold_out');
 
       if (error) {
-        return alert(`품절 상태 변경 실패: ${error.message}`);
+        return alert(`품절 상태 저장 실패: ${error.message}`);
+      }
+      if (!data || data.length === 0) {
+        return alert('DB에서 해당 상품 행을 수정하지 못했습니다. 관리자 권한 및 상품 id를 확인해 주세요.');
       }
 
       await loadProducts();
-      alert(nextSoldOut ? '품절 상태로 적용되었습니다.' : '판매중 상태로 적용되었습니다.');
+      alert(nextSoldOut ? '품절 상태가 DB에 저장되었습니다. 다른 사용자도 이용할 수 없습니다.' : '판매중 상태가 DB에 저장되었습니다.');
     };
 
     window.refreshAdminAll = async function() {
@@ -897,6 +937,7 @@
     renderCart();
     window.updateNoticeButton();
     await loadProducts();
+    subscribeProductsRealtime();
     await syncAuthState();
   </script>
 </body>
