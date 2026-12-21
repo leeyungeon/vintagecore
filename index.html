@@ -2818,17 +2818,44 @@ ${names}
       return btoa(bin);
     }
 
-    async function upsertGithubFile({ owner, repo, branch, token, filePath, base64Content, commitMessage }) {
-      const cleanPath = String(filePath || '').replace(/^\/+/, '');
-      const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${cleanPath.split('/').map(encodeURIComponent).join('/')}`;
-      const headers = {
-        'Authorization': `Bearer ${token}`,
+    function buildGhHeaders(token) {
+      const cleanToken = String(token || '').replace(/[^\x20-\x7E]/g, '').trim();
+      const scheme = cleanToken.startsWith('github_pat_') ? 'Bearer' : 'token';
+      return {
+        'Authorization': `${scheme} ${cleanToken}`,
         'Accept': 'application/vnd.github+json',
         'Content-Type': 'application/json'
       };
+    }
+
+    async function safeGhFetch(url, options, label) {
+      try {
+        return await fetch(url, options);
+      } catch (netErr) {
+        const msg = netErr && netErr.message ? netErr.message : String(netErr);
+        throw new Error(`[${label}] 네트워크/요청 차단(${msg}) - 토큰에 공백/한글이 있는지, 광고차단기·보안프로그램·네트워크가 api.github.com 요청을 막고 있는지 확인해 주세요.`);
+      }
+    }
+
+    async function upsertGithubFile({ owner, repo, branch, token, filePath, base64Content, commitMessage }) {
+      const cleanOwner = String(owner || '').trim();
+      const cleanRepo = String(repo || '').trim();
+      const cleanBranch = String(branch || 'main').trim() || 'main';
+      const cleanToken = String(token || '').replace(/[^\x20-\x7E]/g, '').trim();
+      const cleanPath = String(filePath || '').replace(/^\/+/, '');
+
+      if (!cleanToken) {
+        throw new Error('유효한 영문/숫자 GitHub Token을 입력해 주세요.');
+      }
+      if (!cleanPath) {
+        throw new Error('업로드할 파일 경로가 비어 있습니다.');
+      }
+
+      const apiBase = `https://api.github.com/repos/${encodeURIComponent(cleanOwner)}/${encodeURIComponent(cleanRepo)}/contents/${cleanPath.split('/').map(encodeURIComponent).join('/')}`;
+      const headers = buildGhHeaders(cleanToken);
 
       let sha = undefined;
-      const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
+      const getRes = await safeGhFetch(`${apiBase}?ref=${encodeURIComponent(cleanBranch)}`, { headers }, 'GET 파일 조회');
       if (getRes.ok) {
         const existing = await getRes.json();
         if (existing && existing.sha) sha = existing.sha;
@@ -2837,15 +2864,15 @@ ${names}
       const body = {
         message: commitMessage,
         content: base64Content,
-        branch
+        branch: cleanBranch
       };
       if (sha) body.sha = sha;
 
-      const putRes = await fetch(apiBase, {
+      const putRes = await safeGhFetch(apiBase, {
         method: 'PUT',
         headers,
         body: JSON.stringify(body)
-      });
+      }, 'PUT 파일 업로드');
       const resJson = await putRes.json().catch(() => ({}));
       if (!putRes.ok) {
         throw new Error(resJson.message || `GitHub API 오류 (${putRes.status})`);
