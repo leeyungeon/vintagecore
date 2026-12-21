@@ -197,8 +197,7 @@
       margin: 0.2rem 0 0.45rem;
       border-left: 1px solid #e5e5e5;
     }
-    .drawer-brand-item.open .drawer-subtypes,
-    .drawer-brand-item:hover .drawer-subtypes {
+    .drawer-brand-item.open .drawer-subtypes {
       display: block;
     }
     .drawer-subtype-btn {
@@ -1969,8 +1968,23 @@ if (sizeOptionsWrap) {
   });
 }
 
+function setOpenDrawerBrand(brandName) {
+  document.querySelectorAll('.drawer-brand-item').forEach(item => {
+    const isTarget = item.dataset.brandItem === brandName;
+    item.classList.toggle('open', isTarget ? !item.classList.contains('open') : false);
+  });
+}
+
 document.querySelectorAll('.drawer-cat-btn[data-brand]').forEach(btn => {
-  btn.addEventListener('click', () => window.selectBrandCategory(btn.dataset.brand, 'ALL'));
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const brand = btn.dataset.brand;
+    if (brand === 'ALL') {
+      window.selectBrandCategory('ALL', 'ALL');
+      return;
+    }
+    setOpenDrawerBrand(brand);
+  });
 });
 document.querySelectorAll('.drawer-subtype-btn[data-brand][data-subtype]').forEach(btn => {
   btn.addEventListener('click', (e) => {
@@ -1981,8 +1995,8 @@ document.querySelectorAll('.drawer-subtype-btn[data-brand][data-subtype]').forEa
 document.querySelectorAll('.drawer-sub-toggle[data-toggle-brand]').forEach(btn => {
   btn.addEventListener('click', (e) => {
     e.stopPropagation();
-    const item = btn.closest('.drawer-brand-item');
-    if (item) item.classList.toggle('open');
+    const brand = btn.dataset.toggleBrand;
+    if (brand) setOpenDrawerBrand(brand);
   });
 });
 
