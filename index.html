@@ -241,7 +241,7 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const fallbackProducts = [
-      { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "stone-black.jpg", is_sold_out: false },
+    { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "stone-black.jpg", is_sold_out: false },
       { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M", img: "stone-black.jpg", is_sold_out: false },
       { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "L", img: "stone-black.jpg", is_sold_out: false },
       { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL", img: "stone-black.jpg", is_sold_out: false },
@@ -314,60 +314,82 @@
 
     function buildProductGroups(list) {
       const map = new Map();
-      list.forEach((p, idx) => {
-        const key = `${p.name}__${Number(p.price)}__${p.img || ''}`;
+      (Array.isArray(list) ? list : []).forEach((p, idx) => {
+        const name = p?.name || `상품 ${idx + 1}`;
+        const price = Number(p?.price || 0);
+        const img = p?.img || '';
+        const key = `${name}__${price}__${img}`;
         if (!map.has(key)) {
           map.set(key, {
             groupKey: key || `grp_${idx}`,
-            name: p.name,
-            price: Number(p.price),
-            img: p.img || '',
+            name,
+            price,
+            img,
             variants: []
           });
         }
+        const rawSize = typeof p?.size === 'string' ? p.size.trim() : (p?.size ? String(p.size) : '');
         map.get(key).variants.push({
-          id: p.id,
-          name: p.name,
-          price: Number(p.price),
-          size: p.size || 'FREE',
-          img: p.img || '',
-          is_sold_out: Boolean(p.is_sold_out)
+          id: p?.id ?? `${idx + 1}`,
+          name,
+          price,
+          size: rawSize || 'FREE',
+          img,
+          is_sold_out: Boolean(p?.is_sold_out)
         });
       });
       return Array.from(map.values());
     }
 
+    function getSafeVariants(grp) {
+      if (grp && Array.isArray(grp.variants) && grp.variants.length > 0) {
+        return grp.variants;
+      }
+      return ['S', 'M', 'L', 'XL', '2XL', '3XL'].map((sz, i) => ({
+        id: `default_${i}`,
+        name: grp?.name || '상품',
+        price: Number(grp?.price || 0),
+        size: sz,
+        img: grp?.img || '',
+        is_sold_out: false
+      }));
+    }
+
     function syncOpenSizeModal() {
       const overlay = document.getElementById('sizeModalOverlay');
-      if (!activeGroupKey || overlay.classList.contains('hidden')) return;
+      const optionsEl = document.getElementById('sizeOptions');
+      const confirmBtn = document.getElementById('confirmSizeAddBtn');
+      if (!overlay || !optionsEl || !confirmBtn || overlay.classList.contains('hidden')) return;
 
       const updatedGrp = groupedProducts.find(g => g.groupKey === activeGroupKey);
-      if (!updatedGrp) {
-        window.closeSizeModal();
-        return;
-      }
-
+      const variants = getSafeVariants(updatedGrp);
       const prevSelectedId = selectedSizeOption?.id ?? null;
       selectedSizeOption = null;
 
-      const optionsEl = document.getElementById('sizeOptions');
-      optionsEl.innerHTML = updatedGrp.variants.map((variant, vIdx) => {
-        const isStillSelected = !variant.is_sold_out && variant.id === prevSelectedId;
-        if (isStillSelected) selectedSizeOption = variant;
-        return `
-          <button
-            type="button"
-            class="size-btn ${variant.is_sold_out ? 'sold-out' : ''} ${isStillSelected ? 'selected' : ''}"
-            data-vidx="${vIdx}"
-            ${variant.is_sold_out ? 'disabled' : `onclick="selectSizeOption(${vIdx})"`}
-          >
-            ${variant.is_sold_out ? `${variant.size} (품절)` : variant.size}
-          </button>
-        `;
-      }).join('');
+      try {
+        optionsEl.innerHTML = variants.map((variant, vIdx) => {
+          const isStillSelected = !variant.is_sold_out && variant.id === prevSelectedId;
+          if (isStillSelected) selectedSizeOption = variant;
+          const safeSize = String(variant.size || 'FREE');
+          return `
+            <button
+              type="button"
+              class="size-btn ${variant.is_sold_out ? 'sold-out' : ''} ${isStillSelected ? 'selected' : ''}"
+              data-vidx="${vIdx}"
+              ${variant.is_sold_out ? 'disabled' : `onclick="selectSizeOption(${vIdx})"`}
+            >
+              ${variant.is_sold_out ? `${safeSize} (품절)` : safeSize}
+            </button>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('사이즈 옵션 렌더링 오류:', err);
+        optionsEl.innerHTML = ['S', 'M', 'L', 'XL'].map((sz, idx) => `
+          <button type="button" class="size-btn" onclick="selectSizeOption(${idx})">${sz}</button>
+        `).join('');
+      }
 
-      const hasAvailable = updatedGrp.variants.some(v => !v.is_sold_out);
-      const confirmBtn = document.getElementById('confirmSizeAddBtn');
+      const hasAvailable = variants.some(v => !v.is_sold_out);
       if (selectedSizeOption) {
         confirmBtn.disabled = false;
         confirmBtn.innerText = `${selectedSizeOption.size} 사이즈 장바구니 담기`;
@@ -525,10 +547,14 @@
     };
 
     function renderProducts() {
+      if (!groupedProducts || groupedProducts.length === 0) {
+        groupedProducts = buildProductGroups(products);
+      }
       const list = document.getElementById('productList');
       list.innerHTML = groupedProducts.map((grp, idx) => {
-        const availableCount = grp.variants.filter(v => !v.is_sold_out).length;
-        const sizesText = grp.variants
+        const variants = getSafeVariants(grp);
+        const availableCount = variants.filter(v => !v.is_sold_out).length;
+        const sizesText = variants
           .map(v => v.is_sold_out ? `${v.size}(품절)` : v.size)
           .join(', ');
         return `
@@ -544,6 +570,9 @@
     }
 
     window.openSizeModal = function(groupIndex) {
+      if (!groupedProducts || groupedProducts.length === 0) {
+        groupedProducts = buildProductGroups(products);
+      }
       const grp = groupedProducts[groupIndex];
       if (!grp) return;
 
@@ -556,14 +585,14 @@
         ? `<img src="${grp.img}" alt="${grp.name}">`
         : `VINTAGECORE`;
 
-      syncOpenSizeModal();
       document.getElementById('sizeModalOverlay').classList.remove('hidden');
+      syncOpenSizeModal();
     };
 
     window.selectSizeOption = function(variantIndex) {
       const grp = groupedProducts.find(g => g.groupKey === activeGroupKey);
-      if (!grp) return;
-      const variant = grp.variants[variantIndex];
+      const variants = getSafeVariants(grp);
+      const variant = variants[variantIndex];
       if (!variant || variant.is_sold_out) return;
 
       selectedSizeOption = variant;
@@ -754,7 +783,7 @@
       container.innerHTML = noticeHtml + groupedProducts.map(grp => `
         <div class="stock-group-card">
           <div style="font-weight:bold; margin-bottom:0.5rem;">${grp.name} (${Number(grp.price).toLocaleString()}원)</div>
-          ${grp.variants.map(v => `
+          ${getSafeVariants(grp).map(v => `
             <div class="stock-size-row">
               <div>
                 <strong>${v.size}</strong>
@@ -863,6 +892,8 @@
       await syncAuthState();
     });
 
+    groupedProducts = buildProductGroups(products);
+    renderProducts();
     renderCart();
     window.updateNoticeButton();
     await loadProducts();
