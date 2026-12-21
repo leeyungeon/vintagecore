@@ -1472,14 +1472,49 @@
       } catch (e) {}
     }
 
-    let BRAND_ORDER = [...DEFAULT_BRAND_ORDER, ...loadCustomBrands()];
+    function loadPersistedCatalogSeed() {
+      try {
+        const seed = window.__VC_PERSISTED_CATALOG__;
+        if (seed && typeof seed === 'object') {
+          if (Array.isArray(seed.brands) && seed.brands.length > 0) {
+            const cleanB = seed.brands.map(b => String(b || '').trim().toUpperCase()).filter(Boolean);
+            saveCustomBrands(cleanB);
+          }
+          if (Array.isArray(seed.subtypes) && seed.subtypes.length > 0) {
+            const cleanS = seed.subtypes.map(s => String(s || '').trim().toUpperCase()).filter(Boolean);
+            saveCustomSubtypes(cleanS);
+          }
+        }
+      } catch (e) {}
+    }
+
+    loadPersistedCatalogSeed();
+
+    function loadDeletedBrands() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('vc_deleted_brands') || '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw.map(b => String(b || '').trim().toUpperCase()).filter(Boolean);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDeletedBrands(list) {
+      try {
+        localStorage.setItem('vc_deleted_brands', JSON.stringify(Array.from(new Set(list))));
+      } catch (e) {}
+    }
+
+    let BRAND_ORDER = [...DEFAULT_BRAND_ORDER, ...loadCustomBrands()].filter(b => !loadDeletedBrands().includes(b));
     let SUBTYPE_LIST = [...DEFAULT_SUBTYPE_LIST, ...loadCustomSubtypes()];
 
     function refreshBrandAndSubtypeLists(fromProductsList = []) {
-      const mergedBrands = [...DEFAULT_BRAND_ORDER, ...loadCustomBrands()];
+      const deletedSet = new Set(loadDeletedBrands());
+      const mergedBrands = [...DEFAULT_BRAND_ORDER, ...loadCustomBrands()].filter(b => !deletedSet.has(b));
       (Array.isArray(fromProductsList) ? fromProductsList : []).forEach(p => {
         const b = p?.brand ? String(p.brand).trim().toUpperCase() : '';
-        if (b && b !== 'OTHER' && !mergedBrands.includes(b)) {
+        if (b && b !== 'OTHER' && !deletedSet.has(b) && !mergedBrands.includes(b)) {
           mergedBrands.push(b);
         }
       });
@@ -1539,9 +1574,11 @@
 
       const customBrandBadges = document.getElementById('adminBrandListBadges');
       if (customBrandBadges) {
-        customBrandBadges.innerHTML = BRAND_ORDER.map(b =>
-          `<span style="display:inline-block; padding:0.2rem 0.5rem; border:1px solid #000000; font-size:0.72rem; font-weight:700; background:#ffffff;">${escapeHtml(b)}</span>`
-        ).join(' ');
+        customBrandBadges.innerHTML = BRAND_ORDER.map(b => {
+          const safeB = escapeHtml(b);
+          const safeAttr = safeB.replace(/"/g, '&quot;');
+          return `<span style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.5rem; border:1px solid #000000; font-size:0.72rem; font-weight:700; background:#ffffff;">${safeB}<button type="button" class="delete-brand-btn" data-brand-name="${safeAttr}" title="${safeAttr} 브랜드 삭제" style="background:transparent; border:none; color:#b91c1c; font-weight:900; cursor:pointer; padding:0 0.15rem; line-height:1;">×</button></span>`;
+        }).join(' ');
       }
     }
 
@@ -3078,11 +3115,13 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       const docOwner = clone.ownerDocument || document;
       const seedScript = clone.querySelector('#vcPersistedCatalogSeed') || docOwner.createElement('script');
       seedScript.id = 'vcPersistedCatalogSeed';
+      const deletedList = loadDeletedBrands();
       const payload = JSON.stringify({
         brands: BRAND_ORDER,
-        subtypes: SUBTYPE_LIST
+        subtypes: SUBTYPE_LIST,
+        deletedBrands: deletedList
       });
-      seedScript.textContent = `window.__VC_PERSISTED_CATALOG__ = ${payload}; if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.brands)) { try { localStorage.setItem('vc_custom_brands', JSON.stringify(window.__VC_PERSISTED_CATALOG__.brands)); } catch (e) {} } if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.subtypes)) { try { localStorage.setItem('vc_custom_subtypes', JSON.stringify(window.__VC_PERSISTED_CATALOG__.subtypes)); } catch (e) {} }`;
+      seedScript.textContent = `window.__VC_PERSISTED_CATALOG__ = ${payload}; if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.brands)) { try { localStorage.setItem('vc_custom_brands', JSON.stringify(window.__VC_PERSISTED_CATALOG__.brands)); } catch (e) {} } if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.subtypes)) { try { localStorage.setItem('vc_custom_subtypes', JSON.stringify(window.__VC_PERSISTED_CATALOG__.subtypes)); } catch (e) {} } if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.deletedBrands)) { try { localStorage.setItem('vc_deleted_brands', JSON.stringify(window.__VC_PERSISTED_CATALOG__.deletedBrands)); } catch (e) {} }`;
       clone.querySelector('head')?.appendChild(seedScript);
 
       return '<!DOCTYPE html>\n' + clone.outerHTML;
@@ -3162,6 +3201,63 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       if (document.getElementById('adminNewCategoryInput')) document.getElementById('adminNewCategoryInput').value = '';
 
       alert(`브랜드/유형 항목이 사이트 메뉴 및 등록 폼에 반영되었습니다.\n- ${ghMsg}`);
+    };
+
+    window.deleteBrandAndSyncIndex = async function(brandName) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+
+      const targetBrand = String(brandName || '').trim().toUpperCase();
+      if (!targetBrand) return;
+      if (!confirm(`'${targetBrand}' 브랜드를 메뉴 및 등록 목록에서 삭제하시겠습니까?`)) return;
+
+      const nextCustom = loadCustomBrands().filter(b => b !== targetBrand);
+      saveCustomBrands(nextCustom);
+
+      const nextDeleted = Array.from(new Set([...loadDeletedBrands(), targetBrand]));
+      saveDeletedBrands(nextDeleted);
+
+      if (currentBrandFilter === targetBrand) {
+        currentBrandFilter = 'ALL';
+        currentSubtypeFilter = 'ALL';
+        const shopSec = document.getElementById('shop');
+        if (shopSec) shopSec.classList.remove('brand-view');
+        const heading = document.getElementById('shopSectionHeading');
+        if (heading) heading.innerText = '전체상품';
+      }
+
+      refreshBrandAndSubtypeLists(products);
+      renderBrandAndSubtypeControls();
+      window.renderProducts();
+
+      const statusEl = document.getElementById('indexSyncStatusMsg');
+      const ghCfg = getGhConfig();
+      let ghMsg = 'GitHub 설정 미입력 — 수정된 index.html 파일 다운로드/수동 커밋 가능';
+
+      if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
+        try {
+          if (statusEl) statusEl.innerText = 'GitHub index.html 브랜드 삭제 커밋 중...';
+          const htmlSnapshot = buildUpdatedIndexHtmlSnapshot();
+          await upsertGithubFile({
+            owner: ghCfg.owner,
+            repo: ghCfg.repo,
+            branch: ghCfg.branch,
+            token: ghCfg.token,
+            filePath: 'index.html',
+            base64Content: utf8ToBase64(htmlSnapshot),
+            commitMessage: `Remove brand (${targetBrand}) and update index.html`
+          });
+          ghMsg = `GitHub ${ghCfg.owner}/${ghCfg.repo} (${ghCfg.branch})의 index.html 자동 커밋 완료`;
+          if (statusEl) statusEl.innerText = ghMsg;
+        } catch (err) {
+          ghMsg = `GitHub index.html 커밋 실패: ${err.message}`;
+          if (statusEl) statusEl.innerText = ghMsg;
+        }
+      } else if (statusEl) {
+        statusEl.innerText = ghMsg;
+      }
+
+      alert(`'${targetBrand}' 브랜드가 삭제되었습니다.\n- ${ghMsg}`);
     };
 
     function brandOptionsHtml(selectedBrand) {
@@ -3779,6 +3875,11 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
             deleteVarBtn.dataset.productName || '',
             deleteVarBtn.dataset.productSize || ''
           );
+          return;
+        }
+        const delBrandBtn = e.target.closest('.delete-brand-btn[data-brand-name]');
+        if (delBrandBtn) {
+          window.deleteBrandAndSyncIndex(delBrandBtn.dataset.brandName);
           return;
         }
         const cancelEditBtn = e.target.closest('.cancel-edit-btn');
