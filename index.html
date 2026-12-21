@@ -1640,107 +1640,113 @@
 
       if (changed) {
         cart = loadSafeCart();
-        function bindAllEvents() {
-      document.querySelectorAll('.notice-checkbox').forEach(cb => {
-        cb.addEventListener('change', updateNoticeButton);
-      });
-      const enterBtn = document.getElementById('enterShopBtn');
-      if (enterBtn) enterBtn.addEventListener('click', enterShop);
+      function bindAllEvents() {
+document.querySelectorAll('.notice-checkbox').forEach(cb => {
+  cb.addEventListener('change', updateNoticeButton);
+});
+const enterBtn = document.getElementById('enterShopBtn');
+if (enterBtn) enterBtn.addEventListener('click', enterShop);
 
-      const sizeOverlay = document.getElementById('sizeModalOverlay');
-      if (sizeOverlay) sizeOverlay.addEventListener('click', window.handleSizeOverlayClick);
-      const confirmSizeBtn = document.getElementById('confirmSizeAddBtn');
-      if (confirmSizeBtn) confirmSizeBtn.addEventListener('click', window.confirmAddSelectedSize);
-      const closeSizeBtn = document.getElementById('closeSizeModalBtn');
-      if (closeSizeBtn) closeSizeBtn.addEventListener('click', window.closeSizeModal);
+const sizeOverlay = document.getElementById('sizeModalOverlay');
+if (sizeOverlay) sizeOverlay.addEventListener('click', window.handleSizeOverlayClick);
+const confirmSizeBtn = document.getElementById('confirmSizeAddBtn');
+if (confirmSizeBtn) confirmSizeBtn.addEventListener('click', window.confirmAddSelectedSize);
+const closeSizeBtn = document.getElementById('closeSizeModalBtn');
+if (closeSizeBtn) closeSizeBtn.addEventListener('click', window.closeSizeModal);
 
-      const sizeOptionsWrap = document.getElementById('sizeOptions');
-      if (sizeOptionsWrap) {
-        sizeOptionsWrap.addEventListener('click', (e) => {
-          const btn = e.target.closest('.size-btn[data-vidx]');
-          if (!btn || btn.disabled) return;
-          window.selectSizeOption(Number(btn.dataset.vidx));
-        });
-      }
+const sizeOptionsWrap = document.getElementById('sizeOptions');
+if (sizeOptionsWrap) {
+  sizeOptionsWrap.addEventListener('click', (e) => {
+    const btn = e.target.closest('.size-btn[data-vidx]');
+    if (!btn || btn.disabled) return;
+    window.selectSizeOption(Number(btn.dataset.vidx));
+  });
+}
 
-      document.querySelectorAll('.drawer-cat-btn[data-brand]').forEach(btn => {
-        btn.addEventListener('click', () => window.selectBrandCategory(btn.dataset.brand));
-      });
+document.querySelectorAll('.drawer-cat-btn[data-brand]').forEach(btn => {
+  btn.addEventListener('click', () => window.selectBrandCategory(btn.dataset.brand));
+});
 
-      document.querySelectorAll('#sortMenu .sort-option[data-sort]').forEach(btn => {
-        btn.addEventListener('click', () => window.selectSortOption(btn.dataset.sort, btn.dataset.label));
-      });
+document.querySelectorAll('#sortMenu .sort-option[data-sort]').forEach(btn => {
+  btn.addEventListener('click', () => window.selectSortOption(btn.dataset.sort, btn.dataset.label));
+});
 
-      const homeBtn = document.getElementById('brandHomeBtn');
-      if (homeBtn) homeBtn.addEventListener('click', window.goHome);
-      const openNoticeNavBtn = document.getElementById('openNoticeNavBtn');
-      if (openNoticeNavBtn) openNoticeNavBtn.addEventListener('click', window.openNotice);
-      const cartNavBtn = document.getElementById('cartNavBtn');
-      if (cartNavBtn) cartNavBtn.addEventListener('click', () => window.showSection('cart'));
-      const myOrdersNavBtn = document.getElementById('myOrdersNavBtn');
-      if (myOrdersNavBtn) myOrdersNavBtn.addEventListener('click', window.openMyOrders);
-      const authBtn = document.getElementById('authBtn');
-      if (authBtn) authBtn.addEventListener('click', () => window.showSection('signup'));
-      const loginOpenBtn = document.getElementById('loginOpenBtn');
-      if (loginOpenBtn) loginOpenBtn.addEventListener('click', () => window.showSection('login'));
-      const adminNavBtn = document.getElementById('adminNavBtn');
-      if (adminNavBtn) adminNavBtn.addEventListener('click', window.openAdminPanel);
-      const logoutBtn = document.getElementById('logoutBtn');
-      if (logoutBtn) logoutBtn.addEventListener('click', window.logout);
+const homeBtn = document.getElementById('brandHomeBtn');
+if (homeBtn) homeBtn.addEventListener('click', window.goHome);
+const openNoticeNavBtn = document.getElementById('openNoticeNavBtn');
+if (openNoticeNavBtn) openNoticeNavBtn.addEventListener('click', window.openNotice);
+const cartNavBtn = document.getElementById('cartNavBtn');
+if (cartNavBtn) cartNavBtn.addEventListener('click', () => window.showSection('cart'));
+const myOrdersNavBtn = document.getElementById('myOrdersNavBtn');
+if (myOrdersNavBtn) myOrdersNavBtn.addEventListener('click', window.openMyOrders);
+const authBtn = document.getElementById('authBtn');
+if (authBtn) authBtn.addEventListener('click', () => window.showSection('signup'));
+const loginOpenBtn = document.getElementById('loginOpenBtn');
+if (loginOpenBtn) loginOpenBtn.addEventListener('click', () => window.showSection('login'));
+const adminNavBtn = document.getElementById('adminNavBtn');
+if (adminNavBtn) adminNavBtn.addEventListener('click', window.openAdminPanel);
+const logoutBtn = document.getElementById('logoutBtn');
+if (logoutBtn) logoutBtn.addEventListener('click', window.logout);
 
-      const heroPrevBtn = document.getElementById('heroPrevBtn');
-      if (heroPrevBtn) heroPrevBtn.addEventListener('click', () => window.moveHeroSlide(-1));
-      const heroNextBtn = document.getElementById('heroNextBtn');
-      if (heroNextBtn) heroNextBtn.addEventListener('click', () => window.moveHeroSlide(1));
-      const bestsellerMoreBtn = document.getElementById('bestsellerMoreBtn');
-      if (bestsellerMoreBtn) bestsellerMoreBtn.addEventListener('click', () => window.selectBrandCategory('ALL'));
+const heroPrevBtn = document.getElementById('heroPrevBtn');
+if (heroPrevBtn) heroPrevBtn.addEventListener('click', () => window.moveHeroSlide(-1));
+const heroNextBtn = document.getElementById('heroNextBtn');
+if (heroNextBtn) heroNextBtn.addEventListener('click', () => window.moveHeroSlide(1));
+const bestsellerMoreBtn = document.getElementById('bestsellerMoreBtn');
+if (bestsellerMoreBtn) bestsellerMoreBtn.addEventListener('click', () => window.selectBrandCategory('ALL'));
 
-      const goToCheckoutBtn = document.getElementById('goToCheckoutBtn');
-      if (goToCheckoutBtn) goToCheckoutBtn.addEventListener('click', window.goToCheckout);
-      const completeOrderBtn = document.getElementById('completeOrderBtn');
-      if (completeOrderBtn) completeOrderBtn.addEventListener('click', window.completeOrder);
-      const backToCartBtn = document.getElementById('backToCartBtn');
-      if (backToCartBtn) backToCartBtn.addEventListener('click', () => window.showSection('cart'));
-      const refreshAdminBtn = document.getElementById('refreshAdminBtn');
-      if (refreshAdminBtn) refreshAdminBtn.addEventListener('click', window.refreshAdminAll);
+const goToCheckoutBtn = document.getElementById('goToCheckoutBtn');
+if (goToCheckoutBtn) goToCheckoutBtn.addEventListener('click', window.goToCheckout);
+const completeOrderBtn = document.getElementById('completeOrderBtn');
+if (completeOrderBtn) completeOrderBtn.addEventListener('click', window.completeOrder);
+const backToCartBtn = document.getElementById('backToCartBtn');
+if (backToCartBtn) backToCartBtn.addEventListener('click', () => window.showSection('cart'));
+const refreshAdminBtn = document.getElementById('refreshAdminBtn');
+if (refreshAdminBtn) refreshAdminBtn.addEventListener('click', window.refreshAdminAll);
 
-      document.addEventListener('click', (e) => {
-        const card = e.target.closest('.product-card[data-group-idx]');
-        if (card) {
-          window.openSizeModal(Number(card.dataset.groupIdx));
-          return;
-        }
-        const delCartBtn = e.target.closest('.remove-cart-btn[data-cart-idx]');
-        if (delCartBtn) {
-          window.removeFromCart(Number(delCartBtn.dataset.cartIdx));
-          return;
-        }
-        const soldoutBtn = e.target.closest('.toggle-soldout-btn[data-product-id]');
-        if (soldoutBtn) {
-          const nextVal = soldoutBtn.dataset.nextSoldout === 'true';
-          window.toggleSizeSoldOut(soldoutBtn.dataset.productId, nextVal);
-        }
-      });
+document.addEventListener('click', (e) => {
+  const card = e.target.closest('.product-card[data-group-idx]');
+  if (card) {
+    window.openSizeModal(Number(card.dataset.groupIdx));
+    return;
+  }
+  const delCartBtn = e.target.closest('.remove-cart-btn[data-cart-idx]');
+  if (delCartBtn) {
+    window.removeFromCart(Number(delCartBtn.dataset.cartIdx));
+    return;
+  }
+  const soldoutBtn = e.target.closest('.toggle-soldout-btn[data-product-id]');
+  if (soldoutBtn) {
+    const nextVal = soldoutBtn.dataset.nextSoldout === 'true';
+    window.toggleSizeSoldOut(soldoutBtn.dataset.productId, nextVal);
+  }
+});
 
-      document.addEventListener('keydown', (e) => {
-        const card = e.target.closest('.product-card[data-group-idx]');
-        if (card && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          window.openSizeModal(Number(card.dataset.groupIdx));
-        }
-      });
+document.addEventListener('keydown', (e) => {
+  const card = e.target.closest('.product-card[data-group-idx]');
+  if (card && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    window.openSizeModal(Number(card.dataset.groupIdx));
+  }
+});
 
-      document.addEventListener('change', (e) => {
-        const sel = e.target.closest('.admin-order-status-select[data-order-id]');
-        if (sel) {
-          window.updateOrderStatus(sel.dataset.orderId, sel.value);
-        }
-      });
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest('.admin-order-status-select[data-order-id]');
+  if (sel) {
+    window.updateOrderStatus(sel.dataset.orderId, sel.value);
+  }
+});
     }
 
     bindAllEvents();
 
-    groupedProducts = buildProductGroups(products);
+        groupedProducts = buildProductGroups(products);
+        window.renderProducts();
+        syncOpenSizeModal();
+        if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
+          renderAdminStockList();
+        }
+      }
         window.renderProducts();
         syncOpenSizeModal();
         if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
