@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VINTAGECORE - 레플리카 전문 샵</title>
   <style>
-    /* Reset & Base - BAPE KR Style Minimal Streetwear */
+    /* Reset & Base */
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Helvetica Neue', Helvetica, Arial, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
@@ -80,7 +80,7 @@
       display: block;
     }
 
-    /* Left Slide/Drawer Tab: stays open after hover until pointer moves elsewhere */
+    /* Left Slide/Drawer Tab */
     .category-drawer {
       display: none;
       position: fixed;
@@ -206,7 +206,7 @@
     }
     .section.active { display: block; }
 
-    /* Shop Section: Full-Width Infinite Hero Slider First, Collection Below */
+    /* Shop Section: Full-Bleed Hero Slider First, Best Sellers & Collection Below */
     #shop {
       max-width: 100%;
       padding: 0;
@@ -214,14 +214,15 @@
     .hero-slider {
       position: relative;
       width: 100%;
-      height: 76vh;
-      min-height: 400px;
-      max-height: 820px;
+      height: calc(100vh - 53px);
+      min-height: 520px;
+      max-height: none;
       overflow: hidden;
-      margin-bottom: 3rem;
+      margin-bottom: 4rem;
       background: #141414;
     }
-    #shop.brand-view .hero-slider {
+    #shop.brand-view .hero-slider,
+    #shop.brand-view .bestseller-section {
       display: none;
     }
     #shop.brand-view .collection-header {
@@ -249,26 +250,74 @@
       top: 50%;
       transform: translateY(-50%);
       z-index: 10;
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: none;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       color: #000000;
-      font-size: 1.4rem;
-      font-weight: bold;
+      font-size: 1.25rem;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
       transition: background 0.2s ease, transform 0.2s ease;
     }
     .hero-arrow:hover {
       background: #ffffff;
       transform: translateY(-50%) scale(1.06);
     }
-    .hero-prev { left: 1.5rem; }
-    .hero-next { right: 1.5rem; }
+    .hero-prev { left: 1.8rem; }
+    .hero-next { right: 1.8rem; }
+
+    /* Best Sellers Section (Directly below hero banner) */
+    .bestseller-section {
+      max-width: 1380px;
+      margin: 0 auto 4.5rem;
+      padding: 0 2rem;
+    }
+    .bestseller-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.6rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid #000000;
+    }
+    .bestseller-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #000000;
+    }
+    .bestseller-more {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #555555;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .bestseller-more:hover {
+      color: #000000;
+      text-decoration: underline;
+    }
+    .bestseller-badge {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #000000;
+      border: 1px solid #000000;
+      padding: 0.1rem 0.35rem;
+      margin-bottom: 0.45rem;
+    }
 
     /* Collection Header & Toolbar */
     .collection-header {
@@ -300,7 +349,7 @@
       color: #222222;
     }
 
-    /* Minimal Underline Sort Dropdown (Non-BAPE Box Style) */
+    /* Minimal Underline Sort Dropdown */
     .sort-dropdown {
       position: relative;
       display: inline-block;
@@ -386,6 +435,9 @@
       margin: 0 auto;
       padding: 0 2rem;
     }
+    #shop .bestseller-section .product-grid {
+      padding: 0;
+    }
 
     /* Section Headings with Center Underline (Non-shop sections) */
     h2 {
@@ -459,10 +511,11 @@
         border-top: 1px solid #f5f5f5;
       }
       .section { padding: 1.8rem 1rem 0; }
-      .hero-slider { height: 52vh; min-height: 260px; margin-bottom: 2.2rem; }
+      .hero-slider { height: 62vh; min-height: 360px; margin-bottom: 2.5rem; }
       .hero-arrow { width: 34px; height: 34px; font-size: 1.1rem; }
       .hero-prev { left: 0.75rem; }
       .hero-next { right: 0.75rem; }
+      .bestseller-section { padding: 0 1rem; margin-bottom: 3rem; }
       .collection-header,
       #shop .product-grid { padding: 0 1rem; }
       .sort-dropdown { min-width: 138px; }
@@ -975,6 +1028,15 @@
           <div class="hero-slide"><img src="banner3.jpg" alt="VINTAGECORE 배너 3" decoding="async"></div>
         </div>
         <button type="button" class="hero-arrow hero-next" onclick="moveHeroSlide(1)" aria-label="다음 배너">›</button>
+      </div>
+
+      <!-- 베스트셀러 섹션 -->
+      <div class="bestseller-section" id="bestsellerSection">
+        <div class="bestseller-header">
+          <div class="bestseller-title">BEST SELLERS</div>
+          <button type="button" class="bestseller-more" onclick="selectBrandCategory('ALL')">전체보기 ›</button>
+        </div>
+        <div class="product-grid" id="bestsellerList"></div>
       </div>
 
       <div class="collection-header">
@@ -1653,7 +1715,9 @@
     window.showSection = async function(id, options = {}) {
       window.closeCategoryDrawer();
       if (id === 'admin' && !adminProfile) {
-        const detail = adminCheckError ? `\n오류: ${adminCheckError}` : `\n현재 UID: ${currentUser?.id || '없음'}`;
+        const detail = adminCheckError ? `
+오류: ${adminCheckError}` : `
+현재 UID: ${currentUser?.id || '없음'}`;
         return alert(`등록된 관리자 계정만 접근할 수 있습니다.${detail}`);
       }
       document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
@@ -1718,22 +1782,47 @@
 
       if (visibleGroups.length === 0) {
         list.innerHTML = `<p style="grid-column:1 / -1; text-align:center; padding:3rem 0; color:#666; font-size:0.8rem;">브랜드 폴더의 products.js에 등록된 상품이 없습니다.</p>`;
-        return;
+      } else {
+        list.innerHTML = visibleGroups.map((grp) => {
+          const idx = groupedProducts.indexOf(grp);
+          const variants = getSafeVariants(grp);
+          const allSoldOut = variants.every(v => v.is_sold_out);
+          return `
+            <div class="product-card" role="button" tabindex="0" onclick="openSizeModal(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSizeModal(${idx});}">
+              <div class="product-img">${grp.img ? `<img src="${grp.img}" alt="${grp.name}" decoding="async">` : `VINTAGECORE`}</div>
+              <h3>${grp.name}</h3>
+              <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
+              ${allSoldOut ? `<p class="product-soldout-label">매진</p>` : ''}
+            </div>
+          `;
+        }).join('');
       }
 
-      list.innerHTML = visibleGroups.map((grp) => {
-        const idx = groupedProducts.indexOf(grp);
-        const variants = getSafeVariants(grp);
-        const allSoldOut = variants.every(v => v.is_sold_out);
-        return `
-          <div class="product-card" role="button" tabindex="0" onclick="openSizeModal(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSizeModal(${idx});}">
-            <div class="product-img">${grp.img ? `<img src="${grp.img}" alt="${grp.name}" decoding="async">` : `VINTAGECORE`}</div>
-            <h3>${grp.name}</h3>
-            <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
-            ${allSoldOut ? `<p class="product-soldout-label">매진</p>` : ''}
-          </div>
-        `;
-      }).join('');
+      // 베스트셀러 4개 자동 렌더링 (판매 가능 사이즈가 많은 순)
+      const bestsellerListEl = document.getElementById('bestsellerList');
+      if (bestsellerListEl) {
+        const bestSellers = [...groupedProducts]
+          .sort((a, b) => getAvailableCount(b) - getAvailableCount(a) || a.orderIndex - b.orderIndex)
+          .slice(0, 4);
+
+        if (bestSellers.length === 0) {
+          bestsellerListEl.innerHTML = `<p style="grid-column:1 / -1; text-align:center; padding:2rem 0; color:#666; font-size:0.8rem;">등록된 베스트셀러 상품이 없습니다.</p>`;
+        } else {
+          bestsellerListEl.innerHTML = bestSellers.map((grp, rank) => {
+            const idx = groupedProducts.indexOf(grp);
+            const allSoldOut = getSafeVariants(grp).every(v => v.is_sold_out);
+            return `
+              <div class="product-card" role="button" tabindex="0" onclick="openSizeModal(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSizeModal(${idx});}">
+                <div class="product-img">${grp.img ? `<img src="${grp.img}" alt="${grp.name}" decoding="async">` : `VINTAGECORE`}</div>
+                <span class="bestseller-badge">BEST 0${rank + 1}</span>
+                <h3>${grp.name}</h3>
+                <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
+                ${allSoldOut ? `<p class="product-soldout-label">매진</p>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+      }
     };
 
     window.openSizeModal = function(groupIndex) {
@@ -1878,7 +1967,9 @@
       const soldOutItems = await findSoldOutCartItems();
       if (soldOutItems.length > 0) {
         const names = soldOutItems.map(i => `${i.name} (${i.size})`).join(', ');
-        return alert(`품절된 상품이 포함되어 결제를 진행할 수 없습니다:\n${names}\n장바구니에서 삭제해 주세요.`);
+        return alert(`품절된 상품이 포함되어 결제를 진행할 수 없습니다:
+${names}
+장바구니에서 삭제해 주세요.`);
       }
       const m = currentUser.user_metadata || {};
       const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
@@ -1902,7 +1993,9 @@
       const soldOutItems = await findSoldOutCartItems();
       if (soldOutItems.length > 0) {
         const names = soldOutItems.map(i => `${i.name} (${i.size})`).join(', ');
-        return alert(`주문 중 품절 처리된 상품이 있습니다:\n${names}\n장바구니에서 해당 상품을 제거해 주세요.`);
+        return alert(`주문 중 품절 처리된 상품이 있습니다:
+${names}
+장바구니에서 해당 상품을 제거해 주세요.`);
       }
 
       const m = currentUser.user_metadata || {};
@@ -1923,7 +2016,9 @@
 
       if (error) return alert(`주문 저장 실패: ${error.message}`);
 
-      alert(`주문이 접수되었습니다!\n주문번호: ${orderNumber}\n안내된 계좌로 입금해 주세요.`);
+      alert(`주문이 접수되었습니다!
+주문번호: ${orderNumber}
+안내된 계좌로 입금해 주세요.`);
       cart = [];
       localStorage.removeItem('vc_cart');
       renderCart();
@@ -2028,7 +2123,9 @@
     window.openAdminPanel = async function() {
       await syncAuthState();
       if (!adminProfile) {
-        const detail = adminCheckError ? `\n오류: ${adminCheckError}` : `\n현재 UID: ${currentUser?.id || '없음'}`;
+        const detail = adminCheckError ? `
+오류: ${adminCheckError}` : `
+현재 UID: ${currentUser?.id || '없음'}`;
         return alert(`등록된 관리자 계정이 아닙니다.${detail}`);
       }
       await window.showSection('admin');
