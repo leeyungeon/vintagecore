@@ -47,8 +47,8 @@ window.VINTAGECORE_BRAND_PRODUCTS["CHROME HEARTS"] = [
     "is_sold_out": false
   },
   {
-    "id": 646,
-    "category": "HOODIES",
+    "id": 647,
+    "category": "ACCESSORIES",
     "name": "Chrome Hearts CH Hollywood Trucker Hat Black",
     "price": 33000,
     "size": "FREE",
