@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="ko"><script src="chrome-extension://nimlmejbmnecnaghgmbahmbaddhjbecg/content/location/location.js" id="nimlmejbmnecnaghgmbahmbaddhjbecg"></script><script src="chrome-extension://nimlmejbmnecnaghgmbahmbaddhjbecg/libs/extend-native-history-api.js"></script><script src="chrome-extension://nimlmejbmnecnaghgmbahmbaddhjbecg/libs/requests.js"></script><head>
+<html lang="ko">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
@@ -208,15 +209,24 @@
       display: none;
       position: absolute;
       top: -0.35rem;
-      left: calc(100% + 1.1rem);
-      min-width: 165px;
+      left: 100%;
+      min-width: 175px;
       background: #ffffff;
       border: 1px solid #000000;
       box-shadow: 6px 10px 24px rgba(0, 0, 0, 0.14);
       list-style: none;
       padding: 0.55rem 0.85rem;
-      margin: 0;
+      margin: 0 0 0 0.35rem;
       z-index: 1400;
+    }
+    .drawer-subtypes::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -0.6rem;
+      width: 0.65rem;
+      background: transparent;
     }
     .drawer-brand-item.open .drawer-subtypes,
     .drawer-brand-item:hover .drawer-subtypes {
@@ -1085,7 +1095,7 @@
   </style>
 
   <!-- 브랜드 폴더별 products.js 로드 + 루트 products.js 폴백 로드 -->
-  <script src="brands/stone-island/products.js" onerror="void(0)"></script><script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="df960954-daa1-4322-ac4b-bb6055d0f1ad" src="chrome-extension://nimlmejbmnecnaghgmbahmbaddhjbecg/executors/200.js"></script><script bis_use="true" type="text/javascript" charset="utf-8" nonce="" data-dynamic-id="df960954-daa1-4322-ac4b-bb6055d0f1ad" src="chrome-extension://nimlmejbmnecnaghgmbahmbaddhjbecg/executors/101.js"></script>
+  <script src="brands/stone-island/products.js" onerror="void(0)"></script>
   <script src="brands/bape/products.js" onerror="void(0)"></script>
   <script src="brands/polo-ralph-lauren/products.js" onerror="void(0)"></script>
   <script src="brands/chrome-hearts/products.js" onerror="void(0)"></script>
@@ -1093,20 +1103,20 @@
   <script src="brands/supreme/products.js" onerror="void(0)"></script>
   <script src="brands/thom-browne/products.js" onerror="void(0)"></script>
   <script src="products.js" onerror="void(0)"></script>
-<script id="vcPersistedCatalogSeed">window.__VC_PERSISTED_CATALOG__ = {"brands":["STONE ISLAND","BAPE","POLO RALPH LAUREN","CHROME HEARTS","C.P COMPANY","SUPREME","THOM BROWNE","DD"],"subtypes":["ACCESSORIES","HOODIES","T-SHIRTS","SHORTS"],"deletedBrands":["SEX"]}; if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.brands)) { try { localStorage.setItem('vc_custom_brands', JSON.stringify(window.__VC_PERSISTED_CATALOG__.brands)); } catch (e) {} } if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.subtypes)) { try { localStorage.setItem('vc_custom_subtypes', JSON.stringify(window.__VC_PERSISTED_CATALOG__.subtypes)); } catch (e) {} } if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.deletedBrands)) { try { localStorage.setItem('vc_deleted_brands', JSON.stringify(window.__VC_PERSISTED_CATALOG__.deletedBrands)); } catch (e) {} }</script></head>
-<body class="" bis_register="W3sibWFzdGVyIjp0cnVlLCJleHRlbnNpb25JZCI6Im5pbWxtZWpibW5lY25hZ2hnbWJhaG1iYWRkaGpiZWNnIiwiYWRibG9ja2VyU3RhdHVzIjp7IkRJU1BMQVkiOiJlbmFibGVkIiwiRkFDRUJPT0siOiJlbmFibGVkIiwiVFdJVFRFUiI6ImVuYWJsZWQiLCJSRURESVQiOiJlbmFibGVkIiwiUElOVEVSRVNUIjoiZW5hYmxlZCIsIklOU1RBR1JBTSI6ImVuYWJsZWQiLCJUSUtUT0siOiJlbmFibGVkIiwiTElOS0VESU4iOiJlbmFibGVkIiwiQ09ORklHIjoiZGlzYWJsZWQifSwidmVyc2lvbiI6IjIuMy4wIiwic2NvcmUiOjIwMzAwMH1d" __processed_7c2c2484-7e2d-436c-8eb5-ac2faefc9bcb__="true">
+</head>
+<body class="modal-open">
 
   <!-- 공지 모달 -->
-  <div id="noticeOverlay" class="notice-overlay hidden" bis_skin_checked="1">
-    <div class="notice-box" role="dialog" aria-modal="true" aria-labelledby="noticeTitle" bis_skin_checked="1">
+  <div id="noticeOverlay" class="notice-overlay">
+    <div class="notice-box" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
       <h2 id="noticeTitle">📢 VINTAGECORE 이용 공지</h2>
-      <div class="notice-content" bis_skin_checked="1">
+      <div class="notice-content">
         <p>• 레플리카 제품 특성상 보증 및 A/S가 불가합니다.</p>
         <p>• 직구대행 특성상 배송은 2달안으로 소요됩니다.</p>
         <p>• 아래 필수 확인 항목에 모두 체크하셔야 쇼핑몰에 입장할 수 있습니다.</p>
         <p>• 문의 또는 배송조회는 카톡 id: vintage_core로 문의 부탁드립니다.</p>
       </div>
-      <div class="notice-checks" bis_skin_checked="1">
+      <div class="notice-checks">
         <label class="notice-check-item">
           <input type="checkbox" class="notice-checkbox">
           <span>[필수] 모든 주문은 무통장입금 확인 후 순차적으로 발송됩니다.</span>
@@ -1116,166 +1126,86 @@
           <span>[필수] 무통장입금 및 주문 확인 절차를 숙지했습니다.</span>
         </label>
       </div>
-      <p id="noticeWarn" class="notice-warn" style="display: none;">본 상품들은 레플리카입니다. 모든 항목에 동의해야 입장할 수 있습니다.</p>
-      <button type="button" id="enterShopBtn" class="btn">동의하고 입장하기</button>
+      <p id="noticeWarn" class="notice-warn">본 상품들은 레플리카입니다. 모든 항목에 동의해야 입장할 수 있습니다.</p>
+      <button type="button" id="enterShopBtn" class="btn" disabled>동의하고 입장하기</button>
     </div>
   </div>
 
   <!-- 사이즈 선택 모달 -->
-  <div id="sizeModalOverlay" class="size-overlay hidden" bis_skin_checked="1">
-    <div class="size-box" role="dialog" aria-modal="true" aria-labelledby="sizeModalTitle" bis_skin_checked="1">
-      <div class="size-modal-header" bis_skin_checked="1">
-        <div id="sizeModalThumb" class="size-modal-thumb" bis_skin_checked="1">VINTAGECORE</div>
-        <div bis_skin_checked="1">
+  <div id="sizeModalOverlay" class="size-overlay hidden">
+    <div class="size-box" role="dialog" aria-modal="true" aria-labelledby="sizeModalTitle">
+      <div class="size-modal-header">
+        <div id="sizeModalThumb" class="size-modal-thumb">VINTAGECORE</div>
+        <div>
           <h3 id="sizeModalTitle" style="font-size:1.05rem; margin-bottom:0.25rem;">상품명</h3>
           <p id="sizeModalPrice" style="font-weight:bold; color:#8c3b2b;">0원</p>
         </div>
       </div>
       <p style="font-size:0.9rem; color:#555;">원하시는 사이즈를 선택해 주세요.</p>
-      <div id="sizeOptions" class="size-options" bis_skin_checked="1"></div>
-      <button id="confirmSizeAddBtn" type="button" class="btn" disabled="">사이즈를 선택해 주세요</button>
+      <div id="sizeOptions" class="size-options"></div>
+      <button id="confirmSizeAddBtn" type="button" class="btn" disabled>사이즈를 선택해 주세요</button>
       <button id="closeSizeModalBtn" type="button" class="btn btn-outline">닫기</button>
     </div>
   </div>
 
   <!-- 왼쪽 카테고리 탭 오픈 시 오른쪽 사이트 영역 음영 오버레이 -->
-  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true" bis_skin_checked="1"></div>
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
 
   <header>
-    <div class="header-left" id="categoryMenuWrap" bis_skin_checked="1">
+    <div class="header-left" id="categoryMenuWrap">
       <button type="button" class="cat-trigger-btn" id="catTriggerBtn">상품보기</button>
       <aside class="category-drawer" id="categoryDrawer" aria-label="브랜드별 카테고리">
-        <div class="drawer-group-title" bis_skin_checked="1">전체</div>
+        <div class="drawer-group-title">전체</div>
         <ul class="drawer-list">
           <li><button type="button" class="drawer-cat-btn" data-brand="ALL">ALL PRODUCTS</button></li>
         </ul>
-        <div class="drawer-group-title" bis_skin_checked="1">BRANDS</div>
-        <ul class="drawer-list" id="drawerBrandList">
-            <li class="drawer-brand-item" data-brand-item="STONE ISLAND">
-              <div class="drawer-brand-row">
-                <button type="button" class="drawer-cat-btn" data-brand="STONE ISLAND">STONE ISLAND</button>
-                <button type="button" class="drawer-sub-toggle" data-toggle-brand="STONE ISLAND" aria-label="STONE ISLAND 세부 유형 열기">▾</button>
-              </div>
-              <ul class="drawer-subtypes">
-                <li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="ALL">ALL</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="ACCESSORIES">ACCESSORIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="HOODIES">HOODIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="T-SHIRTS">T-SHIRTS</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="SHORTS">SHORTS</button></li>
-              </ul>
-            </li>
-          
-            <li class="drawer-brand-item" data-brand-item="BAPE">
-              <div class="drawer-brand-row">
-                <button type="button" class="drawer-cat-btn" data-brand="BAPE">BAPE</button>
-                <button type="button" class="drawer-sub-toggle" data-toggle-brand="BAPE" aria-label="BAPE 세부 유형 열기">▾</button>
-              </div>
-              <ul class="drawer-subtypes">
-                <li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="ALL">ALL</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="ACCESSORIES">ACCESSORIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="HOODIES">HOODIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="T-SHIRTS">T-SHIRTS</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="SHORTS">SHORTS</button></li>
-              </ul>
-            </li>
-          
-            <li class="drawer-brand-item" data-brand-item="POLO RALPH LAUREN">
-              <div class="drawer-brand-row">
-                <button type="button" class="drawer-cat-btn" data-brand="POLO RALPH LAUREN">POLO RALPH LAUREN</button>
-                <button type="button" class="drawer-sub-toggle" data-toggle-brand="POLO RALPH LAUREN" aria-label="POLO RALPH LAUREN 세부 유형 열기">▾</button>
-              </div>
-              <ul class="drawer-subtypes">
-                <li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="ALL">ALL</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="ACCESSORIES">ACCESSORIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="HOODIES">HOODIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="T-SHIRTS">T-SHIRTS</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="SHORTS">SHORTS</button></li>
-              </ul>
-            </li>
-          
-            <li class="drawer-brand-item" data-brand-item="CHROME HEARTS">
-              <div class="drawer-brand-row">
-                <button type="button" class="drawer-cat-btn" data-brand="CHROME HEARTS">CHROME HEARTS</button>
-                <button type="button" class="drawer-sub-toggle" data-toggle-brand="CHROME HEARTS" aria-label="CHROME HEARTS 세부 유형 열기">▾</button>
-              </div>
-              <ul class="drawer-subtypes">
-                <li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="ALL">ALL</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="ACCESSORIES">ACCESSORIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="HOODIES">HOODIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="T-SHIRTS">T-SHIRTS</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="SHORTS">SHORTS</button></li>
-              </ul>
-            </li>
-          
-            <li class="drawer-brand-item" data-brand-item="C.P COMPANY">
-              <div class="drawer-brand-row">
-                <button type="button" class="drawer-cat-btn" data-brand="C.P COMPANY">C.P COMPANY</button>
-                <button type="button" class="drawer-sub-toggle" data-toggle-brand="C.P COMPANY" aria-label="C.P COMPANY 세부 유형 열기">▾</button>
-              </div>
-              <ul class="drawer-subtypes">
-                <li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="ALL">ALL</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="ACCESSORIES">ACCESSORIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="HOODIES">HOODIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="T-SHIRTS">T-SHIRTS</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="SHORTS">SHORTS</button></li>
-              </ul>
-            </li>
-          
-            <li class="drawer-brand-item" data-brand-item="SUPREME">
-              <div class="drawer-brand-row">
-                <button type="button" class="drawer-cat-btn" data-brand="SUPREME">SUPREME</button>
-                <button type="button" class="drawer-sub-toggle" data-toggle-brand="SUPREME" aria-label="SUPREME 세부 유형 열기">▾</button>
-              </div>
-              <ul class="drawer-subtypes">
-                <li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="ALL">ALL</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="ACCESSORIES">ACCESSORIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="HOODIES">HOODIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="T-SHIRTS">T-SHIRTS</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="SHORTS">SHORTS</button></li>
-              </ul>
-            </li>
-          
-            <li class="drawer-brand-item" data-brand-item="THOM BROWNE">
-              <div class="drawer-brand-row">
-                <button type="button" class="drawer-cat-btn" data-brand="THOM BROWNE">THOM BROWNE</button>
-                <button type="button" class="drawer-sub-toggle" data-toggle-brand="THOM BROWNE" aria-label="THOM BROWNE 세부 유형 열기">▾</button>
-              </div>
-              <ul class="drawer-subtypes">
-                <li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="ALL">ALL</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="ACCESSORIES">ACCESSORIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="HOODIES">HOODIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="T-SHIRTS">T-SHIRTS</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="SHORTS">SHORTS</button></li>
-              </ul>
-            </li>
-          
-            <li class="drawer-brand-item" data-brand-item="DD">
-              <div class="drawer-brand-row">
-                <button type="button" class="drawer-cat-btn" data-brand="DD">DD</button>
-                <button type="button" class="drawer-sub-toggle" data-toggle-brand="DD" aria-label="DD 세부 유형 열기">▾</button>
-              </div>
-              <ul class="drawer-subtypes">
-                <li><button type="button" class="drawer-subtype-btn" data-brand="DD" data-subtype="ALL">ALL</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="DD" data-subtype="ACCESSORIES">ACCESSORIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="DD" data-subtype="HOODIES">HOODIES</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="DD" data-subtype="T-SHIRTS">T-SHIRTS</button></li><li><button type="button" class="drawer-subtype-btn" data-brand="DD" data-subtype="SHORTS">SHORTS</button></li>
-              </ul>
-            </li>
-          </ul>
+        <div class="drawer-group-title">BRANDS</div>
+        <ul class="drawer-list" id="drawerBrandList"></ul>
       </aside>
     </div>
 
     <h1 id="brandHomeBtn">VINTAGECORE</h1>
 
     <nav>
-      <span id="userStatus" class="user-badge">어드민: 이윤건</span>
+      <span id="userStatus" class="user-badge"></span>
       <button id="openNoticeNavBtn" type="button">공지보기</button>
       <button id="cartNavBtn" type="button">장바구니 (<span id="cartCount">0</span>)</button>
-      <button id="myOrdersNavBtn" type="button" style="display: inline-block;">내 주문</button>
-      <button id="authBtn" type="button" style="display: none;">회원가입</button>
-      <button id="loginOpenBtn" type="button" style="display: none;">로그인</button>
-      <button id="adminNavBtn" type="button" style="display: inline-block;">어드민</button>
-      <button id="logoutBtn" type="button" style="display: inline-block;">로그아웃</button>
+      <button id="myOrdersNavBtn" type="button" style="display:none;">내 주문</button>
+      <button id="authBtn" type="button">회원가입</button>
+      <button id="loginOpenBtn" type="button">로그인</button>
+      <button id="adminNavBtn" type="button" style="display:none;">어드민</button>
+      <button id="logoutBtn" type="button" style="display:none;">로그아웃</button>
     </nav>
   </header>
 
-  <div class="container" bis_skin_checked="1">
+  <div class="container">
     <!-- 1. 상품 목록 -->
-    <section id="shop" class="section">
-      <div class="hero-slider" bis_skin_checked="1">
+    <section id="shop" class="section active">
+      <div class="hero-slider">
         <button type="button" id="heroPrevBtn" class="hero-arrow hero-prev" aria-label="이전 배너">‹</button>
-        <div class="hero-track" id="heroTrack" bis_skin_checked="1" style="transition: none; transform: translateX(-100%);">
-          <div class="hero-slide" bis_skin_checked="1"><img src="banner3.jpg" alt="VINTAGECORE 배너 3" decoding="async"></div><div class="hero-slide" bis_skin_checked="1"><img src="banner1.jpg" alt="VINTAGECORE 배너 1" decoding="async"></div>
-          <div class="hero-slide" bis_skin_checked="1"><img src="banner2.jpg" alt="VINTAGECORE 배너 2" decoding="async"></div>
-          <div class="hero-slide" bis_skin_checked="1"><img src="banner3.jpg" alt="VINTAGECORE 배너 3" decoding="async"></div>
-        <div class="hero-slide" bis_skin_checked="1"><img src="banner1.jpg" alt="VINTAGECORE 배너 1" decoding="async"></div></div>
+        <div class="hero-track" id="heroTrack">
+          <div class="hero-slide"><img src="banner1.jpg" alt="VINTAGECORE 배너 1" decoding="async"></div>
+          <div class="hero-slide"><img src="banner2.jpg" alt="VINTAGECORE 배너 2" decoding="async"></div>
+          <div class="hero-slide"><img src="banner3.jpg" alt="VINTAGECORE 배너 3" decoding="async"></div>
+        </div>
         <button type="button" id="heroNextBtn" class="hero-arrow hero-next" aria-label="다음 배너">›</button>
       </div>
 
       <!-- 베스트셀러 섹션 -->
-      <div class="bestseller-section" id="bestsellerSection" bis_skin_checked="1">
-        <div class="bestseller-header" bis_skin_checked="1">
-          <div class="bestseller-title" bis_skin_checked="1">BEST SELLERS</div>
+      <div class="bestseller-section" id="bestsellerSection">
+        <div class="bestseller-header">
+          <div class="bestseller-title">BEST SELLERS</div>
           <button type="button" id="bestsellerMoreBtn" class="bestseller-more">전체보기 ›</button>
         </div>
-        <div class="product-grid" id="bestsellerList" bis_skin_checked="1"><p style="grid-column:1 / -1; text-align:center; padding:2rem 0; color:#666; font-size:0.8rem;">등록된 베스트셀러 상품이 없습니다.</p></div>
+        <div class="product-grid" id="bestsellerList"></div>
       </div>
 
-      <div class="collection-header" bis_skin_checked="1">
-        <div class="collection-title" id="shopSectionHeading" bis_skin_checked="1">전체상품</div>
-        <div class="collection-toolbar" bis_skin_checked="1">
+      <div class="collection-header">
+        <div class="collection-title" id="shopSectionHeading">전체상품</div>
+        <div class="collection-toolbar">
           <span class="collection-count" id="productCountLabel">0 제품</span>
 
-          <div class="sort-dropdown" id="sortDropdown" bis_skin_checked="1">
+          <div class="sort-dropdown" id="sortDropdown">
             <button type="button" class="sort-trigger" id="sortTriggerBtn" aria-expanded="false" aria-haspopup="listbox">
               <span id="sortTriggerLabel">정렬 기준</span>
               <span class="sort-chevron" aria-hidden="true">⌄</span>
@@ -1294,36 +1224,36 @@
           </div>
         </div>
       </div>
-      <div class="product-grid" id="productList" bis_skin_checked="1"><p style="grid-column:1 / -1; text-align:center; padding:3rem 0; color:#666; font-size:0.8rem;">Supabase products 테이블에 등록된 상품이 없습니다. 어드민에서 상품을 추가해 주세요.</p></div>
+      <div class="product-grid" id="productList"></div>
     </section>
 
     <!-- 2. 회원가입 -->
     <section id="signup" class="section">
       <h2>회원가입</h2>
       <form id="signupForm">
-        <div class="form-group" bis_skin_checked="1">
+        <div class="form-group">
           <label for="signupEmail">이메일 (로그인용)</label>
-          <input type="email" id="signupEmail" autocomplete="email" required="" placeholder="example@email.com">
+          <input type="email" id="signupEmail" autocomplete="email" required placeholder="example@email.com">
         </div>
-        <div class="form-group" bis_skin_checked="1">
+        <div class="form-group">
           <label for="signupPassword">비밀번호 (6자 이상)</label>
-          <input type="password" id="signupPassword" autocomplete="new-password" required="" minlength="6">
+          <input type="password" id="signupPassword" autocomplete="new-password" required minlength="6">
         </div>
-        <div class="form-group" bis_skin_checked="1">
+        <div class="form-group">
           <label for="userName">이름</label>
-          <input type="text" id="userName" autocomplete="name" required="" placeholder="홍길동">
+          <input type="text" id="userName" autocomplete="name" required placeholder="홍길동">
         </div>
-        <div class="form-group" bis_skin_checked="1">
+        <div class="form-group">
           <label for="userPhone">전화번호</label>
-          <input type="tel" id="userPhone" autocomplete="tel" required="" placeholder="010-0000-0000">
+          <input type="tel" id="userPhone" autocomplete="tel" required placeholder="010-0000-0000">
         </div>
-        <div class="form-group" bis_skin_checked="1">
+        <div class="form-group">
           <label for="userAddress">집주소</label>
-          <input type="text" id="userAddress" autocomplete="street-address" required="" placeholder="시/구/동 아파트 상세주소">
+          <input type="text" id="userAddress" autocomplete="street-address" required placeholder="시/구/동 아파트 상세주소">
         </div>
-        <div class="form-group" bis_skin_checked="1">
+        <div class="form-group">
           <label for="userRefundAccount">환불계좌</label>
-          <input type="text" id="userRefundAccount" autocomplete="off" required="" placeholder="예: 카카오뱅크 3333-00-0000000">
+          <input type="text" id="userRefundAccount" autocomplete="off" required placeholder="예: 카카오뱅크 3333-00-0000000">
         </div>
         <button type="submit" class="btn">가입 완료</button>
       </form>
@@ -1333,13 +1263,13 @@
     <section id="login" class="section">
       <h2>로그인</h2>
       <form id="loginForm">
-        <div class="form-group" bis_skin_checked="1">
+        <div class="form-group">
           <label for="loginEmail">이메일</label>
-          <input type="email" id="loginEmail" autocomplete="email" required="">
+          <input type="email" id="loginEmail" autocomplete="email" required>
         </div>
-        <div class="form-group" bis_skin_checked="1">
+        <div class="form-group">
           <label for="loginPassword">비밀번호</label>
-          <input type="password" id="loginPassword" autocomplete="current-password" required="">
+          <input type="password" id="loginPassword" autocomplete="current-password" required>
         </div>
         <button type="submit" class="btn">로그인</button>
       </form>
@@ -1348,8 +1278,8 @@
     <!-- 4. 장바구니 -->
     <section id="cart" class="section">
       <h2>장바구니</h2>
-      <div id="cartItems" bis_skin_checked="1">장바구니가 비어 있습니다.</div>
-      <div style="text-align: right; margin-top: 1.5rem; font-size: 1.2rem; font-weight: bold;" bis_skin_checked="1">
+      <div id="cartItems">장바구니가 비어 있습니다.</div>
+      <div style="text-align: right; margin-top: 1.5rem; font-size: 1.2rem; font-weight: bold;">
         총 결제금액: <span id="cartTotal">0</span>원
       </div>
       <button id="goToCheckoutBtn" type="button" class="btn">무통장입금 결제하기</button>
@@ -1358,13 +1288,13 @@
     <!-- 5. 결제 -->
     <section id="checkout" class="section">
       <h2>무통장입금 안내</h2>
-      <div id="orderSummary" bis_skin_checked="1"></div>
-      <div class="bank-box" bis_skin_checked="1">
+      <div id="orderSummary"></div>
+      <div class="bank-box">
         <p>아래 계좌로 총 결제금액을 입금해 주세요.</p>
-        <div class="bank-number" id="shopAccountDisplay" bis_skin_checked="1">불러오는 중...</div>
+        <div class="bank-number" id="shopAccountDisplay">불러오는 중...</div>
         <p id="shopHolderDisplay"></p>
       </div>
-      <div class="form-group" bis_skin_checked="1">
+      <div class="form-group">
         <label for="depositorName">입금자명</label>
         <input type="text" id="depositorName" autocomplete="name" placeholder="입금하실 분의 성함을 입력하세요">
       </div>
@@ -1375,116 +1305,129 @@
     <!-- 6. 내 주문 조회 -->
     <section id="myOrders" class="section">
       <h2>내 주문 내역</h2>
-      <div id="myOrdersList" bis_skin_checked="1">불러오는 중...</div>
+      <div id="myOrdersList">불러오는 중...</div>
     </section>
 
     <!-- 7. 어드민 주문 및 품절 관리 (등록된 관리자 전용) -->
-    <section id="admin" class="section active">
+    <section id="admin" class="section">
       <h2>어드민 관리 (등록된 관리자 전용)</h2>
-      <p id="adminInfo" style="margin-bottom:1rem; color:#555;">등록 관리자: 이윤건 (01051710424)</p>
+      <p id="adminInfo" style="margin-bottom:1rem; color:#555;"></p>
       <button id="refreshAdminBtn" type="button" class="btn btn-outline btn-sm" style="margin-bottom:1rem;">전체 새로고침</button>
 
-      <div class="admin-panel-box" id="adminBrandManager" bis_skin_checked="1">
+      <div class="admin-panel-box" id="adminBrandManager">
         <h3 class="sub-heading" style="margin-top:0;">브랜드 및 카테고리 항목 추가 / index.html 자동 반영</h3>
-        <div class="admin-grid-2" bis_skin_checked="1">
-          <div class="form-group" bis_skin_checked="1">
+        <div class="admin-grid-2">
+          <div class="form-group">
             <label for="adminNewBrandInput">새 브랜드 이름</label>
             <input type="text" id="adminNewBrandInput" placeholder="예: BALENCIAGA 또는 RICK OWENS">
           </div>
-          <div class="form-group" bis_skin_checked="1">
+          <div class="form-group">
             <label for="adminNewCategoryInput">새 상품 유형 (CATEGORY, 선택)</label>
             <input type="text" id="adminNewCategoryInput" placeholder="예: JACKETS, PANTS 또는 비워두기">
           </div>
         </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;" bis_skin_checked="1">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
           <button type="button" id="addBrandAndSyncIndexBtn" class="btn btn-sm">브랜드/유형 추가 및 index.html 자동 반영</button>
           <button type="button" id="downloadUpdatedIndexBtn" class="btn btn-outline btn-sm">수정된 index.html 다운로드</button>
         </div>
-        <div id="adminBrandListBadges" style="margin-bottom:0.5rem;" bis_skin_checked="1"><span style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.5rem; border:1px solid #000000; font-size:0.72rem; font-weight:700; background:#ffffff;">STONE ISLAND<button type="button" class="delete-brand-btn" data-brand-name="STONE ISLAND" title="STONE ISLAND 브랜드 삭제" style="background:transparent; border:none; color:#b91c1c; font-weight:900; cursor:pointer; padding:0 0.15rem; line-height:1;">×</button></span> <span style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.5rem; border:1px solid #000000; font-size:0.72rem; font-weight:700; background:#ffffff;">BAPE<button type="button" class="delete-brand-btn" data-brand-name="BAPE" title="BAPE 브랜드 삭제" style="background:transparent; border:none; color:#b91c1c; font-weight:900; cursor:pointer; padding:0 0.15rem; line-height:1;">×</button></span> <span style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.5rem; border:1px solid #000000; font-size:0.72rem; font-weight:700; background:#ffffff;">POLO RALPH LAUREN<button type="button" class="delete-brand-btn" data-brand-name="POLO RALPH LAUREN" title="POLO RALPH LAUREN 브랜드 삭제" style="background:transparent; border:none; color:#b91c1c; font-weight:900; cursor:pointer; padding:0 0.15rem; line-height:1;">×</button></span> <span style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.5rem; border:1px solid #000000; font-size:0.72rem; font-weight:700; background:#ffffff;">CHROME HEARTS<button type="button" class="delete-brand-btn" data-brand-name="CHROME HEARTS" title="CHROME HEARTS 브랜드 삭제" style="background:transparent; border:none; color:#b91c1c; font-weight:900; cursor:pointer; padding:0 0.15rem; line-height:1;">×</button></span> <span style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.5rem; border:1px solid #000000; font-size:0.72rem; font-weight:700; background:#ffffff;">C.P COMPANY<button type="button" class="delete-brand-btn" data-brand-name="C.P COMPANY" title="C.P COMPANY 브랜드 삭제" style="background:transparent; border:none; color:#b91c1c; font-weight:900; cursor:pointer; padding:0 0.15rem; line-height:1;">×</button></span> <span style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.5rem; border:1px solid #000000; font-size:0.72rem; font-weight:700; background:#ffffff;">SUPREME<button type="button" class="delete-brand-btn" data-brand-name="SUPREME" title="SUPREME 브랜드 삭제" style="background:transparent; border:none; color:#b91c1c; font-weight:900; cursor:pointer; padding:0 0.15rem; line-height:1;">×</button></span> <span style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.5rem; border:1px solid #000000; font-size:0.72rem; font-weight:700; background:#ffffff;">THOM BROWNE<button type="button" class="delete-brand-btn" data-brand-name="THOM BROWNE" title="THOM BROWNE 브랜드 삭제" style="background:transparent; border:none; color:#b91c1c; font-weight:900; cursor:pointer; padding:0 0.15rem; line-height:1;">×</button></span> <span style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.5rem; border:1px solid #000000; font-size:0.72rem; font-weight:700; background:#ffffff;">DD<button type="button" class="delete-brand-btn" data-brand-name="DD" title="DD 브랜드 삭제" style="background:transparent; border:none; color:#b91c1c; font-weight:900; cursor:pointer; padding:0 0.15rem; line-height:1;">×</button></span></div>
-        <p id="indexSyncStatusMsg" style="font-size:0.75rem; color:#555555;">GitHub index.html 브랜드 삭제 커밋 중...</p>
+        <div id="adminBrandListBadges" style="margin-bottom:0.5rem;"></div>
+        <p id="indexSyncStatusMsg" style="font-size:0.75rem; color:#555555;"></p>
       </div>
 
-      <div class="admin-panel-box" id="adminProductCreator" bis_skin_checked="1">
+      <div class="admin-panel-box" id="adminProductCreator">
         <h3 class="sub-heading" style="margin-top:0;">상품 및 사이즈 등록 / 이미지 자동 적용</h3>
-        <div class="admin-grid-2" bis_skin_checked="1">
-          <div class="form-group" bis_skin_checked="1">
+        <div class="admin-grid-2">
+          <div class="form-group">
             <label for="adminProdBrand">브랜드</label>
-            <select id="adminProdBrand"><option value="STONE ISLAND">STONE ISLAND</option><option value="BAPE" selected="">BAPE</option><option value="POLO RALPH LAUREN">POLO RALPH LAUREN</option><option value="CHROME HEARTS">CHROME HEARTS</option><option value="C.P COMPANY">C.P COMPANY</option><option value="SUPREME">SUPREME</option><option value="THOM BROWNE">THOM BROWNE</option><option value="DD">DD</option></select>
+            <select id="adminProdBrand">
+              <option value="STONE ISLAND">STONE ISLAND</option>
+              <option value="BAPE" selected>BAPE</option>
+              <option value="POLO RALPH LAUREN">POLO RALPH LAUREN</option>
+              <option value="CHROME HEARTS">CHROME HEARTS</option>
+              <option value="C.P COMPANY">C.P COMPANY</option>
+              <option value="SUPREME">SUPREME</option>
+              <option value="THOM BROWNE">THOM BROWNE</option>
+            </select>
           </div>
-          <div class="form-group" bis_skin_checked="1">
+          <div class="form-group">
             <label for="adminProdPrice">가격 (원)</label>
             <input type="number" id="adminProdPrice" min="0" step="1000" placeholder="150000">
           </div>
         </div>
-        <div class="form-group" bis_skin_checked="1">
+        <div class="form-group">
           <label for="adminProdName">상품명</label>
           <input type="text" id="adminProdName" placeholder="예: BAPE ABC Camo Reversible Shark Full Zip Hoodie Green">
         </div>
-        <div class="admin-grid-2" bis_skin_checked="1">
-          <div class="form-group" bis_skin_checked="1">
+        <div class="admin-grid-2">
+          <div class="form-group">
             <label for="adminProdCategory">상품 유형 (CATEGORY)</label>
-            <select id="adminProdCategory"><option value="ACCESSORIES">ACCESSORIES</option><option value="HOODIES" selected="">HOODIES</option><option value="T-SHIRTS">T-SHIRTS</option><option value="SHORTS">SHORTS</option></select>
+            <select id="adminProdCategory">
+              <option value="ACCESSORIES">ACCESSORIES</option>
+              <option value="HOODIES" selected>HOODIES</option>
+              <option value="T-SHIRTS">T-SHIRTS</option>
+              <option value="SHORTS">SHORTS</option>
+            </select>
           </div>
-          <div class="form-group" bis_skin_checked="1">
+          <div class="form-group">
             <label for="adminProdSizes">사이즈 목록 (쉼표로 구분, 예: S, M, L, XL)</label>
             <input type="text" id="adminProdSizes" value="S, M, L, XL">
           </div>
         </div>
-        <div class="admin-grid-2" bis_skin_checked="1">
-          <div class="form-group" bis_skin_checked="1">
+        <div class="admin-grid-2">
+          <div class="form-group">
             <label for="adminProdImageFile">이미지 파일 선택 (자동 적용)</label>
             <input type="file" id="adminProdImageFile" accept="image/*">
-            <div class="admin-img-preview" id="adminImgPreview" bis_skin_checked="1">미리보기</div>
+            <div class="admin-img-preview" id="adminImgPreview">미리보기</div>
           </div>
-          <div class="form-group" bis_skin_checked="1">
+          <div class="form-group">
             <label for="adminProdImagePath">이미지 경로 (자동 채움 또는 직접 입력)</label>
             <input type="text" id="adminProdImagePath" placeholder="예: brands/bape/bape-green.jpg">
           </div>
         </div>
         <button type="button" id="addAdminProductBtn" class="btn">상품 및 사이즈별 항목 추가</button>
 
-        <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid #e5e5e5;" bis_skin_checked="1">
+        <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid #e5e5e5;">
           <h4 style="font-size:0.8rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.65rem;">GitHub 저장소 바로 반영 (brands/&lt;brand&gt;/products.js &amp; 이미지)</h4>
-          <div class="admin-grid-2" bis_skin_checked="1">
-            <div class="form-group" bis_skin_checked="1">
+          <div class="admin-grid-2">
+            <div class="form-group">
               <label for="ghOwner">GitHub Owner (유저/조직)</label>
               <input type="text" id="ghOwner" value="leeyungeon" placeholder="예: leeyungeon">
             </div>
-            <div class="form-group" bis_skin_checked="1">
+            <div class="form-group">
               <label for="ghRepo">GitHub Repository</label>
               <input type="text" id="ghRepo" value="vintagecore" placeholder="예: vintagecore">
             </div>
           </div>
-          <div class="admin-grid-2" bis_skin_checked="1">
-            <div class="form-group" bis_skin_checked="1">
+          <div class="admin-grid-2">
+            <div class="form-group">
               <label for="ghBranch">Branch</label>
               <input type="text" id="ghBranch" value="main" placeholder="main">
             </div>
-            <div class="form-group" bis_skin_checked="1">
+            <div class="form-group">
               <label for="ghToken">GitHub Personal Access Token (Contents RW)</label>
               <input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_... 또는 ghp_... (브라우저에만 임시 저장)">
             </div>
           </div>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;" bis_skin_checked="1">
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
             <button type="button" id="pushBrandJsGithubBtn" class="btn btn-sm">GitHub에 products.js 커밋</button>
             <button type="button" id="pushImageGithubBtn" class="btn btn-outline btn-sm">선택 이미지 GitHub 업로드</button>
           </div>
           <p id="ghStatusMsg" style="font-size:0.75rem; color:#555555; margin-bottom:0.75rem;"></p>
 
           <label for="adminBrandJsOutput" style="display:block; font-size:0.74rem; font-weight:700; text-transform:uppercase; margin-bottom:0.35rem;">브랜드 products.js 출력 (복사/다운로드)</label>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;" bis_skin_checked="1">
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button type="button" id="copyBrandJsBtn" class="btn btn-outline btn-sm">products.js 복사</button>
             <button type="button" id="downloadBrandJsBtn" class="btn btn-outline btn-sm">products.js 다운로드</button>
           </div>
-          <textarea id="adminBrandJsOutput" class="admin-code-box" readonly=""></textarea>
+          <textarea id="adminBrandJsOutput" class="admin-code-box" readonly></textarea>
         </div>
       </div>
 
       <h3 class="sub-heading">상품 및 사이즈별 품절 관리</h3>
-      <div id="adminStockList" bis_skin_checked="1"><p style="margin-bottom:0.8rem; color:#222222; font-size:0.82rem;">Supabase <code>products</code> 테이블 실시간 연동 중 (총 0개 항목)</p><p style="color:#666; font-size:0.85rem;">등록된 상품이 없습니다.</p></div>
+      <div id="adminStockList">불러오는 중...</div>
 
       <h3 class="sub-heading">주문 내역 관리</h3>
-      <div id="adminOrdersList" bis_skin_checked="1">접수된 주문이 없습니다.</div>
+      <div id="adminOrdersList">불러오는 중...</div>
     </section>
   </div>
 
@@ -1915,12 +1858,12 @@
         document.body.classList.add('drawer-open');
       }
 
-      function scheduleClose() {
+      function scheduleClose(delayMs = 260) {
         clearTimeout(closeTimer);
         closeTimer = setTimeout(() => {
           document.body.classList.remove('drawer-open');
           document.querySelectorAll('.drawer-brand-item').forEach(item => item.classList.remove('open'));
-        }, 120);
+        }, delayMs);
       }
 
       if (triggerBtn) {
@@ -1937,15 +1880,11 @@
 
       if (drawer) {
         drawer.addEventListener('mouseenter', openDrawer);
-        drawer.addEventListener('mouseleave', scheduleClose);
+        drawer.addEventListener('mouseleave', () => scheduleClose(280));
       }
 
       if (backdrop) {
-        backdrop.addEventListener('mouseenter', () => {
-          clearTimeout(closeTimer);
-          document.body.classList.remove('drawer-open');
-          document.querySelectorAll('.drawer-brand-item').forEach(item => item.classList.remove('open'));
-        });
+        backdrop.addEventListener('mouseenter', () => scheduleClose(180));
         backdrop.addEventListener('click', () => {
           clearTimeout(closeTimer);
           document.body.classList.remove('drawer-open');
@@ -1955,10 +1894,14 @@
 
       document.addEventListener('mousemove', (e) => {
         if (!document.body.classList.contains('drawer-open')) return;
-        const inTrigger = triggerBtn && triggerBtn.contains(e.target);
-        const inDrawer = drawer && drawer.contains(e.target);
-        if (!inTrigger && !inDrawer) {
-          scheduleClose();
+        const target = e.target;
+        const inTrigger = triggerBtn && triggerBtn.contains(target);
+        const inDrawer = drawer && drawer.contains(target);
+        const inFlyout = target && target.closest && target.closest('.drawer-subtypes');
+        if (!inTrigger && !inDrawer && !inFlyout) {
+          scheduleClose(280);
+        } else {
+          clearTimeout(closeTimer);
         }
       });
     })();
@@ -3797,13 +3740,18 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
         clearTimeout(flyoutLeaveTimer);
         flyoutLeaveTimer = setTimeout(() => {
           document.querySelectorAll('.drawer-brand-item').forEach(item => item.classList.remove('open'));
-        }, 150);
+        }, 280);
       }
 
       document.querySelectorAll('.drawer-brand-item[data-brand-item]').forEach(item => {
         const brandName = item.dataset.brandItem;
         item.addEventListener('mouseenter', () => openDrawerBrandFlyout(brandName, false));
         item.addEventListener('mouseleave', scheduleCloseBrandFlyout);
+        const subMenu = item.querySelector('.drawer-subtypes');
+        if (subMenu) {
+          subMenu.addEventListener('mouseenter', () => openDrawerBrandFlyout(brandName, false));
+          subMenu.addEventListener('mouseleave', scheduleCloseBrandFlyout);
+        }
       });
       document.querySelectorAll('.drawer-cat-btn[data-brand]').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -4049,6 +3997,5 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       startAutoSlide();
     })();
   </script>
-
-
-</body></html>
+</body>
+</html>
