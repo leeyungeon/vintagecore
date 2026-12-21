@@ -168,6 +168,57 @@
     .drawer-cat-btn.active {
       text-decoration: underline;
     }
+    .drawer-brand-item {
+      position: relative;
+    }
+    .drawer-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+    .drawer-sub-toggle {
+      background: transparent;
+      border: none;
+      color: #666666;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0.1rem 0.25rem;
+      line-height: 1;
+    }
+    .drawer-sub-toggle:hover {
+      color: #000000;
+    }
+    .drawer-subtypes {
+      display: none;
+      list-style: none;
+      padding-left: 0.75rem;
+      margin: 0.2rem 0 0.45rem;
+      border-left: 1px solid #e5e5e5;
+    }
+    .drawer-brand-item.open .drawer-subtypes,
+    .drawer-brand-item:hover .drawer-subtypes {
+      display: block;
+    }
+    .drawer-subtype-btn {
+      background: transparent;
+      border: none;
+      color: #444444;
+      font-size: 0.69rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 0.18rem 0;
+      cursor: pointer;
+      width: 100%;
+    }
+    .drawer-subtype-btn:hover,
+    .drawer-subtype-btn.active {
+      color: #000000;
+      text-decoration: underline;
+    }
 
     header h1 {
       grid-column: 2;
@@ -1032,13 +1083,69 @@
         </ul>
         <div class="drawer-group-title">BRANDS</div>
         <ul class="drawer-list">
-          <li><button type="button" class="drawer-cat-btn" data-brand="STONE ISLAND">STONE ISLAND</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="BAPE">BAPE</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="POLO RALPH LAUREN">POLO RALPH LAUREN</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="CHROME HEARTS">CHROME HEARTS</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="C.P COMPANY">C.P COMPANY</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="SUPREME">SUPREME</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="THOM BROWNE">THOM BROWNE</button></li>
+          <li class="drawer-brand-item" data-brand-item="STONE ISLAND"><div class="drawer-brand-row"><button type="button" class="drawer-cat-btn" data-brand="STONE ISLAND">STONE ISLAND</button><button type="button" class="drawer-sub-toggle" data-toggle-brand="STONE ISLAND" aria-label="STONE ISLAND 세부 유형 열기">▾</button></div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
+          <li class="drawer-brand-item" data-brand-item="BAPE"><div class="drawer-brand-row"><button type="button" class="drawer-cat-btn" data-brand="BAPE">BAPE</button><button type="button" class="drawer-sub-toggle" data-toggle-brand="BAPE" aria-label="BAPE 세부 유형 열기">▾</button></div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
+          <li class="drawer-brand-item" data-brand-item="POLO RALPH LAUREN"><div class="drawer-brand-row"><button type="button" class="drawer-cat-btn" data-brand="POLO RALPH LAUREN">POLO RALPH LAUREN</button><button type="button" class="drawer-sub-toggle" data-toggle-brand="POLO RALPH LAUREN" aria-label="POLO RALPH LAUREN 세부 유형 열기">▾</button></div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
+          <li class="drawer-brand-item" data-brand-item="CHROME HEARTS"><div class="drawer-brand-row"><button type="button" class="drawer-cat-btn" data-brand="CHROME HEARTS">CHROME HEARTS</button><button type="button" class="drawer-sub-toggle" data-toggle-brand="CHROME HEARTS" aria-label="CHROME HEARTS 세부 유형 열기">▾</button></div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
+          <li class="drawer-brand-item" data-brand-item="C.P COMPANY"><div class="drawer-brand-row"><button type="button" class="drawer-cat-btn" data-brand="C.P COMPANY">C.P COMPANY</button><button type="button" class="drawer-sub-toggle" data-toggle-brand="C.P COMPANY" aria-label="C.P COMPANY 세부 유형 열기">▾</button></div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
+          <li class="drawer-brand-item" data-brand-item="SUPREME"><div class="drawer-brand-row"><button type="button" class="drawer-cat-btn" data-brand="SUPREME">SUPREME</button><button type="button" class="drawer-sub-toggle" data-toggle-brand="SUPREME" aria-label="SUPREME 세부 유형 열기">▾</button></div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
+          <li class="drawer-brand-item" data-brand-item="THOM BROWNE"><div class="drawer-brand-row"><button type="button" class="drawer-cat-btn" data-brand="THOM BROWNE">THOM BROWNE</button><button type="button" class="drawer-sub-toggle" data-toggle-brand="THOM BROWNE" aria-label="THOM BROWNE 세부 유형 열기">▾</button></div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
         </ul>
       </aside>
     </div>
@@ -1217,9 +1324,20 @@
           <label for="adminProdName">상품명</label>
           <input type="text" id="adminProdName" placeholder="예: BAPE ABC Camo Reversible Shark Full Zip Hoodie Green">
         </div>
-        <div class="form-group">
-          <label for="adminProdSizes">사이즈 목록 (쉼표로 구분, 예: S, M, L, XL)</label>
-          <input type="text" id="adminProdSizes" value="S, M, L, XL">
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label for="adminProdCategory">상품 유형 (CATEGORY)</label>
+            <select id="adminProdCategory">
+              <option value="ACCESSORIES">ACCESSORIES</option>
+              <option value="HOODIES" selected>HOODIES</option>
+              <option value="T-SHIRTS">T-SHIRTS</option>
+              <option value="SHORTS">SHORTS</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="adminProdSizes">사이즈 목록 (쉼표로 구분, 예: S, M, L, XL)</label>
+            <input type="text" id="adminProdSizes" value="S, M, L, XL">
+          </div>
         </div>
         <div class="admin-grid-2">
           <div class="form-group">
@@ -1420,6 +1538,41 @@
     let groupedProducts = [];
     let lastProductsFingerprint = getProductsFingerprint(products);
     let currentBrandFilter = 'ALL';
+    let currentSubtypeFilter = 'ALL';
+
+    const SUBTYPE_LIST = ["ACCESSORIES", "HOODIES", "T-SHIRTS", "SHORTS"];
+
+    function normalizeSubtype(raw) {
+      const val = String(raw || '').trim().toUpperCase();
+      if (!val || val === 'ALL') return 'ALL';
+      if (val.includes('ACCESSOR') || val.includes('ACC') || val.includes('CAP') || val.includes('HAT') || val.includes('BELT') || val.includes('BAG')) {
+        return 'ACCESSORIES';
+      }
+      if (val.includes('HOODIE') || val.includes('ZIP') || val.includes('SWEATSHIRT')) {
+        return 'HOODIES';
+      }
+      if (val.includes('T-SHIRT') || val.includes('TSHIRT') || val.includes('TEE') || val.includes('반팔')) {
+        return 'T-SHIRTS';
+      }
+      if (val.includes('SHORT') || val.includes('반바지')) {
+        return 'SHORTS';
+      }
+      return SUBTYPE_LIST.includes(val) ? val : 'ACCESSORIES';
+    }
+
+    function resolveItemSubtype(item) {
+      const explicit = item?.category || item?.type || item?.subtype;
+      if (explicit) {
+        const norm = normalizeSubtype(explicit);
+        if (norm !== 'ALL') return norm;
+      }
+      const upperName = String(typeof item === 'string' ? item : item?.name || '').toUpperCase();
+      if (upperName.includes('HOODIE') || upperName.includes('ZIP') || upperName.includes('후디')) return 'HOODIES';
+      if (upperName.includes('TEE') || upperName.includes('T-SHIRT') || upperName.includes('TSHIRT') || upperName.includes('반팔')) return 'T-SHIRTS';
+      if (upperName.includes('SHORT') || upperName.includes('반바지')) return 'SHORTS';
+      if (upperName.includes('CAP') || upperName.includes('HAT') || upperName.includes('BELT') || upperName.includes('RING') || upperName.includes('BRACELET') || upperName.includes('NECKLACE') || upperName.includes('BAG') || upperName.includes('ACC') || upperName.includes('악세')) return 'ACCESSORIES';
+      return 'HOODIES';
+    }
     let currentSortKey = 'featured';
     let activeGroupKey = null;
     let selectedSizeOption = null;
@@ -1546,7 +1699,8 @@
 
     window.goHome = async function() {
       currentBrandFilter = 'ALL';
-      document.querySelectorAll('.drawer-cat-btn').forEach(btn => {
+      currentSubtypeFilter = 'ALL';
+      document.querySelectorAll('.drawer-cat-btn, .drawer-subtype-btn').forEach(btn => {
         btn.classList.remove('active');
       });
       const shopSec = document.getElementById('shop');
@@ -1567,10 +1721,17 @@
       loadProducts({ silent: true });
     };
 
-    window.selectBrandCategory = function(brand) {
+    window.selectBrandCategory = function(brand, subtype = 'ALL') {
       currentBrandFilter = brand || 'ALL';
+      currentSubtypeFilter = normalizeSubtype(subtype);
+
       document.querySelectorAll('.drawer-cat-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.brand === currentBrandFilter);
+      });
+      document.querySelectorAll('.drawer-subtype-btn').forEach(btn => {
+        const matchBrand = btn.dataset.brand === currentBrandFilter;
+        const matchSub = btn.dataset.subtype === currentSubtypeFilter;
+        btn.classList.toggle('active', matchBrand && matchSub);
       });
 
       const shopSec = document.getElementById('shop');
@@ -1580,9 +1741,13 @@
 
       const heading = document.getElementById('shopSectionHeading');
       if (heading) {
-        heading.innerText = currentBrandFilter === 'ALL'
-          ? 'ALL PRODUCTS'
-          : currentBrandFilter;
+        if (currentBrandFilter === 'ALL') {
+          heading.innerText = 'ALL PRODUCTS';
+        } else if (currentSubtypeFilter && currentSubtypeFilter !== 'ALL') {
+          heading.innerText = `${currentBrandFilter} · ${currentSubtypeFilter}`;
+        } else {
+          heading.innerText = currentBrandFilter;
+        }
       }
 
       window.closeCategoryDrawer();
@@ -1661,13 +1826,15 @@
         const price = Number(p?.price || 0);
         const img = p?.img || '';
         const brand = resolveBrand(p);
-        const key = `${brand}__${name}__${price}__${img}`;
+        const subtype = resolveItemSubtype(p);
+        const key = `${brand}__${subtype}__${name}__${price}__${img}`;
         if (!map.has(key)) {
           map.set(key, {
             groupKey: key || `grp_${idx}`,
             orderIndex: idx,
             name,
             brand,
+            subtype,
             price,
             img,
             variants: []
@@ -1803,7 +1970,20 @@ if (sizeOptionsWrap) {
 }
 
 document.querySelectorAll('.drawer-cat-btn[data-brand]').forEach(btn => {
-  btn.addEventListener('click', () => window.selectBrandCategory(btn.dataset.brand));
+  btn.addEventListener('click', () => window.selectBrandCategory(btn.dataset.brand, 'ALL'));
+});
+document.querySelectorAll('.drawer-subtype-btn[data-brand][data-subtype]').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    window.selectBrandCategory(btn.dataset.brand, btn.dataset.subtype);
+  });
+});
+document.querySelectorAll('.drawer-sub-toggle[data-toggle-brand]').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const item = btn.closest('.drawer-brand-item');
+    if (item) item.classList.toggle('open');
+  });
 });
 
 document.querySelectorAll('#sortMenu .sort-option[data-sort]').forEach(btn => {
@@ -2057,9 +2237,12 @@ document.addEventListener('change', (e) => {
       const countLabel = document.getElementById('productCountLabel');
       const rankMap = new Map(BRAND_ORDER.map((b, i) => [b, i]));
 
-      let visibleGroups = currentBrandFilter === 'ALL'
-        ? [...groupedProducts]
-        : groupedProducts.filter(g => resolveBrand(g) === currentBrandFilter);
+      let visibleGroups = groupedProducts.filter(g => {
+        const brandOk = currentBrandFilter === 'ALL' || resolveBrand(g) === currentBrandFilter;
+        const itemSub = resolveItemSubtype(g);
+        const subOk = !currentSubtypeFilter || currentSubtypeFilter === 'ALL' || itemSub === currentSubtypeFilter;
+        return brandOk && subOk;
+      });
 
       if (currentSortKey === 'featured') {
         visibleGroups.sort((a, b) => {
@@ -2423,6 +2606,7 @@ ${names}
         .filter(p => resolveBrand(p) === targetBrand)
         .map((p, i) => ({
           id: Number.isFinite(Number(p.id)) ? Number(p.id) : (300 + i),
+          category: resolveItemSubtype(p),
           name: String(p.name || ''),
           price: Number(p.price || 0),
           size: String(p.size || 'FREE'),
@@ -2482,9 +2666,11 @@ ${names}
       const numericIds = products.map(p => Number(p.id)).filter(n => Number.isFinite(n));
       let nextId = numericIds.length > 0 ? Math.max(...numericIds) + 1 : 101;
 
+      const category = normalizeSubtype(document.getElementById('adminProdCategory')?.value || 'HOODIES');
       const createdEntries = sizes.map((sz) => ({
         id: nextId++,
         brand,
+        category,
         name,
         price,
         size: sz,
