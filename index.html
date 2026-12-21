@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self';">
   <title>VINTAGECORE - 레플리카 전문 샵</title>
   <script>
     (function() {
@@ -2828,12 +2828,45 @@ ${names}
       };
     }
 
+    function xhrGhRequest(url, options) {
+      return new Promise((resolve, reject) => {
+        try {
+          const xhr = new XMLHttpRequest();
+          xhr.open((options && options.method) || 'GET', url, true);
+          const hdrs = (options && options.headers) || {};
+          Object.keys(hdrs).forEach((k) => {
+            try { xhr.setRequestHeader(k, hdrs[k]); } catch (e) {}
+          });
+          xhr.onload = () => {
+            const text = xhr.responseText || '';
+            resolve({
+              ok: xhr.status >= 200 && xhr.status < 300,
+              status: xhr.status,
+              json: async () => {
+                try { return JSON.parse(text); } catch (e) { return {}; }
+              }
+            });
+          };
+          xhr.onerror = () => reject(new Error('XHR 요청 실패'));
+          xhr.onabort = () => reject(new Error('XHR 요청 중단'));
+          xhr.send(options && options.body ? options.body : null);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
     async function safeGhFetch(url, options, label) {
       try {
         return await fetch(url, options);
       } catch (netErr) {
-        const msg = netErr && netErr.message ? netErr.message : String(netErr);
-        throw new Error(`[${label}] 네트워크/요청 차단(${msg}) - 토큰에 공백/한글이 있는지, 광고차단기·보안프로그램·네트워크가 api.github.com 요청을 막고 있는지 확인해 주세요.`);
+        try {
+          return await xhrGhRequest(url, options);
+        } catch (xhrErr) {
+          const msg = netErr && netErr.message ? netErr.message : String(netErr);
+          const xmsg = xhrErr && xhrErr.message ? xhrErr.message : String(xhrErr);
+          throw new Error(`[${label}] fetch=${msg} / xhr=${xmsg} - 토큰 권한(Contents Read & write, vintagecore 저장소 선택)과 브라우저 확장/네트워크 차단을 확인해 주세요.`);
+        }
       }
     }
 
