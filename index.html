@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self';">
   <title>VINTAGECORE - 레플리카 전문 샵</title>
   <style>
     /* Reset & Base */
@@ -900,43 +900,6 @@
   <!-- 루트 products.js 폴백 로드 -->
   <script src="products.js" onerror="void(0)"></script>
 
-  <!-- 공지 모달 동의 및 입장 전역 제어 -->
-  <script>
-    function updateNoticeButton() {
-      const checkboxes = Array.from(document.querySelectorAll('.notice-checkbox'));
-      const allChecked = checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
-      const btn = document.getElementById('enterShopBtn');
-      const warn = document.getElementById('noticeWarn');
-      if (btn) btn.disabled = !allChecked;
-      if (warn) warn.style.display = allChecked ? 'none' : 'block';
-    }
-
-    function enterShop() {
-      const checkboxes = Array.from(document.querySelectorAll('.notice-checkbox'));
-      const allChecked = checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
-      if (!allChecked) {
-        alert('모든 공지 항목에 체크하셔야 입장할 수 있습니다.');
-        return;
-      }
-      const overlay = document.getElementById('noticeOverlay');
-      if (overlay) overlay.classList.add('hidden');
-      document.body.classList.remove('modal-open');
-    }
-
-    function openNotice() {
-      if (typeof window.closeCategoryDrawer === 'function') {
-        window.closeCategoryDrawer();
-      } else {
-        document.body.classList.remove('drawer-open');
-      }
-      const overlay = document.getElementById('noticeOverlay');
-      if (overlay) overlay.classList.remove('hidden');
-      document.body.classList.add('modal-open');
-      updateNoticeButton();
-    }
-
-    document.addEventListener('DOMContentLoaded', updateNoticeButton);
-  </script>
 </head>
 <body class="modal-open">
 
@@ -966,7 +929,7 @@
   </div>
 
   <!-- 사이즈 선택 모달 -->
-  <div id="sizeModalOverlay" class="size-overlay hidden" onclick="handleSizeOverlayClick(event)">
+  <div id="sizeModalOverlay" class="size-overlay hidden">
     <div class="size-box" role="dialog" aria-modal="true" aria-labelledby="sizeModalTitle">
       <div class="size-modal-header">
         <div id="sizeModalThumb" class="size-modal-thumb">VINTAGECORE</div>
@@ -977,8 +940,8 @@
       </div>
       <p style="font-size:0.9rem; color:#555;">원하시는 사이즈를 선택해 주세요.</p>
       <div id="sizeOptions" class="size-options"></div>
-      <button id="confirmSizeAddBtn" class="btn" onclick="confirmAddSelectedSize()" disabled>사이즈를 선택해 주세요</button>
-      <button class="btn btn-outline" onclick="closeSizeModal()">닫기</button>
+      <button id="confirmSizeAddBtn" type="button" class="btn" disabled>사이즈를 선택해 주세요</button>
+      <button id="closeSizeModalBtn" type="button" class="btn btn-outline">닫기</button>
     </div>
   </div>
 
@@ -991,32 +954,32 @@
       <aside class="category-drawer" id="categoryDrawer" aria-label="브랜드별 카테고리">
         <div class="drawer-group-title">전체</div>
         <ul class="drawer-list">
-          <li><button type="button" class="drawer-cat-btn" data-brand="ALL" onclick="selectBrandCategory('ALL')">ALL PRODUCTS</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="ALL">ALL PRODUCTS</button></li>
         </ul>
         <div class="drawer-group-title">BRANDS</div>
         <ul class="drawer-list">
-          <li><button type="button" class="drawer-cat-btn" data-brand="STONE ISLAND" onclick="selectBrandCategory('STONE ISLAND')">STONE ISLAND</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="BAPE" onclick="selectBrandCategory('BAPE')">BAPE</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="POLO RALPH LAUREN" onclick="selectBrandCategory('POLO RALPH LAUREN')">POLO RALPH LAUREN</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="CHROME HEARTS" onclick="selectBrandCategory('CHROME HEARTS')">CHROME HEARTS</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="C.P COMPANY" onclick="selectBrandCategory('C.P COMPANY')">C.P COMPANY</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="SUPREME" onclick="selectBrandCategory('SUPREME')">SUPREME</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="THOM BROWNE" onclick="selectBrandCategory('THOM BROWNE')">THOM BROWNE</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="STONE ISLAND">STONE ISLAND</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="BAPE">BAPE</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="POLO RALPH LAUREN">POLO RALPH LAUREN</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="CHROME HEARTS">CHROME HEARTS</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="C.P COMPANY">C.P COMPANY</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="SUPREME">SUPREME</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="THOM BROWNE">THOM BROWNE</button></li>
         </ul>
       </aside>
     </div>
 
-    <h1 onclick="goHome()">VINTAGECORE</h1>
+    <h1 id="brandHomeBtn">VINTAGECORE</h1>
 
     <nav>
       <span id="userStatus" class="user-badge"></span>
-      <button onclick="openNotice()">공지보기</button>
-      <button onclick="showSection('cart')">장바구니 (<span id="cartCount">0</span>)</button>
-      <button id="myOrdersNavBtn" style="display:none;" onclick="openMyOrders()">내 주문</button>
-      <button id="authBtn" onclick="showSection('signup')">회원가입</button>
-      <button id="loginOpenBtn" onclick="showSection('login')">로그인</button>
-      <button id="adminNavBtn" style="display:none;" onclick="openAdminPanel()">어드민</button>
-      <button id="logoutBtn" style="display:none;" onclick="logout()">로그아웃</button>
+      <button id="openNoticeNavBtn" type="button">공지보기</button>
+      <button id="cartNavBtn" type="button">장바구니 (<span id="cartCount">0</span>)</button>
+      <button id="myOrdersNavBtn" type="button" style="display:none;">내 주문</button>
+      <button id="authBtn" type="button">회원가입</button>
+      <button id="loginOpenBtn" type="button">로그인</button>
+      <button id="adminNavBtn" type="button" style="display:none;">어드민</button>
+      <button id="logoutBtn" type="button" style="display:none;">로그아웃</button>
     </nav>
   </header>
 
@@ -1024,20 +987,20 @@
     <!-- 1. 상품 목록 -->
     <section id="shop" class="section active">
       <div class="hero-slider">
-        <button type="button" class="hero-arrow hero-prev" onclick="moveHeroSlide(-1)" aria-label="이전 배너">‹</button>
+        <button type="button" id="heroPrevBtn" class="hero-arrow hero-prev" aria-label="이전 배너">‹</button>
         <div class="hero-track" id="heroTrack">
           <div class="hero-slide"><img src="banner1.jpg" alt="VINTAGECORE 배너 1" decoding="async"></div>
           <div class="hero-slide"><img src="banner2.jpg" alt="VINTAGECORE 배너 2" decoding="async"></div>
           <div class="hero-slide"><img src="banner3.jpg" alt="VINTAGECORE 배너 3" decoding="async"></div>
         </div>
-        <button type="button" class="hero-arrow hero-next" onclick="moveHeroSlide(1)" aria-label="다음 배너">›</button>
+        <button type="button" id="heroNextBtn" class="hero-arrow hero-next" aria-label="다음 배너">›</button>
       </div>
 
       <!-- 베스트셀러 섹션 -->
       <div class="bestseller-section" id="bestsellerSection">
         <div class="bestseller-header">
           <div class="bestseller-title">BEST SELLERS</div>
-          <button type="button" class="bestseller-more" onclick="selectBrandCategory('ALL')">전체보기 ›</button>
+          <button type="button" id="bestsellerMoreBtn" class="bestseller-more">전체보기 ›</button>
         </div>
         <div class="product-grid" id="bestsellerList"></div>
       </div>
@@ -1053,11 +1016,11 @@
               <span class="sort-chevron" aria-hidden="true">⌄</span>
             </button>
             <ul class="sort-menu" id="sortMenu" role="listbox" aria-label="정렬 기준 선택">
-              <li><button type="button" class="sort-option active" data-sort="featured" onclick="selectSortOption('featured', '추천')">추천</button></li>
-              <li><button type="button" class="sort-option" data-sort="relevance" onclick="selectSortOption('relevance', '가장 관련성 높음')">가장 관련성 높음</button></li>
-              <li><button type="button" class="sort-option" data-sort="bestseller" onclick="selectSortOption('bestseller', '베스트셀러')">베스트셀러</button></li>
-              <li><button type="button" class="sort-option" data-sort="alpha-asc" onclick="selectSortOption('alpha-asc', '알파벳순, A-Z')">알파벳순, A-Z</button></li>
-              <li><button type="button" class="sort-option" data-sort="alpha-desc" onclick="selectSortOption('alpha-desc', '알파벳순, Z-A')">알파벳순, Z-A</button></li>
+              <li><button type="button" class="sort-option active" data-sort="featured" data-label="추천">추천</button></li>
+              <li><button type="button" class="sort-option" data-sort="relevance" data-label="가장 관련성 높음">가장 관련성 높음</button></li>
+              <li><button type="button" class="sort-option" data-sort="bestseller" data-label="베스트셀러">베스트셀러</button></li>
+              <li><button type="button" class="sort-option" data-sort="alpha-asc" data-label="알파벳순, A-Z">알파벳순, A-Z</button></li>
+              <li><button type="button" class="sort-option" data-sort="alpha-desc" data-label="알파벳순, Z-A">알파벳순, Z-A</button></li>
               <li><button type="button" class="sort-option" data-sort="price-asc" onclick="selectSortOption('price-asc', '가격(낮은 가격부터)')">가격(낮은 가격부터)</button></li>
               <li><button type="button" class="sort-option" data-sort="price-desc" onclick="selectSortOption('price-desc', '가격(높은 가격부터)')">가격(높은 가격부터)</button></li>
               <li><button type="button" class="sort-option" data-sort="date-asc" onclick="selectSortOption('date-asc', '날짜(오래된 날짜부터)')">날짜(오래된 날짜부터)</button></li>
@@ -1124,7 +1087,7 @@
       <div style="text-align: right; margin-top: 1.5rem; font-size: 1.2rem; font-weight: bold;">
         총 결제금액: <span id="cartTotal">0</span>원
       </div>
-      <button class="btn" onclick="goToCheckout()">무통장입금 결제하기</button>
+      <button id="goToCheckoutBtn" type="button" class="btn">무통장입금 결제하기</button>
     </section>
 
     <!-- 5. 결제 -->
@@ -1140,8 +1103,8 @@
         <label>입금자명</label>
         <input type="text" id="depositorName" placeholder="입금하실 분의 성함을 입력하세요">
       </div>
-      <button class="btn" onclick="completeOrder()">주문 및 입금 확인 요청</button>
-      <button class="btn btn-outline" onclick="showSection('cart')">장바구니로 돌아가기</button>
+      <button id="completeOrderBtn" type="button" class="btn">주문 및 입금 확인 요청</button>
+      <button id="backToCartBtn" type="button" class="btn btn-outline">장바구니로 돌아가기</button>
     </section>
 
     <!-- 6. 내 주문 조회 -->
@@ -1154,7 +1117,7 @@
     <section id="admin" class="section">
       <h2>어드민 관리 (등록된 관리자 전용)</h2>
       <p id="adminInfo" style="margin-bottom:1rem; color:#555;"></p>
-      <button class="btn btn-outline btn-sm" style="margin-bottom:1rem;" onclick="refreshAdminAll()">전체 새로고침</button>
+      <button id="refreshAdminBtn" type="button" class="btn btn-outline btn-sm" style="margin-bottom:1rem;">전체 새로고침</button>
 
       <h3 class="sub-heading">사이즈별 품절 관리</h3>
       <div id="adminStockList">불러오는 중...</div>
@@ -1170,6 +1133,47 @@
     const SUPABASE_URL = "https://cehbxsxbjjsvkanahmpm.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_NLlPfHGMkZz5SbwQpK1TnA_RG4wVrog";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    function updateNoticeButton() {
+      const checkboxes = Array.from(document.querySelectorAll('.notice-checkbox'));
+      const allChecked = checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
+      const btn = document.getElementById('enterShopBtn');
+      const warn = document.getElementById('noticeWarn');
+      if (btn) btn.disabled = !allChecked;
+      if (warn) warn.style.display = allChecked ? 'none' : 'block';
+    }
+
+    function enterShop() {
+      const checkboxes = Array.from(document.querySelectorAll('.notice-checkbox'));
+      const allChecked = checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
+      if (!allChecked) {
+        alert('모든 공지 항목에 체크하셔야 입장할 수 있습니다.');
+        return;
+      }
+      const overlay = document.getElementById('noticeOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      document.body.classList.remove('modal-open');
+    }
+
+    window.openNotice = function() {
+      if (typeof window.closeCategoryDrawer === 'function') {
+        window.closeCategoryDrawer();
+      } else {
+        document.body.classList.remove('drawer-open');
+      }
+      const overlay = document.getElementById('noticeOverlay');
+      if (overlay) overlay.classList.remove('hidden');
+      document.body.classList.add('modal-open');
+      updateNoticeButton();
+    };
+
+    let lastActionTime = 0;
+    function isActionRateLimited(minGapMs = 600) {
+      const now = Date.now();
+      if (now - lastActionTime < minGapMs) return true;
+      lastActionTime = now;
+      return false;
+    }
 
     const BRAND_ORDER = [
       "STONE ISLAND",
@@ -1592,7 +1596,7 @@
               type="button"
               class="size-btn ${variant.is_sold_out ? 'sold-out' : ''} ${isStillSelected ? 'selected' : ''}"
               data-vidx="${vIdx}"
-              ${variant.is_sold_out ? 'disabled' : `onclick="selectSizeOption(${vIdx})"`}
+              ${variant.is_sold_out ? 'disabled' : `data-vidx="${vIdx}"`}
             >
               ${variant.is_sold_out ? `${safeSize} (품절)` : safeSize}
             </button>
@@ -1636,7 +1640,107 @@
 
       if (changed) {
         cart = loadSafeCart();
-        groupedProducts = buildProductGroups(products);
+        function bindAllEvents() {
+      document.querySelectorAll('.notice-checkbox').forEach(cb => {
+        cb.addEventListener('change', updateNoticeButton);
+      });
+      const enterBtn = document.getElementById('enterShopBtn');
+      if (enterBtn) enterBtn.addEventListener('click', enterShop);
+
+      const sizeOverlay = document.getElementById('sizeModalOverlay');
+      if (sizeOverlay) sizeOverlay.addEventListener('click', window.handleSizeOverlayClick);
+      const confirmSizeBtn = document.getElementById('confirmSizeAddBtn');
+      if (confirmSizeBtn) confirmSizeBtn.addEventListener('click', window.confirmAddSelectedSize);
+      const closeSizeBtn = document.getElementById('closeSizeModalBtn');
+      if (closeSizeBtn) closeSizeBtn.addEventListener('click', window.closeSizeModal);
+
+      const sizeOptionsWrap = document.getElementById('sizeOptions');
+      if (sizeOptionsWrap) {
+        sizeOptionsWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('.size-btn[data-vidx]');
+          if (!btn || btn.disabled) return;
+          window.selectSizeOption(Number(btn.dataset.vidx));
+        });
+      }
+
+      document.querySelectorAll('.drawer-cat-btn[data-brand]').forEach(btn => {
+        btn.addEventListener('click', () => window.selectBrandCategory(btn.dataset.brand));
+      });
+
+      document.querySelectorAll('#sortMenu .sort-option[data-sort]').forEach(btn => {
+        btn.addEventListener('click', () => window.selectSortOption(btn.dataset.sort, btn.dataset.label));
+      });
+
+      const homeBtn = document.getElementById('brandHomeBtn');
+      if (homeBtn) homeBtn.addEventListener('click', window.goHome);
+      const openNoticeNavBtn = document.getElementById('openNoticeNavBtn');
+      if (openNoticeNavBtn) openNoticeNavBtn.addEventListener('click', window.openNotice);
+      const cartNavBtn = document.getElementById('cartNavBtn');
+      if (cartNavBtn) cartNavBtn.addEventListener('click', () => window.showSection('cart'));
+      const myOrdersNavBtn = document.getElementById('myOrdersNavBtn');
+      if (myOrdersNavBtn) myOrdersNavBtn.addEventListener('click', window.openMyOrders);
+      const authBtn = document.getElementById('authBtn');
+      if (authBtn) authBtn.addEventListener('click', () => window.showSection('signup'));
+      const loginOpenBtn = document.getElementById('loginOpenBtn');
+      if (loginOpenBtn) loginOpenBtn.addEventListener('click', () => window.showSection('login'));
+      const adminNavBtn = document.getElementById('adminNavBtn');
+      if (adminNavBtn) adminNavBtn.addEventListener('click', window.openAdminPanel);
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.addEventListener('click', window.logout);
+
+      const heroPrevBtn = document.getElementById('heroPrevBtn');
+      if (heroPrevBtn) heroPrevBtn.addEventListener('click', () => window.moveHeroSlide(-1));
+      const heroNextBtn = document.getElementById('heroNextBtn');
+      if (heroNextBtn) heroNextBtn.addEventListener('click', () => window.moveHeroSlide(1));
+      const bestsellerMoreBtn = document.getElementById('bestsellerMoreBtn');
+      if (bestsellerMoreBtn) bestsellerMoreBtn.addEventListener('click', () => window.selectBrandCategory('ALL'));
+
+      const goToCheckoutBtn = document.getElementById('goToCheckoutBtn');
+      if (goToCheckoutBtn) goToCheckoutBtn.addEventListener('click', window.goToCheckout);
+      const completeOrderBtn = document.getElementById('completeOrderBtn');
+      if (completeOrderBtn) completeOrderBtn.addEventListener('click', window.completeOrder);
+      const backToCartBtn = document.getElementById('backToCartBtn');
+      if (backToCartBtn) backToCartBtn.addEventListener('click', () => window.showSection('cart'));
+      const refreshAdminBtn = document.getElementById('refreshAdminBtn');
+      if (refreshAdminBtn) refreshAdminBtn.addEventListener('click', window.refreshAdminAll);
+
+      document.addEventListener('click', (e) => {
+        const card = e.target.closest('.product-card[data-group-idx]');
+        if (card) {
+          window.openSizeModal(Number(card.dataset.groupIdx));
+          return;
+        }
+        const delCartBtn = e.target.closest('.remove-cart-btn[data-cart-idx]');
+        if (delCartBtn) {
+          window.removeFromCart(Number(delCartBtn.dataset.cartIdx));
+          return;
+        }
+        const soldoutBtn = e.target.closest('.toggle-soldout-btn[data-product-id]');
+        if (soldoutBtn) {
+          const nextVal = soldoutBtn.dataset.nextSoldout === 'true';
+          window.toggleSizeSoldOut(soldoutBtn.dataset.productId, nextVal);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const card = e.target.closest('.product-card[data-group-idx]');
+        if (card && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          window.openSizeModal(Number(card.dataset.groupIdx));
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const sel = e.target.closest('.admin-order-status-select[data-order-id]');
+        if (sel) {
+          window.updateOrderStatus(sel.dataset.orderId, sel.value);
+        }
+      });
+    }
+
+    bindAllEvents();
+
+    groupedProducts = buildProductGroups(products);
         window.renderProducts();
         syncOpenSizeModal();
         if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
@@ -1838,7 +1942,7 @@
           const safeImg = sanitizeUrl(grp.img);
           const safeName = escapeHtml(grp.name);
           return `
-            <div class="product-card" role="button" tabindex="0" onclick="openSizeModal(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSizeModal(${idx});}">
+            <div class="product-card" role="button" tabindex="0" data-group-idx="${idx}">
               <div class="product-img">${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" decoding="async">` : `VINTAGECORE`}</div>
               <h3>${safeName}</h3>
               <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
@@ -1864,7 +1968,7 @@
             const safeImg = sanitizeUrl(grp.img);
             const safeName = escapeHtml(grp.name);
             return `
-              <div class="product-card" role="button" tabindex="0" onclick="openSizeModal(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSizeModal(${idx});}">
+              <div class="product-card" role="button" tabindex="0" data-group-idx="${idx}">
                 <div class="product-img">${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" decoding="async">` : `VINTAGECORE`}</div>
                 <span class="bestseller-badge">BEST 0${rank + 1}</span>
                 <h3>${safeName}</h3>
@@ -1969,7 +2073,7 @@
       container.innerHTML = cart.map((item, idx) => `
         <div class="cart-item">
           <span>${escapeHtml(item.name)} (${escapeHtml(item.size)}) - ${Number(item.price).toLocaleString()}원</span>
-          <button onclick="removeFromCart(${idx})" style="padding:0.2rem 0.5rem; cursor:pointer;">삭제</button>
+          <button type="button" class="remove-cart-btn" data-cart-idx="${idx}" style="padding:0.2rem 0.5rem; cursor:pointer;">삭제</button>
         </div>
       `).join('');
       document.getElementById('cartTotal').innerText = total.toLocaleString();
@@ -2041,6 +2145,8 @@ ${names}
     };
 
     window.completeOrder = async function() {
+      if (isActionRateLimited(800)) return;
+      await syncAuthState();
       if (!currentUser) return alert('로그인이 필요합니다.');
       if (cart.length === 0) return alert('장바구니에 상품이 없습니다.');
       const depositor = document.getElementById('depositorName').value.trim();
@@ -2161,7 +2267,7 @@ ${names}
               <button
                 type="button"
                 class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'}"
-                onclick="toggleSizeSoldOut('${safeVid}', ${!v.is_sold_out})"
+                class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'} toggle-soldout-btn" data-product-id="${safeVid}" data-next-soldout="${!v.is_sold_out}"
               >
                 ${v.is_sold_out ? '판매중으로 변경' : '품절 처리'}
               </button>
@@ -2248,7 +2354,7 @@ ${names}
           ${renderItemsListHtml(o.items)}
           <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${escapeHtml(safeStatus)}</strong></div>
           <div style="margin-top:0.5rem;">
-            <select onchange="updateOrderStatus('${safeOrderId}', this.value)">
+            <select class="admin-order-status-select" data-order-id="${safeOrderId}">
               ${allowedStatuses.map(st =>
                 `<option value="${escapeHtml(st)}" ${safeStatus === st ? 'selected' : ''}>${escapeHtml(st)}</option>`
               ).join('')}
