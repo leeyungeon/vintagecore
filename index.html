@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self';">
   <title>VINTAGECORE - 레플리카 전문 샵</title>
   <style>
     /* Reset & Base */
@@ -1291,7 +1294,25 @@
     let currentSortKey = 'featured';
     let activeGroupKey = null;
     let selectedSizeOption = null;
-    let cart = JSON.parse(localStorage.getItem('vc_cart')) || [];
+    function loadSafeCart() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('vc_cart') || '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw
+          .filter(item => item && typeof item === 'object')
+          .slice(0, 50)
+          .map(item => ({
+            id: item.id,
+            name: String(item.name ?? '').slice(0, 120),
+            price: Math.max(0, Number(item.price || 0)),
+            size: String(item.size ?? 'FREE').slice(0, 30),
+            img: sanitizeUrl(item.img)
+          }));
+      } catch (e) {
+        return [];
+      }
+    }
+    let cart = [];
     let currentUser = null;
     let adminProfile = null;
     let adminCheckError = null;
@@ -1614,6 +1635,7 @@
       lastProductsFingerprint = nextFingerprint;
 
       if (changed) {
+        cart = loadSafeCart();
         groupedProducts = buildProductGroups(products);
         window.renderProducts();
         syncOpenSizeModal();
@@ -1985,6 +2007,9 @@
       currentUser = null;
       adminProfile = null;
       adminCheckError = null;
+      cart = [];
+      localStorage.removeItem('vc_cart');
+      renderCart();
       updateUserUI();
       await window.goHome();
     };
