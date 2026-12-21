@@ -207,29 +207,20 @@
     }
     .drawer-subtypes {
       display: none;
-      position: absolute;
-      top: -0.35rem;
-      left: 100%;
-      min-width: 175px;
+      position: fixed;
+      top: 53px;
+      left: 250px;
+      min-width: 195px;
       background: #ffffff;
       border: 1px solid #000000;
-      box-shadow: 6px 10px 24px rgba(0, 0, 0, 0.14);
+      border-left: none;
+      box-shadow: 8px 10px 24px rgba(0, 0, 0, 0.14);
       list-style: none;
-      padding: 0.55rem 0.85rem;
-      margin: 0 0 0 0.35rem;
+      padding: 0.75rem 1rem;
+      margin: 0;
       z-index: 1400;
     }
-    .drawer-subtypes::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: -0.6rem;
-      width: 0.65rem;
-      background: transparent;
-    }
-    .drawer-brand-item.open .drawer-subtypes,
-    .drawer-brand-item:hover .drawer-subtypes {
+    .drawer-brand-item.open .drawer-subtypes {
       display: block;
     }
     .drawer-subtype-btn {
@@ -618,6 +609,10 @@
         padding: 1.1rem 1.2rem 1.5rem;
       }
       .drawer-backdrop {
+        top: 49px;
+        left: 215px;
+      }
+      .drawer-subtypes {
         top: 49px;
         left: 215px;
       }
@@ -1645,35 +1640,35 @@
     }
 
     function normalizeSubtype(raw) {
-      const val = String(raw || '').trim().toUpperCase();
-      if (!val || val === 'ALL') return 'ALL';
-      if (val.includes('ACCESSOR') || val.includes('ACC') || val.includes('CAP') || val.includes('HAT') || val.includes('BELT') || val.includes('BAG')) {
+      const val = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+      if (!val || val === 'ALL' || val === '전체') return 'ALL';
+      if (val.includes('ACCESSOR') || val.includes('ACC') || val.includes('CAP') || val.includes('HAT') || val.includes('BELT') || val.includes('RING') || val.includes('BRACELET') || val.includes('NECKLACE') || val.includes('BAG') || val.includes('WALLET') || val.includes('GLASS') || val.includes('SOCK') || val.includes('악세')) {
         return 'ACCESSORIES';
       }
-      if (val.includes('HOODIE') || val.includes('ZIP') || val.includes('SWEATSHIRT')) {
+      if (val.includes('HOODIE') || val.includes('HOOD') || val.includes('ZIP') || val.includes('SWEATSHIRT') || val.includes('후디')) {
         return 'HOODIES';
       }
-      if (val.includes('T-SHIRT') || val.includes('TSHIRT') || val.includes('TEE') || val.includes('반팔')) {
+      if (val.includes('T-SHIRT') || val.includes('TSHIRT') || val.includes('TEE') || val.includes('반팔') || val.includes('티셔츠')) {
         return 'T-SHIRTS';
       }
-      if (val.includes('SHORT') || val.includes('반바지')) {
+      if (val.includes('SHORT') || val.includes('반바지') || val.includes('쇼츠')) {
         return 'SHORTS';
       }
-      return SUBTYPE_LIST.includes(val) ? val : 'ACCESSORIES';
+      return SUBTYPE_LIST.includes(val) ? val : val;
     }
 
     function resolveItemSubtype(item) {
       const explicit = item?.category || item?.type || item?.subtype;
-      if (explicit) {
+      if (explicit && String(explicit).trim()) {
         const norm = normalizeSubtype(explicit);
-        if (norm !== 'ALL') return norm;
+        if (norm && norm !== 'ALL') return norm;
       }
       const upperName = String(typeof item === 'string' ? item : item?.name || '').toUpperCase();
-      if (upperName.includes('HOODIE') || upperName.includes('ZIP') || upperName.includes('후디')) return 'HOODIES';
-      if (upperName.includes('TEE') || upperName.includes('T-SHIRT') || upperName.includes('TSHIRT') || upperName.includes('반팔')) return 'T-SHIRTS';
-      if (upperName.includes('SHORT') || upperName.includes('반바지')) return 'SHORTS';
-      if (upperName.includes('CAP') || upperName.includes('HAT') || upperName.includes('BELT') || upperName.includes('RING') || upperName.includes('BRACELET') || upperName.includes('NECKLACE') || upperName.includes('BAG') || upperName.includes('ACC') || upperName.includes('악세')) return 'ACCESSORIES';
-      return 'HOODIES';
+      if (upperName.includes('HOODIE') || upperName.includes('HOOD') || upperName.includes('ZIP') || upperName.includes('후디')) return 'HOODIES';
+      if (upperName.includes('TEE') || upperName.includes('T-SHIRT') || upperName.includes('TSHIRT') || upperName.includes('반팔') || upperName.includes('티셔츠')) return 'T-SHIRTS';
+      if (upperName.includes('SHORT') || upperName.includes('반바지') || upperName.includes('쇼츠')) return 'SHORTS';
+      if (upperName.includes('CAP') || upperName.includes('HAT') || upperName.includes('BELT') || upperName.includes('RING') || upperName.includes('BRACELET') || upperName.includes('NECKLACE') || upperName.includes('BAG') || upperName.includes('WALLET') || upperName.includes('SOCK') || upperName.includes('ACC') || upperName.includes('악세')) return 'ACCESSORIES';
+      return 'OTHER';
     }
 
     function getAllBrandProductsInOrder() {
@@ -1897,7 +1892,7 @@
         const target = e.target;
         const inTrigger = triggerBtn && triggerBtn.contains(target);
         const inDrawer = drawer && drawer.contains(target);
-        const inFlyout = target && target.closest && target.closest('.drawer-subtypes');
+        const inFlyout = target && target.closest && (target.closest('.drawer-subtypes') || target.closest('.drawer-brand-item'));
         if (!inTrigger && !inDrawer && !inFlyout) {
           scheduleClose(280);
         } else {
@@ -1936,7 +1931,7 @@
     };
 
     window.selectBrandCategory = function(brand, subtype = 'ALL') {
-      currentBrandFilter = brand || 'ALL';
+      currentBrandFilter = String(brand || 'ALL').trim().toUpperCase() || 'ALL';
       currentSubtypeFilter = normalizeSubtype(subtype);
 
       document.querySelectorAll('.drawer-cat-btn').forEach(btn => {
@@ -1955,18 +1950,26 @@
 
       const heading = document.getElementById('shopSectionHeading');
       if (heading) {
-        if (currentBrandFilter === 'ALL') {
+        if (currentBrandFilter === 'ALL' && (!currentSubtypeFilter || currentSubtypeFilter === 'ALL')) {
           heading.innerText = 'ALL PRODUCTS';
+        } else if (currentBrandFilter === 'ALL') {
+          heading.innerText = `ALL BRANDS · ${currentSubtypeFilter}`;
         } else if (currentSubtypeFilter && currentSubtypeFilter !== 'ALL') {
           heading.innerText = `${currentBrandFilter} · ${currentSubtypeFilter}`;
         } else {
-          heading.innerText = currentBrandFilter;
+          heading.innerText = `${currentBrandFilter} · ALL`;
         }
       }
 
       window.closeCategoryDrawer();
       window.showSection('shop', { forceBrandView: true, skipLoad: true });
       window.renderProducts();
+
+      const targetHeading = document.querySelector('.collection-header');
+      if (targetHeading) {
+        const topPos = targetHeading.getBoundingClientRect().top + window.scrollY - 64;
+        window.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
+      }
       loadProducts({ silent: true });
     };
 
@@ -2367,7 +2370,29 @@
       }
 
       if (visibleGroups.length === 0) {
-        list.innerHTML = `<p style="grid-column:1 / -1; text-align:center; padding:3rem 0; color:#666; font-size:0.8rem;">Supabase products 테이블에 등록된 상품이 없습니다. 어드민에서 상품을 추가해 주세요.</p>`;
+        const filterLabel = currentBrandFilter === 'ALL'
+          ? (currentSubtypeFilter && currentSubtypeFilter !== 'ALL' ? `전체 브랜드 · ${currentSubtypeFilter}` : '전체 상품')
+          : (currentSubtypeFilter && currentSubtypeFilter !== 'ALL' ? `${currentBrandFilter} · ${currentSubtypeFilter}` : currentBrandFilter);
+        list.innerHTML = `
+          <div style="grid-column:1 / -1; text-align:center; padding:3.5rem 1rem; color:#555; font-size:0.82rem;">
+            <p style="font-weight:700; color:#000; margin-bottom:0.5rem;">[${escapeHtml(filterLabel)}]에 해당하는 상품이 없습니다.</p>
+            <p style="color:#666; font-size:0.76rem; margin-bottom:1.1rem;">해당 브랜드/유형에 등록된 상품이 없거나 어드민에서 새 상품을 추가할 수 있습니다.</p>
+            <div style="display:inline-flex; gap:0.5rem; flex-wrap:wrap; justify-content:center;">
+              ${currentBrandFilter !== 'ALL' && currentSubtypeFilter !== 'ALL'
+                ? `<button type="button" class="btn btn-outline btn-sm" id="resetToBrandAllBtn">${escapeHtml(currentBrandFilter)} 전체보기</button>`
+                : ''}
+              <button type="button" class="btn btn-sm" id="resetToAllProductsBtn">전체 상품 보기</button>
+            </div>
+          </div>
+        `;
+        const brandAllBtn = document.getElementById('resetToBrandAllBtn');
+        if (brandAllBtn) {
+          brandAllBtn.addEventListener('click', () => window.selectBrandCategory(currentBrandFilter, 'ALL'));
+        }
+        const allProdBtn = document.getElementById('resetToAllProductsBtn');
+        if (allProdBtn) {
+          allProdBtn.addEventListener('click', () => window.selectBrandCategory('ALL', 'ALL'));
+        }
       } else {
         list.innerHTML = visibleGroups.map((grp) => {
           const idx = groupedProducts.indexOf(grp);
