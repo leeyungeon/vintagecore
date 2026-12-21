@@ -1991,7 +1991,17 @@ window.VINTAGECORE_EMBEDDED_PRODUCTS = [];
 
       if (changed) {
         cart = loadSafeCart();
-      function bindAllEvents() {
+        renderCart();
+        groupedProducts = buildProductGroups(products);
+        window.renderProducts();
+        syncOpenSizeModal();
+        if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
+          renderAdminStockList();
+        }
+      }
+    }
+
+    function bindAllEvents() {
 document.querySelectorAll('.notice-checkbox').forEach(cb => {
   cb.addEventListener('change', updateNoticeButton);
 });
@@ -2182,15 +2192,6 @@ document.addEventListener('change', (e) => {
     }
 
     bindAllEvents();
-
-        groupedProducts = buildProductGroups(products);
-        window.renderProducts();
-        syncOpenSizeModal();
-        if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
-          renderAdminStockList();
-        }
-      }
-    }
 
     function subscribeProductsRealtime() {
       supabase
@@ -3310,8 +3311,7 @@ ${names}
       const syncRes = await autoSyncIndexHtmlToGithub(products, `Toggle sold-out id=${productId}`);
       alert(
         (targetSoldOut ? '품절 상태가 DB에 저장되었습니다.' : '판매중 상태가 DB에 저장되었습니다.') +
-        (syncRes.synced ? '
-- index.html 자동 반영 완료' : '')
+        (syncRes.synced ? '\n- index.html 자동 반영 완료' : '')
       );
     };
 
@@ -3334,8 +3334,7 @@ ${names}
       syncOpenSizeModal();
       renderAdminStockList();
       const syncRes = await autoSyncIndexHtmlToGithub(products, `Delete variant id=${productId}`);
-      alert(`삭제가 완료되었습니다.${syncRes.synced ? '
-- index.html 자동 반영 완료' : ''}`);
+      alert(`삭제가 완료되었습니다.${syncRes.synced ? '\n- index.html 자동 반영 완료' : ''}`);
     };
 
     window.deleteProductGroup = async function(groupKey) {
@@ -3364,8 +3363,7 @@ ${names}
       syncOpenSizeModal();
       renderAdminStockList();
       const syncRes = await autoSyncIndexHtmlToGithub(products, `Delete product ${grp.name}`);
-      alert(`${grp.name} 상품이 삭제되었습니다.${syncRes.synced ? '
-- index.html 자동 반영 완료' : ''}`);
+      alert(`${grp.name} 상품이 삭제되었습니다.${syncRes.synced ? '\n- index.html 자동 반영 완료' : ''}`);
     };
 
     window.refreshAdminAll = async function() {
