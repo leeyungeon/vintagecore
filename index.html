@@ -3075,7 +3075,8 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       const sizeOverlayClone = clone.querySelector('#sizeModalOverlay');
       if (sizeOverlayClone) sizeOverlayClone.classList.add('hidden');
 
-      const seedScript = clone.querySelector('#vcPersistedCatalogSeed') || clone.createElement('script');
+      const docOwner = clone.ownerDocument || document;
+      const seedScript = clone.querySelector('#vcPersistedCatalogSeed') || docOwner.createElement('script');
       seedScript.id = 'vcPersistedCatalogSeed';
       const payload = JSON.stringify({
         brands: BRAND_ORDER,
