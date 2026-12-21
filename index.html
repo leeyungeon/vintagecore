@@ -1711,9 +1711,9 @@
       }
     }
 
-    const folderProducts = getAllBrandProductsInOrder();
-    let products = [...folderProducts];
-    let usingFallbackProducts = true;
+    let products = [];
+    let usingFallbackProducts = false;
+    let productsDbStatusNotice = '';
     let groupedProducts = [];
     let lastProductsFingerprint = getProductsFingerprint(products);
     let currentBrandFilter = 'ALL';
@@ -2023,18 +2023,42 @@
       }
     }
 
+    function enrichProductWithLocalMeta(row) {
+      const localMatches = getAllBrandProductsInOrder();
+      const matched = localMatches.find(m =>
+        (row?.id != null && String(m.id) === String(row.id)) ||
+        (m.name && row?.name && String(m.name).trim() === String(row.name).trim() && String(m.size || '') === String(row.size || '')) ||
+        (m.name && row?.name && String(m.name).trim() === String(row.name).trim())
+      );
+      const brand = row?.brand ? resolveBrand(row) : (matched ? resolveBrand(matched) : resolveBrand(row));
+      const category = row?.category
+        ? normalizeSubtype(row.category)
+        : (matched ? resolveItemSubtype(matched) : resolveItemSubtype(row));
+      const img = row?.img || matched?.img || '';
+      return {
+        ...row,
+        brand,
+        category,
+        img,
+        size: row?.size || matched?.size || 'FREE',
+        is_sold_out: Boolean(row?.is_sold_out)
+      };
+    }
+
     async function loadProducts(options = {}) {
       const { silent = false, forceGroupRebuild = false } = options;
-      const brandOrderedList = getAllBrandProductsInOrder();
       const { data, error } = await supabase.from('products').select('*').order('id', { ascending: true });
 
-      let nextProducts;
-      if (!error && Array.isArray(data) && data.length > 0) {
-        nextProducts = orderProductsByBrand(data.map(p => ({ ...p, is_sold_out: Boolean(p.is_sold_out) })));
-        usingFallbackProducts = false;
+      let nextProducts = [];
+      usingFallbackProducts = false;
+      if (error) {
+        safeConsoleError('PRODUCTS_FETCH', error);
+        productsDbStatusNotice = `Supabase products 테이블 조회 오류: ${error.message}`;
+        nextProducts = [...products];
       } else {
-        nextProducts = [...brandOrderedList];
-        usingFallbackProducts = true;
+        productsDbStatusNotice = '';
+        const rows = Array.isArray(data) ? data : [];
+        nextProducts = orderProductsByBrand(rows.map(enrichProductWithLocalMeta));
       }
 
       const nextFingerprint = getProductsFingerprint(nextProducts);
@@ -2260,7 +2284,7 @@
       }
 
       if (visibleGroups.length === 0) {
-        list.innerHTML = `<p style="grid-column:1 / -1; text-align:center; padding:3rem 0; color:#666; font-size:0.8rem;">브랜드 폴더의 products.js에 등록된 상품이 없습니다.</p>`;
+        list.innerHTML = `<p style="grid-column:1 / -1; text-align:center; padding:3rem 0; color:#666; font-size:0.8rem;">Supabase products 테이블에 등록된 상품이 없습니다. 어드민에서 상품을 추가해 주세요.</p>`;
       } else {
         list.innerHTML = visibleGroups.map((grp) => {
           const idx = groupedProducts.indexOf(grp);
@@ -2682,56 +2706,58 @@ window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized}
         is_sold_out: false
       }));
 
-      const previousProducts = [...products];
       let dbSavedCount = 0;
       let dbErrorMsg = '';
-      let insertedNormalized = [];
 
       try {
-        const dbRows = createdEntries.map((item) => ({
+        const richRows = createdEntries.map((item) => ({
+          brand: item.brand,
+          category: item.category,
           name: item.name,
           price: item.price,
           size: item.size,
           img: item.img,
           is_sold_out: false
         }));
-        const { data: insertedRows, error: insErr } = await supabase
+
+        let insRes = await supabase
           .from('products')
-          .insert(dbRows)
+          .insert(richRows)
           .select('*');
 
-        if (insErr) {
-          dbErrorMsg = insErr.message;
-        } else if (Array.isArray(insertedRows) && insertedRows.length > 0) {
-          dbSavedCount = insertedRows.length;
-          insertedNormalized = insertedRows.map((row, idx) => ({
-            ...row,
-            brand: row.brand || createdEntries[idx]?.brand || brand,
-            category: row.category || createdEntries[idx]?.category || category,
-            is_sold_out: Boolean(row.is_sold_out)
+        if (insRes.error && /column|schema cache|brand|category/i.test(insRes.error.message || '')) {
+          const baseRows = createdEntries.map((item) => ({
+            name: item.name,
+            price: item.price,
+            size: item.size,
+            img: item.img,
+            is_sold_out: false
           }));
+          insRes = await supabase
+            .from('products')
+            .insert(baseRows)
+            .select('*');
+        }
+
+        if (insRes.error) {
+          dbErrorMsg = insRes.error.message;
+        } else if (Array.isArray(insRes.data) && insRes.data.length > 0) {
+          dbSavedCount = insRes.data.length;
         }
       } catch (dbEx) {
         dbErrorMsg = dbEx && dbEx.message ? dbEx.message : String(dbEx);
       }
 
-      if (dbSavedCount > 0) {
-        products = orderProductsByBrand([...previousProducts, ...insertedNormalized]);
-        usingFallbackProducts = false;
-      } else {
-        products = previousProducts;
+      if (dbSavedCount === 0) {
+        return alert(`Supabase products 테이블 등록 실패: ${dbErrorMsg || '알 수 없는 오류'}
+DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       }
 
-      lastProductsFingerprint = getProductsFingerprint(products);
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
+      await loadProducts({ forceGroupRebuild: true });
       renderAdminStockList();
       syncBrandJsPreview(brand);
+      document.getElementById('adminProdName').value = '';
 
-      if (dbSavedCount > 0) {
-        document.getElementById('adminProdName').value = '';
-      }
 
       let ghSummary = '';
       const ghCfg = getGhConfig();
@@ -3018,9 +3044,9 @@ window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized}
       const container = document.getElementById('adminStockList');
       if (!adminProfile) return;
 
-      const noticeHtml = usingFallbackProducts
-        ? `<p style="margin-bottom:0.8rem; color:#8c3b2b; font-size:0.9rem;">현재 브랜드 폴더 products.js 목록으로 표시 중입니다. DB 영구 저장을 원하시면 Supabase products 테이블에도 상품을 등록해 주세요.</p>`
-        : '';
+      const noticeHtml = productsDbStatusNotice
+        ? `<p style="margin-bottom:0.8rem; color:#8c3b2b; font-size:0.85rem;">${escapeHtml(productsDbStatusNotice)}</p>`
+        : `<p style="margin-bottom:0.8rem; color:#222222; font-size:0.82rem;">Supabase <code>products</code> 테이블 실시간 연동 중 (총 ${products.length}개 항목)</p>`;
 
       syncBrandJsPreview(document.getElementById('adminProdBrand')?.value);
 
@@ -3035,8 +3061,16 @@ window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized}
 
         const groupEditFormHtml = isEditingGroup ? `
           <div class="admin-edit-box" data-group-edit-box="${gIdx}">
-            <div style="font-weight:800; font-size:0.78rem; margin-bottom:0.6rem;">제품 정보 수정 (전체 사이즈 일괄 적용)</div>
+            <div style="font-weight:800; font-size:0.8rem; margin-bottom:0.65rem;">상품 정보 수정 패널 (Supabase products 즉시 반영 · 전체 사이즈 일괄 적용)</div>
             <div class="admin-edit-grid">
+              <div>
+                <label>상품명</label>
+                <input type="text" class="edit-grp-name" value="${escapeHtml(grp.name)}" placeholder="상품명 입력">
+              </div>
+              <div>
+                <label>가격 (원)</label>
+                <input type="number" class="edit-grp-price" min="0" step="1000" value="${Number(grp.price || 0)}">
+              </div>
               <div>
                 <label>브랜드</label>
                 <select class="edit-grp-brand">${brandOptionsHtml(grp.brand)}</select>
@@ -3045,22 +3079,14 @@ window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized}
                 <label>유형 (CATEGORY)</label>
                 <select class="edit-grp-subtype">${subtypeOptionsHtml(grp.subtype)}</select>
               </div>
-              <div>
-                <label>상품명</label>
-                <input type="text" class="edit-grp-name" value="${escapeHtml(grp.name)}">
-              </div>
-              <div>
-                <label>가격 (원)</label>
-                <input type="number" class="edit-grp-price" min="0" step="1000" value="${Number(grp.price || 0)}">
-              </div>
             </div>
             <div style="margin-top:0.6rem;">
               <label>이미지 경로</label>
-              <input type="text" class="edit-grp-img" value="${escapeHtml(grp.img || '')}">
+              <input type="text" class="edit-grp-img" value="${escapeHtml(grp.img || '')}" placeholder="예: brands/bape/item.jpg">
             </div>
             <div class="admin-action-row" style="margin-top:0.75rem;">
-              <button type="button" class="btn btn-sm save-group-edit-btn" data-group-idx="${gIdx}">수정 저장</button>
-              <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">취소</button>
+              <button type="button" class="btn btn-sm save-group-edit-btn" data-group-idx="${gIdx}">Supabase 저장</button>
+              <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">닫기</button>
             </div>
           </div>
         ` : '';
@@ -3071,19 +3097,31 @@ window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized}
 
           const variantEditHtml = isEditingVariant ? `
             <div class="admin-edit-box" style="width:100%; margin:0.5rem 0 0.25rem;" data-variant-edit-box="${safeVid}">
+              <div style="font-weight:800; font-size:0.76rem; margin-bottom:0.5rem;">사이즈/가격/이름 개별 수정 패널</div>
               <div class="admin-edit-grid">
                 <div>
-                  <label>사이즈</label>
-                  <input type="text" class="edit-var-size" value="${escapeHtml(v.size)}">
+                  <label>상품명</label>
+                  <input type="text" class="edit-var-name" value="${escapeHtml(v.name || grp.name || '')}">
                 </div>
                 <div>
                   <label>가격 (원)</label>
                   <input type="number" class="edit-var-price" min="0" step="1000" value="${Number(v.price ?? grp.price ?? 0)}">
                 </div>
+                <div>
+                  <label>사이즈</label>
+                  <input type="text" class="edit-var-size" value="${escapeHtml(v.size)}">
+                </div>
+                <div>
+                  <label>품절 상태</label>
+                  <select class="edit-var-soldout">
+                    <option value="false" ${!v.is_sold_out ? 'selected' : ''}>판매중</option>
+                    <option value="true" ${v.is_sold_out ? 'selected' : ''}>품절</option>
+                  </select>
+                </div>
               </div>
               <div class="admin-action-row" style="margin-top:0.6rem;">
-                <button type="button" class="btn btn-sm save-variant-edit-btn" data-product-id="${safeVid}">항목 저장</button>
-                <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">취소</button>
+                <button type="button" class="btn btn-sm save-variant-edit-btn" data-product-id="${safeVid}">Supabase 저장</button>
+                <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">닫기</button>
               </div>
             </div>
           ` : '';
@@ -3185,10 +3223,21 @@ window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized}
 
       const targetIds = new Set(getSafeVariants(grp).map(v => String(v.id)));
 
-      if (!usingFallbackProducts) {
-        const numericIds = Array.from(targetIds).map(id => Number(id)).filter(n => Number.isFinite(n));
-        if (numericIds.length > 0) {
-          const { error } = await supabase
+      const numericIds = Array.from(targetIds).map(id => Number(id)).filter(n => Number.isFinite(n));
+      if (numericIds.length > 0) {
+        let updRes = await supabase
+          .from('products')
+          .update({
+            brand: nextBrand,
+            category: nextSubtype,
+            name: nextName,
+            price: nextPrice,
+            img: nextImg
+          })
+          .in('id', numericIds);
+
+        if (updRes.error && /column|schema cache|brand|category/i.test(updRes.error.message || '')) {
+          updRes = await supabase
             .from('products')
             .update({
               name: nextName,
@@ -3196,33 +3245,18 @@ window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized}
               img: nextImg
             })
             .in('id', numericIds);
+        }
 
-          if (error) {
-            return alert(`제품 수정 실패: ${error.message}`);
-          }
+        if (updRes.error) {
+          return alert(`Supabase 제품 수정 실패: ${updRes.error.message}`);
         }
       }
 
-      products = products.map(p => {
-        if (!targetIds.has(String(p.id))) return p;
-        return {
-          ...p,
-          brand: nextBrand,
-          category: nextSubtype,
-          name: nextName,
-          price: nextPrice,
-          img: nextImg
-        };
-      });
-
       editingGroupKey = null;
-      lastProductsFingerprint = getProductsFingerprint(products);
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
+      await loadProducts({ forceGroupRebuild: true });
       renderAdminStockList();
       syncBrandJsPreview(nextBrand);
-      alert('제품 정보가 수정되었습니다.');
+      alert('Supabase에 제품 이름, 가격 및 정보가 수정되었습니다.');
     };
 
     window.saveVariantEdit = async function(productId) {
@@ -3233,35 +3267,32 @@ window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized}
       const box = document.querySelector(`[data-variant-edit-box="${safeSelectorId}"]`);
       if (!box) return;
 
+      const targetCurrent = products.find(p => String(p.id) === String(productId));
+      const nextName = (box.querySelector('.edit-var-name')?.value || targetCurrent?.name || '').trim();
       const nextSize = (box.querySelector('.edit-var-size')?.value || '').trim() || 'FREE';
       const nextPrice = Math.max(0, Number(box.querySelector('.edit-var-price')?.value ?? 0));
+      const nextSoldOut = box.querySelector('.edit-var-soldout')?.value === 'true';
 
-      if (!usingFallbackProducts) {
-        const { error } = await supabase
-          .from('products')
-          .update({
-            size: nextSize,
-            price: nextPrice
-          })
-          .eq('id', productId);
+      if (!nextName) return alert('상품명을 입력해 주세요.');
 
-        if (error) {
-          return alert(`항목 수정 실패: ${error.message}`);
-        }
+      const { error } = await supabase
+        .from('products')
+        .update({
+          name: nextName,
+          size: nextSize,
+          price: nextPrice,
+          is_sold_out: nextSoldOut
+        })
+        .eq('id', productId);
+
+      if (error) {
+        return alert(`Supabase 항목 수정 실패: ${error.message}`);
       }
 
-      products = products.map(p => String(p.id) === String(productId)
-        ? { ...p, size: nextSize, price: nextPrice }
-        : p
-      );
-
       editingVariantId = null;
-      lastProductsFingerprint = getProductsFingerprint(products);
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
+      await loadProducts({ forceGroupRebuild: true });
       renderAdminStockList();
-      alert('사이즈 및 가격이 수정되었습니다.');
+      alert('Supabase에 항목 정보가 수정되었습니다.');
     };
 
     window.deleteVariantProduct = async function(productId, productName = '', sizeLabel = '') {
@@ -3271,24 +3302,17 @@ window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized}
       const label = `${productName ? productName + ' ' : ''}${sizeLabel ? '(' + sizeLabel + ')' : ''}`.trim() || `ID ${productId}`;
       if (!confirm(`${label} 항목을 삭제하시겠습니까?`)) return;
 
-      if (!usingFallbackProducts) {
-        const { error } = await supabase
-          .from('products')
-          .delete()
-          .eq('id', productId);
+      const { error } = await supabase
+        .from('products')
+        .delete()
+        .eq('id', productId);
 
-        if (error) {
-          return alert(`상품 삭제 실패: ${error.message}`);
-        }
+      if (error) {
+        return alert(`Supabase 상품 삭제 실패: ${error.message}`);
       }
 
-      products = products.filter(p => String(p.id) !== String(productId));
       if (String(editingVariantId) === String(productId)) editingVariantId = null;
-
-      lastProductsFingerprint = getProductsFingerprint(products);
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
+      await loadProducts({ forceGroupRebuild: true });
       renderAdminStockList();
       alert(`${label} 항목이 삭제되었습니다.`);
     };
@@ -3305,27 +3329,20 @@ window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized}
 
       const targetIds = new Set(variants.map(v => String(v.id)));
 
-      if (!usingFallbackProducts) {
-        const numericIds = Array.from(targetIds).map(id => Number(id)).filter(n => Number.isFinite(n));
-        if (numericIds.length > 0) {
-          const { error } = await supabase
-            .from('products')
-            .delete()
-            .in('id', numericIds);
+      const numericIds = Array.from(targetIds).map(id => Number(id)).filter(n => Number.isFinite(n));
+      if (numericIds.length > 0) {
+        const { error } = await supabase
+          .from('products')
+          .delete()
+          .in('id', numericIds);
 
-          if (error) {
-            return alert(`상품 삭제 실패: ${error.message}`);
-          }
+        if (error) {
+          return alert(`Supabase 상품 삭제 실패: ${error.message}`);
         }
       }
 
-      products = products.filter(p => !targetIds.has(String(p.id)));
       if (editingGroupKey === grp.groupKey) editingGroupKey = null;
-
-      lastProductsFingerprint = getProductsFingerprint(products);
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
+      await loadProducts({ forceGroupRebuild: true });
       renderAdminStockList();
       syncBrandJsPreview(grp.brand);
       alert(`${grp.name} 상품이 삭제되었습니다.`);
