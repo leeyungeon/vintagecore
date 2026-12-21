@@ -3,9 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self';">
   <title>VINTAGECORE - 레플리카 전문 샵</title>
+
+  <script>
+    (function() {
+      function checkNoticeBoxes() {
+        var boxes = Array.prototype.slice.call(document.querySelectorAll('.notice-checkbox'));
+        var allChecked = boxes.length > 0 && boxes.every(function(cb) { return cb.checked; });
+        var btn = document.getElementById('enterShopBtn');
+        var warn = document.getElementById('noticeWarn');
+        if (btn) btn.disabled = !allChecked;
+        if (warn) warn.style.display = allChecked ? 'none' : 'block';
+        return allChecked;
+      }
+
+      window.updateNoticeButton = checkNoticeBoxes;
+
+      window.enterShop = function() {
+        if (!checkNoticeBoxes()) {
+          alert('모든 공지 항목에 체크하셔야 입장할 수 있습니다.');
+          return;
+        }
+        var overlay = document.getElementById('noticeOverlay');
+        if (overlay) overlay.classList.add('hidden');
+        document.body.classList.remove('modal-open');
+      };
+
+      window.openNotice = function() {
+        if (typeof window.closeCategoryDrawer === 'function') {
+          window.closeCategoryDrawer();
+        } else {
+          document.body.classList.remove('drawer-open');
+        }
+        var overlay = document.getElementById('noticeOverlay');
+        if (overlay) overlay.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+        checkNoticeBoxes();
+      };
+
+      document.addEventListener('change', function(e) {
+        if (e.target && e.target.classList && e.target.classList.contains('notice-checkbox')) {
+          checkNoticeBoxes();
+        }
+      });
+
+      document.addEventListener('DOMContentLoaded', checkNoticeBoxes);
+    })();
+  </script>
+
   <style>
-    /* Reset & Base - BAPE KR Style Minimal Streetwear */
+    /* Reset & Base */
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Helvetica Neue', Helvetica, Arial, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
@@ -80,7 +130,7 @@
       display: block;
     }
 
-    /* Left Slide/Drawer Tab: stays open after hover until pointer moves elsewhere */
+    /* Left Slide/Drawer Tab + Subtype Flyout */
     .category-drawer {
       display: none;
       position: fixed;
@@ -88,7 +138,7 @@
       left: 0;
       width: 250px;
       height: calc(100vh - 53px);
-      overflow-y: auto;
+      overflow: visible;
       background: #ffffff;
       border-right: 1px solid #e5e5e5;
       padding: 1.5rem 1.8rem 2rem;
@@ -131,6 +181,64 @@
     }
     .drawer-cat-btn:hover,
     .drawer-cat-btn.active {
+      text-decoration: underline;
+    }
+    .drawer-brand-item {
+      position: relative;
+    }
+    .drawer-brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.35rem;
+    }
+    .drawer-sub-toggle {
+      background: transparent;
+      border: none;
+      color: #666666;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0.1rem 0.25rem;
+      line-height: 1;
+    }
+    .drawer-sub-toggle:hover {
+      color: #000000;
+    }
+    .drawer-subtypes {
+      display: none;
+      position: absolute;
+      top: -0.35rem;
+      left: calc(100% + 1.1rem);
+      min-width: 165px;
+      background: #ffffff;
+      border: 1px solid #000000;
+      box-shadow: 6px 10px 24px rgba(0, 0, 0, 0.14);
+      list-style: none;
+      padding: 0.55rem 0.85rem;
+      margin: 0;
+      z-index: 1400;
+    }
+    .drawer-brand-item.open .drawer-subtypes,
+    .drawer-brand-item:hover .drawer-subtypes {
+      display: block;
+    }
+    .drawer-subtype-btn {
+      background: transparent;
+      border: none;
+      color: #333333;
+      font-size: 0.71rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 0.28rem 0;
+      cursor: pointer;
+      width: 100%;
+    }
+    .drawer-subtype-btn:hover,
+    .drawer-subtype-btn.active {
+      color: #000000;
       text-decoration: underline;
     }
 
@@ -206,7 +314,7 @@
     }
     .section.active { display: block; }
 
-    /* Shop Section: Full-Width Infinite Hero Slider First, Collection Below */
+    /* Shop Section: Full-Bleed Hero Slider First, Best Sellers & Collection Below */
     #shop {
       max-width: 100%;
       padding: 0;
@@ -214,14 +322,15 @@
     .hero-slider {
       position: relative;
       width: 100%;
-      height: 76vh;
-      min-height: 400px;
-      max-height: 820px;
+      height: calc(100vh - 53px);
+      min-height: 520px;
+      max-height: none;
       overflow: hidden;
-      margin-bottom: 3rem;
+      margin-bottom: 4rem;
       background: #141414;
     }
-    #shop.brand-view .hero-slider {
+    #shop.brand-view .hero-slider,
+    #shop.brand-view .bestseller-section {
       display: none;
     }
     #shop.brand-view .collection-header {
@@ -249,26 +358,74 @@
       top: 50%;
       transform: translateY(-50%);
       z-index: 10;
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       border: none;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       color: #000000;
-      font-size: 1.4rem;
-      font-weight: bold;
+      font-size: 1.25rem;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
       transition: background 0.2s ease, transform 0.2s ease;
     }
     .hero-arrow:hover {
       background: #ffffff;
       transform: translateY(-50%) scale(1.06);
     }
-    .hero-prev { left: 1.5rem; }
-    .hero-next { right: 1.5rem; }
+    .hero-prev { left: 1.8rem; }
+    .hero-next { right: 1.8rem; }
+
+    /* Best Sellers Section */
+    .bestseller-section {
+      max-width: 1380px;
+      margin: 0 auto 4.5rem;
+      padding: 0 2rem;
+    }
+    .bestseller-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 1.6rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid #000000;
+    }
+    .bestseller-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #000000;
+    }
+    .bestseller-more {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #555555;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .bestseller-more:hover {
+      color: #000000;
+      text-decoration: underline;
+    }
+    .bestseller-badge {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #000000;
+      border: 1px solid #000000;
+      padding: 0.1rem 0.35rem;
+      margin-bottom: 0.45rem;
+    }
 
     /* Collection Header & Toolbar */
     .collection-header {
@@ -300,7 +457,7 @@
       color: #222222;
     }
 
-    /* Minimal Underline Sort Dropdown (Non-BAPE Box Style) */
+    /* Minimal Underline Sort Dropdown */
     .sort-dropdown {
       position: relative;
       display: inline-block;
@@ -386,6 +543,9 @@
       margin: 0 auto;
       padding: 0 2rem;
     }
+    #shop .bestseller-section .product-grid {
+      padding: 0;
+    }
 
     /* Section Headings with Center Underline (Non-shop sections) */
     h2 {
@@ -459,10 +619,11 @@
         border-top: 1px solid #f5f5f5;
       }
       .section { padding: 1.8rem 1rem 0; }
-      .hero-slider { height: 52vh; min-height: 260px; margin-bottom: 2.2rem; }
+      .hero-slider { height: 62vh; min-height: 360px; margin-bottom: 2.5rem; }
       .hero-arrow { width: 34px; height: 34px; font-size: 1.1rem; }
       .hero-prev { left: 0.75rem; }
       .hero-next { right: 0.75rem; }
+      .bestseller-section { padding: 0 1rem; margin-bottom: 3rem; }
       .collection-header,
       #shop .product-grid { padding: 0 1rem; }
       .sort-dropdown { min-width: 138px; }
@@ -654,7 +815,51 @@
       margin: 0.75rem 0;
     }
 
-    /* Orders & Admin Stock */
+    /* Admin Panels, Orders & Stock */
+    .admin-panel-box {
+      border: 1px solid #000000;
+      background: #fafafa;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .admin-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    @media (max-width: 720px) {
+      .admin-grid-2 { grid-template-columns: 1fr; }
+    }
+    .admin-img-preview {
+      width: 72px;
+      height: 72px;
+      border: 1px solid #dddddd;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 0.65rem;
+      color: #777777;
+      margin-top: 0.4rem;
+    }
+    .admin-img-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .admin-code-box {
+      width: 100%;
+      min-height: 120px;
+      padding: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #cccccc;
+      margin-top: 0.5rem;
+    }
+
     .order-card, .stock-group-card {
       border: 1px solid #e5e5e5;
       background: #ffffff;
@@ -699,6 +904,53 @@
     }
     .status-in { background: #000000; color: #ffffff; }
     .status-out { background: #f7f7f7; color: #b91c1c; border: 1px solid #b91c1c; }
+
+    .admin-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+      padding-bottom: 0.55rem;
+      border-bottom: 1px solid #efefef;
+    }
+    .admin-action-row {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .admin-edit-box {
+      background: #fafafa;
+      border: 1px solid #000000;
+      padding: 0.9rem;
+      margin: 0.65rem 0 0.85rem;
+    }
+    .admin-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+    }
+    @media (max-width: 720px) {
+      .admin-edit-grid { grid-template-columns: 1fr; }
+    }
+    .admin-edit-box label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+    }
+    .admin-edit-box input,
+    .admin-edit-box select {
+      width: 100%;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid #cccccc;
+      font-size: 0.8rem;
+      background: #ffffff;
+      color: #000000;
+    }
 
     /* Modals */
     body.modal-open { overflow: hidden; }
@@ -833,7 +1085,7 @@
     }
   </style>
 
-  <!-- 브랜드 폴더별 products.js 로드 -->
+  <!-- 브랜드 폴더별 products.js 로드 + 루트 products.js 폴백 로드 -->
   <script src="brands/stone-island/products.js" onerror="void(0)"></script>
   <script src="brands/bape/products.js" onerror="void(0)"></script>
   <script src="brands/polo-ralph-lauren/products.js" onerror="void(0)"></script>
@@ -841,46 +1093,7 @@
   <script src="brands/cp-company/products.js" onerror="void(0)"></script>
   <script src="brands/supreme/products.js" onerror="void(0)"></script>
   <script src="brands/thom-browne/products.js" onerror="void(0)"></script>
-  <!-- 루트 products.js 폴백 로드 -->
   <script src="products.js" onerror="void(0)"></script>
-
-  <!-- 공지 모달 동의 및 입장 전역 제어 -->
-  <script>
-    function updateNoticeButton() {
-      const checkboxes = Array.from(document.querySelectorAll('.notice-checkbox'));
-      const allChecked = checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
-      const btn = document.getElementById('enterShopBtn');
-      const warn = document.getElementById('noticeWarn');
-      if (btn) btn.disabled = !allChecked;
-      if (warn) warn.style.display = allChecked ? 'none' : 'block';
-    }
-
-    function enterShop() {
-      const checkboxes = Array.from(document.querySelectorAll('.notice-checkbox'));
-      const allChecked = checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
-      if (!allChecked) {
-        alert('모든 공지 항목에 체크하셔야 입장할 수 있습니다.');
-        return;
-      }
-      const overlay = document.getElementById('noticeOverlay');
-      if (overlay) overlay.classList.add('hidden');
-      document.body.classList.remove('modal-open');
-    }
-
-    function openNotice() {
-      if (typeof window.closeCategoryDrawer === 'function') {
-        window.closeCategoryDrawer();
-      } else {
-        document.body.classList.remove('drawer-open');
-      }
-      const overlay = document.getElementById('noticeOverlay');
-      if (overlay) overlay.classList.remove('hidden');
-      document.body.classList.add('modal-open');
-      updateNoticeButton();
-    }
-
-    document.addEventListener('DOMContentLoaded', updateNoticeButton);
-  </script>
 </head>
 <body class="modal-open">
 
@@ -896,21 +1109,21 @@
       </div>
       <div class="notice-checks">
         <label class="notice-check-item">
-          <input type="checkbox" class="notice-checkbox" onchange="updateNoticeButton()">
+          <input type="checkbox" class="notice-checkbox">
           <span>[필수] 모든 주문은 무통장입금 확인 후 순차적으로 발송됩니다.</span>
         </label>
         <label class="notice-check-item">
-          <input type="checkbox" class="notice-checkbox" onchange="updateNoticeButton()">
+          <input type="checkbox" class="notice-checkbox">
           <span>[필수] 무통장입금 및 주문 확인 절차를 숙지했습니다.</span>
         </label>
       </div>
       <p id="noticeWarn" class="notice-warn">본 상품들은 레플리카입니다. 모든 항목에 동의해야 입장할 수 있습니다.</p>
-      <button type="button" id="enterShopBtn" class="btn" onclick="enterShop()" disabled>동의하고 입장하기</button>
+      <button type="button" id="enterShopBtn" class="btn" disabled>동의하고 입장하기</button>
     </div>
   </div>
 
   <!-- 사이즈 선택 모달 -->
-  <div id="sizeModalOverlay" class="size-overlay hidden" onclick="handleSizeOverlayClick(event)">
+  <div id="sizeModalOverlay" class="size-overlay hidden">
     <div class="size-box" role="dialog" aria-modal="true" aria-labelledby="sizeModalTitle">
       <div class="size-modal-header">
         <div id="sizeModalThumb" class="size-modal-thumb">VINTAGECORE</div>
@@ -921,8 +1134,8 @@
       </div>
       <p style="font-size:0.9rem; color:#555;">원하시는 사이즈를 선택해 주세요.</p>
       <div id="sizeOptions" class="size-options"></div>
-      <button id="confirmSizeAddBtn" class="btn" onclick="confirmAddSelectedSize()" disabled>사이즈를 선택해 주세요</button>
-      <button class="btn btn-outline" onclick="closeSizeModal()">닫기</button>
+      <button id="confirmSizeAddBtn" type="button" class="btn" disabled>사이즈를 선택해 주세요</button>
+      <button id="closeSizeModalBtn" type="button" class="btn btn-outline">닫기</button>
     </div>
   </div>
 
@@ -935,32 +1148,116 @@
       <aside class="category-drawer" id="categoryDrawer" aria-label="브랜드별 카테고리">
         <div class="drawer-group-title">전체</div>
         <ul class="drawer-list">
-          <li><button type="button" class="drawer-cat-btn" data-brand="ALL" onclick="selectBrandCategory('ALL')">ALL PRODUCTS</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="ALL">ALL PRODUCTS</button></li>
         </ul>
         <div class="drawer-group-title">BRANDS</div>
         <ul class="drawer-list">
-          <li><button type="button" class="drawer-cat-btn" data-brand="STONE ISLAND" onclick="selectBrandCategory('STONE ISLAND')">STONE ISLAND</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="BAPE" onclick="selectBrandCategory('BAPE')">BAPE</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="POLO RALPH LAUREN" onclick="selectBrandCategory('POLO RALPH LAUREN')">POLO RALPH LAUREN</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="CHROME HEARTS" onclick="selectBrandCategory('CHROME HEARTS')">CHROME HEARTS</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="C.P COMPANY" onclick="selectBrandCategory('C.P COMPANY')">C.P COMPANY</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="SUPREME" onclick="selectBrandCategory('SUPREME')">SUPREME</button></li>
-          <li><button type="button" class="drawer-cat-btn" data-brand="THOM BROWNE" onclick="selectBrandCategory('THOM BROWNE')">THOM BROWNE</button></li>
+          <li class="drawer-brand-item" data-brand-item="STONE ISLAND">
+            <div class="drawer-brand-row">
+              <button type="button" class="drawer-cat-btn" data-brand="STONE ISLAND">STONE ISLAND</button>
+              <button type="button" class="drawer-sub-toggle" data-toggle-brand="STONE ISLAND" aria-label="STONE ISLAND 세부 유형 열기">▾</button>
+            </div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="STONE ISLAND" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
+          <li class="drawer-brand-item" data-brand-item="BAPE">
+            <div class="drawer-brand-row">
+              <button type="button" class="drawer-cat-btn" data-brand="BAPE">BAPE</button>
+              <button type="button" class="drawer-sub-toggle" data-toggle-brand="BAPE" aria-label="BAPE 세부 유형 열기">▾</button>
+            </div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="BAPE" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
+          <li class="drawer-brand-item" data-brand-item="POLO RALPH LAUREN">
+            <div class="drawer-brand-row">
+              <button type="button" class="drawer-cat-btn" data-brand="POLO RALPH LAUREN">POLO RALPH LAUREN</button>
+              <button type="button" class="drawer-sub-toggle" data-toggle-brand="POLO RALPH LAUREN" aria-label="POLO RALPH LAUREN 세부 유형 열기">▾</button>
+            </div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="POLO RALPH LAUREN" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
+          <li class="drawer-brand-item" data-brand-item="CHROME HEARTS">
+            <div class="drawer-brand-row">
+              <button type="button" class="drawer-cat-btn" data-brand="CHROME HEARTS">CHROME HEARTS</button>
+              <button type="button" class="drawer-sub-toggle" data-toggle-brand="CHROME HEARTS" aria-label="CHROME HEARTS 세부 유형 열기">▾</button>
+            </div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="CHROME HEARTS" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
+          <li class="drawer-brand-item" data-brand-item="C.P COMPANY">
+            <div class="drawer-brand-row">
+              <button type="button" class="drawer-cat-btn" data-brand="C.P COMPANY">C.P COMPANY</button>
+              <button type="button" class="drawer-sub-toggle" data-toggle-brand="C.P COMPANY" aria-label="C.P COMPANY 세부 유형 열기">▾</button>
+            </div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="C.P COMPANY" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
+          <li class="drawer-brand-item" data-brand-item="SUPREME">
+            <div class="drawer-brand-row">
+              <button type="button" class="drawer-cat-btn" data-brand="SUPREME">SUPREME</button>
+              <button type="button" class="drawer-sub-toggle" data-toggle-brand="SUPREME" aria-label="SUPREME 세부 유형 열기">▾</button>
+            </div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="SUPREME" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
+          <li class="drawer-brand-item" data-brand-item="THOM BROWNE">
+            <div class="drawer-brand-row">
+              <button type="button" class="drawer-cat-btn" data-brand="THOM BROWNE">THOM BROWNE</button>
+              <button type="button" class="drawer-sub-toggle" data-toggle-brand="THOM BROWNE" aria-label="THOM BROWNE 세부 유형 열기">▾</button>
+            </div>
+            <ul class="drawer-subtypes">
+              <li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="ALL">ALL</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="ACCESSORIES">ACCESSORIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="HOODIES">HOODIES</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="T-SHIRTS">T-SHIRTS</button></li>
+              <li><button type="button" class="drawer-subtype-btn" data-brand="THOM BROWNE" data-subtype="SHORTS">SHORTS</button></li>
+            </ul>
+          </li>
         </ul>
       </aside>
     </div>
 
-    <h1 onclick="goHome()">VINTAGECORE</h1>
+    <h1 id="brandHomeBtn">VINTAGECORE</h1>
 
     <nav>
       <span id="userStatus" class="user-badge"></span>
-      <button onclick="openNotice()">공지보기</button>
-      <button onclick="showSection('cart')">장바구니 (<span id="cartCount">0</span>)</button>
-      <button id="myOrdersNavBtn" style="display:none;" onclick="openMyOrders()">내 주문</button>
-      <button id="authBtn" onclick="showSection('signup')">회원가입</button>
-      <button id="loginOpenBtn" onclick="showSection('login')">로그인</button>
-      <button id="adminNavBtn" style="display:none;" onclick="openAdminPanel()">어드민</button>
-      <button id="logoutBtn" style="display:none;" onclick="logout()">로그아웃</button>
+      <button id="openNoticeNavBtn" type="button">공지보기</button>
+      <button id="cartNavBtn" type="button">장바구니 (<span id="cartCount">0</span>)</button>
+      <button id="myOrdersNavBtn" type="button" style="display:none;">내 주문</button>
+      <button id="authBtn" type="button">회원가입</button>
+      <button id="loginOpenBtn" type="button">로그인</button>
+      <button id="adminNavBtn" type="button" style="display:none;">어드민</button>
+      <button id="logoutBtn" type="button" style="display:none;">로그아웃</button>
     </nav>
   </header>
 
@@ -968,13 +1265,22 @@
     <!-- 1. 상품 목록 -->
     <section id="shop" class="section active">
       <div class="hero-slider">
-        <button type="button" class="hero-arrow hero-prev" onclick="moveHeroSlide(-1)" aria-label="이전 배너">‹</button>
+        <button type="button" id="heroPrevBtn" class="hero-arrow hero-prev" aria-label="이전 배너">‹</button>
         <div class="hero-track" id="heroTrack">
           <div class="hero-slide"><img src="banner1.jpg" alt="VINTAGECORE 배너 1" decoding="async"></div>
           <div class="hero-slide"><img src="banner2.jpg" alt="VINTAGECORE 배너 2" decoding="async"></div>
           <div class="hero-slide"><img src="banner3.jpg" alt="VINTAGECORE 배너 3" decoding="async"></div>
         </div>
-        <button type="button" class="hero-arrow hero-next" onclick="moveHeroSlide(1)" aria-label="다음 배너">›</button>
+        <button type="button" id="heroNextBtn" class="hero-arrow hero-next" aria-label="다음 배너">›</button>
+      </div>
+
+      <!-- 베스트셀러 섹션 -->
+      <div class="bestseller-section" id="bestsellerSection">
+        <div class="bestseller-header">
+          <div class="bestseller-title">BEST SELLERS</div>
+          <button type="button" id="bestsellerMoreBtn" class="bestseller-more">전체보기 ›</button>
+        </div>
+        <div class="product-grid" id="bestsellerList"></div>
       </div>
 
       <div class="collection-header">
@@ -988,15 +1294,15 @@
               <span class="sort-chevron" aria-hidden="true">⌄</span>
             </button>
             <ul class="sort-menu" id="sortMenu" role="listbox" aria-label="정렬 기준 선택">
-              <li><button type="button" class="sort-option active" data-sort="featured" onclick="selectSortOption('featured', '추천')">추천</button></li>
-              <li><button type="button" class="sort-option" data-sort="relevance" onclick="selectSortOption('relevance', '가장 관련성 높음')">가장 관련성 높음</button></li>
-              <li><button type="button" class="sort-option" data-sort="bestseller" onclick="selectSortOption('bestseller', '베스트셀러')">베스트셀러</button></li>
-              <li><button type="button" class="sort-option" data-sort="alpha-asc" onclick="selectSortOption('alpha-asc', '알파벳순, A-Z')">알파벳순, A-Z</button></li>
-              <li><button type="button" class="sort-option" data-sort="alpha-desc" onclick="selectSortOption('alpha-desc', '알파벳순, Z-A')">알파벳순, Z-A</button></li>
-              <li><button type="button" class="sort-option" data-sort="price-asc" onclick="selectSortOption('price-asc', '가격(낮은 가격부터)')">가격(낮은 가격부터)</button></li>
-              <li><button type="button" class="sort-option" data-sort="price-desc" onclick="selectSortOption('price-desc', '가격(높은 가격부터)')">가격(높은 가격부터)</button></li>
-              <li><button type="button" class="sort-option" data-sort="date-asc" onclick="selectSortOption('date-asc', '날짜(오래된 날짜부터)')">날짜(오래된 날짜부터)</button></li>
-              <li><button type="button" class="sort-option" data-sort="date-desc" onclick="selectSortOption('date-desc', '날짜(최신 날짜부터)')">날짜(최신 날짜부터)</button></li>
+              <li><button type="button" class="sort-option active" data-sort="featured" data-label="추천">추천</button></li>
+              <li><button type="button" class="sort-option" data-sort="relevance" data-label="가장 관련성 높음">가장 관련성 높음</button></li>
+              <li><button type="button" class="sort-option" data-sort="bestseller" data-label="베스트셀러">베스트셀러</button></li>
+              <li><button type="button" class="sort-option" data-sort="alpha-asc" data-label="알파벳순, A-Z">알파벳순, A-Z</button></li>
+              <li><button type="button" class="sort-option" data-sort="alpha-desc" data-label="알파벳순, Z-A">알파벳순, Z-A</button></li>
+              <li><button type="button" class="sort-option" data-sort="price-asc" data-label="가격(낮은 가격부터)">가격(낮은 가격부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="price-desc" data-label="가격(높은 가격부터)">가격(높은 가격부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="date-asc" data-label="날짜(오래된 날짜부터)">날짜(오래된 날짜부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="date-desc" data-label="날짜(최신 날짜부터)">날짜(최신 날짜부터)</button></li>
             </ul>
           </div>
         </div>
@@ -1009,28 +1315,28 @@
       <h2>회원가입</h2>
       <form id="signupForm">
         <div class="form-group">
-          <label>이메일 (로그인용)</label>
-          <input type="email" id="signupEmail" required placeholder="example@email.com">
+          <label for="signupEmail">이메일 (로그인용)</label>
+          <input type="email" id="signupEmail" autocomplete="email" required placeholder="example@email.com">
         </div>
         <div class="form-group">
-          <label>비밀번호 (6자 이상)</label>
-          <input type="password" id="signupPassword" required minlength="6">
+          <label for="signupPassword">비밀번호 (6자 이상)</label>
+          <input type="password" id="signupPassword" autocomplete="new-password" required minlength="6">
         </div>
         <div class="form-group">
-          <label>이름</label>
-          <input type="text" id="userName" required placeholder="홍길동">
+          <label for="userName">이름</label>
+          <input type="text" id="userName" autocomplete="name" required placeholder="홍길동">
         </div>
         <div class="form-group">
-          <label>전화번호</label>
-          <input type="tel" id="userPhone" required placeholder="010-0000-0000">
+          <label for="userPhone">전화번호</label>
+          <input type="tel" id="userPhone" autocomplete="tel" required placeholder="010-0000-0000">
         </div>
         <div class="form-group">
-          <label>집주소</label>
-          <input type="text" id="userAddress" required placeholder="시/구/동 아파트 상세주소">
+          <label for="userAddress">집주소</label>
+          <input type="text" id="userAddress" autocomplete="street-address" required placeholder="시/구/동 아파트 상세주소">
         </div>
         <div class="form-group">
-          <label>환불계좌</label>
-          <input type="text" id="userRefundAccount" required placeholder="예: 카카오뱅크 3333-00-0000000">
+          <label for="userRefundAccount">환불계좌</label>
+          <input type="text" id="userRefundAccount" autocomplete="off" required placeholder="예: 카카오뱅크 3333-00-0000000">
         </div>
         <button type="submit" class="btn">가입 완료</button>
       </form>
@@ -1041,12 +1347,12 @@
       <h2>로그인</h2>
       <form id="loginForm">
         <div class="form-group">
-          <label>이메일</label>
-          <input type="email" id="loginEmail" required>
+          <label for="loginEmail">이메일</label>
+          <input type="email" id="loginEmail" autocomplete="email" required>
         </div>
         <div class="form-group">
-          <label>비밀번호</label>
-          <input type="password" id="loginPassword" required>
+          <label for="loginPassword">비밀번호</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required>
         </div>
         <button type="submit" class="btn">로그인</button>
       </form>
@@ -1059,7 +1365,7 @@
       <div style="text-align: right; margin-top: 1.5rem; font-size: 1.2rem; font-weight: bold;">
         총 결제금액: <span id="cartTotal">0</span>원
       </div>
-      <button class="btn" onclick="goToCheckout()">무통장입금 결제하기</button>
+      <button id="goToCheckoutBtn" type="button" class="btn">무통장입금 결제하기</button>
     </section>
 
     <!-- 5. 결제 -->
@@ -1072,11 +1378,11 @@
         <p id="shopHolderDisplay"></p>
       </div>
       <div class="form-group">
-        <label>입금자명</label>
-        <input type="text" id="depositorName" placeholder="입금하실 분의 성함을 입력하세요">
+        <label for="depositorName">입금자명</label>
+        <input type="text" id="depositorName" autocomplete="name" placeholder="입금하실 분의 성함을 입력하세요">
       </div>
-      <button class="btn" onclick="completeOrder()">주문 및 입금 확인 요청</button>
-      <button class="btn btn-outline" onclick="showSection('cart')">장바구니로 돌아가기</button>
+      <button id="completeOrderBtn" type="button" class="btn">주문 및 입금 확인 요청</button>
+      <button id="backToCartBtn" type="button" class="btn btn-outline">장바구니로 돌아가기</button>
     </section>
 
     <!-- 6. 내 주문 조회 -->
@@ -1089,9 +1395,98 @@
     <section id="admin" class="section">
       <h2>어드민 관리 (등록된 관리자 전용)</h2>
       <p id="adminInfo" style="margin-bottom:1rem; color:#555;"></p>
-      <button class="btn btn-outline btn-sm" style="margin-bottom:1rem;" onclick="refreshAdminAll()">전체 새로고침</button>
+      <button id="refreshAdminBtn" type="button" class="btn btn-outline btn-sm" style="margin-bottom:1rem;">전체 새로고침</button>
 
-      <h3 class="sub-heading">사이즈별 품절 관리</h3>
+      <div class="admin-panel-box" id="adminProductCreator">
+        <h3 class="sub-heading" style="margin-top:0;">상품 및 사이즈 등록 / 이미지 자동 적용</h3>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label for="adminProdBrand">브랜드</label>
+            <select id="adminProdBrand">
+              <option value="STONE ISLAND">STONE ISLAND</option>
+              <option value="BAPE" selected>BAPE</option>
+              <option value="POLO RALPH LAUREN">POLO RALPH LAUREN</option>
+              <option value="CHROME HEARTS">CHROME HEARTS</option>
+              <option value="C.P COMPANY">C.P COMPANY</option>
+              <option value="SUPREME">SUPREME</option>
+              <option value="THOM BROWNE">THOM BROWNE</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="adminProdPrice">가격 (원)</label>
+            <input type="number" id="adminProdPrice" min="0" step="1000" placeholder="150000">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="adminProdName">상품명</label>
+          <input type="text" id="adminProdName" placeholder="예: BAPE ABC Camo Reversible Shark Full Zip Hoodie Green">
+        </div>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label for="adminProdCategory">상품 유형 (CATEGORY)</label>
+            <select id="adminProdCategory">
+              <option value="ACCESSORIES">ACCESSORIES</option>
+              <option value="HOODIES" selected>HOODIES</option>
+              <option value="T-SHIRTS">T-SHIRTS</option>
+              <option value="SHORTS">SHORTS</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="adminProdSizes">사이즈 목록 (쉼표로 구분, 예: S, M, L, XL)</label>
+            <input type="text" id="adminProdSizes" value="S, M, L, XL">
+          </div>
+        </div>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label for="adminProdImageFile">이미지 파일 선택 (자동 적용)</label>
+            <input type="file" id="adminProdImageFile" accept="image/*">
+            <div class="admin-img-preview" id="adminImgPreview">미리보기</div>
+          </div>
+          <div class="form-group">
+            <label for="adminProdImagePath">이미지 경로 (자동 채움 또는 직접 입력)</label>
+            <input type="text" id="adminProdImagePath" placeholder="예: brands/bape/bape-green.jpg">
+          </div>
+        </div>
+        <button type="button" id="addAdminProductBtn" class="btn">상품 및 사이즈별 항목 추가</button>
+
+        <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid #e5e5e5;">
+          <h4 style="font-size:0.8rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.65rem;">GitHub 저장소 바로 반영 (brands/&lt;brand&gt;/products.js &amp; 이미지)</h4>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="ghOwner">GitHub Owner (유저/조직)</label>
+              <input type="text" id="ghOwner" value="leeyungeon" placeholder="예: leeyungeon">
+            </div>
+            <div class="form-group">
+              <label for="ghRepo">GitHub Repository</label>
+              <input type="text" id="ghRepo" value="vintagecore" placeholder="예: vintagecore">
+            </div>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="ghBranch">Branch</label>
+              <input type="text" id="ghBranch" value="main" placeholder="main">
+            </div>
+            <div class="form-group">
+              <label for="ghToken">GitHub Personal Access Token (Contents RW)</label>
+              <input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_... 또는 ghp_... (브라우저에만 임시 저장)">
+            </div>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+            <button type="button" id="pushBrandJsGithubBtn" class="btn btn-sm">GitHub에 products.js 커밋</button>
+            <button type="button" id="pushImageGithubBtn" class="btn btn-outline btn-sm">선택 이미지 GitHub 업로드</button>
+          </div>
+          <p id="ghStatusMsg" style="font-size:0.75rem; color:#555555; margin-bottom:0.75rem;"></p>
+
+          <label for="adminBrandJsOutput" style="display:block; font-size:0.74rem; font-weight:700; text-transform:uppercase; margin-bottom:0.35rem;">브랜드 products.js 출력 (복사/다운로드)</label>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" id="copyBrandJsBtn" class="btn btn-outline btn-sm">products.js 복사</button>
+            <button type="button" id="downloadBrandJsBtn" class="btn btn-outline btn-sm">products.js 다운로드</button>
+          </div>
+          <textarea id="adminBrandJsOutput" class="admin-code-box" readonly></textarea>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">상품 및 사이즈별 품절 관리</h3>
       <div id="adminStockList">불러오는 중...</div>
 
       <h3 class="sub-heading">주문 내역 관리</h3>
@@ -1115,6 +1510,45 @@
       "SUPREME",
       "THOM BROWNE"
     ];
+    const SUBTYPE_LIST = ["ACCESSORIES", "HOODIES", "T-SHIRTS", "SHORTS"];
+
+    let lastActionTime = 0;
+    function isActionRateLimited(minGapMs = 600) {
+      const now = Date.now();
+      if (now - lastActionTime < minGapMs) return true;
+      lastActionTime = now;
+      return false;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeUrl(url) {
+      const raw = String(url ?? '').trim();
+      if (!raw) return '';
+      if (/^(https?:\/\/|\/|\.\/|\.\.\/|[a-zA-Z0-9_-]+\/[a-zA-Z0-9_./-]*$)/i.test(raw) && !/^\s*javascript:/i.test(raw)) {
+        return raw;
+      }
+      return '';
+    }
+
+    function safeConsoleError(contextLabel, err) {
+      const code = err?.code || err?.status || 'UNKNOWN';
+      console.error(`[${contextLabel}] 오류 코드: ${code}`);
+    }
+
+    function withTimeout(promise, ms = 6000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) => setTimeout(() => reject(new Error('요청 시간 초과')), ms))
+      ]);
+    }
 
     function resolveBrand(item) {
       if (item && typeof item === 'object' && item.brand) {
@@ -1129,6 +1563,38 @@
       if (upper.includes('SUPREME')) return 'SUPREME';
       if (upper.includes('THOM BROWNE')) return 'THOM BROWNE';
       return 'OTHER';
+    }
+
+    function normalizeSubtype(raw) {
+      const val = String(raw || '').trim().toUpperCase();
+      if (!val || val === 'ALL') return 'ALL';
+      if (val.includes('ACCESSOR') || val.includes('ACC') || val.includes('CAP') || val.includes('HAT') || val.includes('BELT') || val.includes('BAG')) {
+        return 'ACCESSORIES';
+      }
+      if (val.includes('HOODIE') || val.includes('ZIP') || val.includes('SWEATSHIRT')) {
+        return 'HOODIES';
+      }
+      if (val.includes('T-SHIRT') || val.includes('TSHIRT') || val.includes('TEE') || val.includes('반팔')) {
+        return 'T-SHIRTS';
+      }
+      if (val.includes('SHORT') || val.includes('반바지')) {
+        return 'SHORTS';
+      }
+      return SUBTYPE_LIST.includes(val) ? val : 'ACCESSORIES';
+    }
+
+    function resolveItemSubtype(item) {
+      const explicit = item?.category || item?.type || item?.subtype;
+      if (explicit) {
+        const norm = normalizeSubtype(explicit);
+        if (norm !== 'ALL') return norm;
+      }
+      const upperName = String(typeof item === 'string' ? item : item?.name || '').toUpperCase();
+      if (upperName.includes('HOODIE') || upperName.includes('ZIP') || upperName.includes('후디')) return 'HOODIES';
+      if (upperName.includes('TEE') || upperName.includes('T-SHIRT') || upperName.includes('TSHIRT') || upperName.includes('반팔')) return 'T-SHIRTS';
+      if (upperName.includes('SHORT') || upperName.includes('반바지')) return 'SHORTS';
+      if (upperName.includes('CAP') || upperName.includes('HAT') || upperName.includes('BELT') || upperName.includes('RING') || upperName.includes('BRACELET') || upperName.includes('NECKLACE') || upperName.includes('BAG') || upperName.includes('ACC') || upperName.includes('악세')) return 'ACCESSORIES';
+      return 'HOODIES';
     }
 
     function getAllBrandProductsInOrder() {
@@ -1180,6 +1646,9 @@
         BRAND_ORDER.forEach((brand) => {
           window.VINTAGECORE_PRODUCTS.forEach((item, idx) => {
             if (resolveBrand(item) === brand) {
+              const key = `${brand}__${item?.id ?? idx}`;
+              if (seenKeys.has(key)) return;
+              seenKeys.add(key);
               result.push({
                 ...item,
                 brand,
@@ -1192,6 +1661,9 @@
         window.VINTAGECORE_PRODUCTS.forEach((item, idx) => {
           const b = resolveBrand(item);
           if (!BRAND_ORDER.includes(b)) {
+            const key = `${b}__${item?.id ?? idx}`;
+            if (seenKeys.has(key)) return;
+            seenKeys.add(key);
             result.push({
               ...item,
               brand: b,
@@ -1216,8 +1688,27 @@
 
     function getProductsFingerprint(list) {
       return (Array.isArray(list) ? list : [])
-        .map(p => `${p.id ?? ''}:${p.name ?? ''}:${p.price ?? ''}:${p.size ?? ''}:${p.brand ?? ''}:${p.is_sold_out ? 1 : 0}`)
+        .map(p => `${p.id ?? ''}:${p.name ?? ''}:${p.price ?? ''}:${p.size ?? ''}:${p.brand ?? ''}:${p.category ?? ''}:${p.img ?? ''}:${p.is_sold_out ? 1 : 0}`)
         .join('|');
+    }
+
+    function loadSafeCart() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('vc_cart') || '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw
+          .filter(item => item && typeof item === 'object')
+          .slice(0, 50)
+          .map(item => ({
+            id: item.id,
+            name: String(item.name ?? '').slice(0, 120),
+            price: Math.max(0, Number(item.price || 0)),
+            size: String(item.size ?? 'FREE').slice(0, 30),
+            img: sanitizeUrl(item.img)
+          }));
+      } catch (e) {
+        return [];
+      }
     }
 
     const folderProducts = getAllBrandProductsInOrder();
@@ -1226,14 +1717,19 @@
     let groupedProducts = [];
     let lastProductsFingerprint = getProductsFingerprint(products);
     let currentBrandFilter = 'ALL';
+    let currentSubtypeFilter = 'ALL';
     let currentSortKey = 'featured';
     let activeGroupKey = null;
     let selectedSizeOption = null;
-    let cart = JSON.parse(localStorage.getItem('vc_cart')) || [];
+    let cart = loadSafeCart();
     let currentUser = null;
     let adminProfile = null;
     let adminCheckError = null;
     let isSyncingAuth = false;
+    let editingGroupKey = null;
+    let editingVariantId = null;
+    let pendingUploadedImageDataUrl = '';
+    let pendingUploadedFileName = '';
 
     (function initSortDropdown() {
       const dropdown = document.getElementById('sortDropdown');
@@ -1287,6 +1783,7 @@
         clearTimeout(closeTimer);
         closeTimer = setTimeout(() => {
           document.body.classList.remove('drawer-open');
+          document.querySelectorAll('.drawer-brand-item').forEach(item => item.classList.remove('open'));
         }, 120);
       }
 
@@ -1311,10 +1808,12 @@
         backdrop.addEventListener('mouseenter', () => {
           clearTimeout(closeTimer);
           document.body.classList.remove('drawer-open');
+          document.querySelectorAll('.drawer-brand-item').forEach(item => item.classList.remove('open'));
         });
         backdrop.addEventListener('click', () => {
           clearTimeout(closeTimer);
           document.body.classList.remove('drawer-open');
+          document.querySelectorAll('.drawer-brand-item').forEach(item => item.classList.remove('open'));
         });
       }
 
@@ -1330,11 +1829,13 @@
 
     window.closeCategoryDrawer = function() {
       document.body.classList.remove('drawer-open');
+      document.querySelectorAll('.drawer-brand-item').forEach(item => item.classList.remove('open'));
     };
 
     window.goHome = async function() {
       currentBrandFilter = 'ALL';
-      document.querySelectorAll('.drawer-cat-btn').forEach(btn => {
+      currentSubtypeFilter = 'ALL';
+      document.querySelectorAll('.drawer-cat-btn, .drawer-subtype-btn').forEach(btn => {
         btn.classList.remove('active');
       });
       const shopSec = document.getElementById('shop');
@@ -1348,14 +1849,24 @@
       window.closeCategoryDrawer();
       await window.showSection('shop', { forceBrandView: false, skipLoad: true });
       window.renderProducts();
+      if (typeof window.resetHeroSlider === 'function') {
+        window.resetHeroSlider();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       loadProducts({ silent: true });
     };
 
-    window.selectBrandCategory = function(brand) {
+    window.selectBrandCategory = function(brand, subtype = 'ALL') {
       currentBrandFilter = brand || 'ALL';
+      currentSubtypeFilter = normalizeSubtype(subtype);
+
       document.querySelectorAll('.drawer-cat-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.brand === currentBrandFilter);
+      });
+      document.querySelectorAll('.drawer-subtype-btn').forEach(btn => {
+        const matchBrand = btn.dataset.brand === currentBrandFilter;
+        const matchSub = btn.dataset.subtype === currentSubtypeFilter;
+        btn.classList.toggle('active', matchBrand && matchSub);
       });
 
       const shopSec = document.getElementById('shop');
@@ -1365,9 +1876,13 @@
 
       const heading = document.getElementById('shopSectionHeading');
       if (heading) {
-        heading.innerText = currentBrandFilter === 'ALL'
-          ? 'ALL PRODUCTS'
-          : currentBrandFilter;
+        if (currentBrandFilter === 'ALL') {
+          heading.innerText = 'ALL PRODUCTS';
+        } else if (currentSubtypeFilter && currentSubtypeFilter !== 'ALL') {
+          heading.innerText = `${currentBrandFilter} · ${currentSubtypeFilter}`;
+        } else {
+          heading.innerText = currentBrandFilter;
+        }
       }
 
       window.closeCategoryDrawer();
@@ -1400,8 +1915,8 @@
       }
       const listHtml = items.map(item => `
         <li>
-          ${item.name || '상품명 없음'}
-          (${item.size || '-'}) -
+          ${escapeHtml(item.name || '상품명 없음')}
+          (${escapeHtml(item.size || '-')}) -
           ${Number(item.price || 0).toLocaleString()}원
         </li>
       `).join('');
@@ -1423,13 +1938,15 @@
         const price = Number(p?.price || 0);
         const img = p?.img || '';
         const brand = resolveBrand(p);
-        const key = `${brand}__${name}__${price}__${img}`;
+        const subtype = resolveItemSubtype(p);
+        const key = `${brand}__${subtype}__${name}__${price}__${img}`;
         if (!map.has(key)) {
           map.set(key, {
             groupKey: key || `grp_${idx}`,
             orderIndex: idx,
             name,
             brand,
+            subtype,
             price,
             img,
             variants: []
@@ -1483,16 +2000,16 @@
               type="button"
               class="size-btn ${variant.is_sold_out ? 'sold-out' : ''} ${isStillSelected ? 'selected' : ''}"
               data-vidx="${vIdx}"
-              ${variant.is_sold_out ? 'disabled' : `onclick="selectSizeOption(${vIdx})"`}
+              ${variant.is_sold_out ? 'disabled' : ''}
             >
-              ${variant.is_sold_out ? `${safeSize} (품절)` : safeSize}
+              ${variant.is_sold_out ? `${escapeHtml(safeSize)} (품절)` : escapeHtml(safeSize)}
             </button>
           `;
         }).join('');
       } catch (err) {
         console.error('사이즈 옵션 렌더링 오류:', err);
         optionsEl.innerHTML = ['S', 'M', 'L', 'XL'].map((sz, idx) => `
-          <button type="button" class="size-btn" onclick="selectSizeOption(${idx})">${sz}</button>
+          <button type="button" class="size-btn" data-vidx="${idx}">${sz}</button>
         `).join('');
       }
 
@@ -1526,6 +2043,7 @@
       lastProductsFingerprint = nextFingerprint;
 
       if (changed) {
+        cart = loadSafeCart();
         groupedProducts = buildProductGroups(products);
         window.renderProducts();
         syncOpenSizeModal();
@@ -1568,7 +2086,7 @@
         .maybeSingle();
 
       if (error) {
-        console.error('shop_settings 조회 오류:', error);
+        safeConsoleError('SHOP_SETTINGS_FETCH', error);
         accEl.innerText = '계좌 정보를 불러오지 못했습니다.';
         holderEl.innerText = `오류: ${error.message}`;
         return;
@@ -1588,27 +2106,39 @@
       adminCheckError = null;
       if (!userId) return null;
 
-      const { data, error } = await supabase
-        .from('admin_users')
-        .select('user_id, admin_name, phone')
-        .eq('user_id', userId)
-        .maybeSingle();
+      try {
+        const { data, error } = await withTimeout(
+          supabase
+            .from('admin_users')
+            .select('user_id, admin_name, phone')
+            .eq('user_id', userId)
+            .maybeSingle(),
+          6000
+        );
 
-      if (error) {
-        console.error('admin_users 조회 오류:', error);
-        adminCheckError = error.message;
+        if (error) {
+          safeConsoleError('ADMIN_CHECK', error);
+          adminCheckError = error.message;
+          return null;
+        }
+        return data;
+      } catch (err) {
+        safeConsoleError('ADMIN_CHECK_TIMEOUT', err);
+        adminCheckError = err?.message || '관리자 확인 시간 초과';
         return null;
       }
-      return data;
     }
 
     async function syncAuthState() {
       if (isSyncingAuth) return;
       isSyncingAuth = true;
       try {
-        const { data: { session }, error } = await supabase.auth.getSession();
+        const { data: { session }, error } = await withTimeout(
+          supabase.auth.getSession(),
+          6000
+        );
         if (error) {
-          console.error('세션 조회 오류:', error);
+          safeConsoleError('SESSION_FETCH', error);
           currentUser = null;
           adminProfile = null;
           adminCheckError = error.message;
@@ -1616,6 +2146,9 @@
         }
         currentUser = session?.user ?? null;
         adminProfile = currentUser ? await checkAdmin(currentUser.id) : null;
+      } catch (err) {
+        safeConsoleError('SESSION_FETCH_TIMEOUT', err);
+        adminCheckError = err?.message || '세션 확인 시간 초과';
       } finally {
         isSyncingAuth = false;
         updateUserUI();
@@ -1652,12 +2185,19 @@
 
     window.showSection = async function(id, options = {}) {
       window.closeCategoryDrawer();
+      const targetSec = document.getElementById(id);
+      if (!targetSec) return;
       if (id === 'admin' && !adminProfile) {
-        const detail = adminCheckError ? `\n오류: ${adminCheckError}` : `\n현재 UID: ${currentUser?.id || '없음'}`;
+        await syncAuthState();
+      }
+      if (id === 'admin' && !adminProfile) {
+        const detail = adminCheckError ? `
+오류: ${adminCheckError}` : `
+현재 UID: ${currentUser?.id || '없음'}`;
         return alert(`등록된 관리자 계정만 접근할 수 있습니다.${detail}`);
       }
       document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
-      document.getElementById(id).classList.add('active');
+      targetSec.classList.add('active');
 
       if (id === 'shop') {
         const shopSec = document.getElementById('shop');
@@ -1686,9 +2226,12 @@
       const countLabel = document.getElementById('productCountLabel');
       const rankMap = new Map(BRAND_ORDER.map((b, i) => [b, i]));
 
-      let visibleGroups = currentBrandFilter === 'ALL'
-        ? [...groupedProducts]
-        : groupedProducts.filter(g => resolveBrand(g) === currentBrandFilter);
+      let visibleGroups = groupedProducts.filter(g => {
+        const brandOk = currentBrandFilter === 'ALL' || resolveBrand(g) === currentBrandFilter;
+        const itemSub = resolveItemSubtype(g);
+        const subOk = !currentSubtypeFilter || currentSubtypeFilter === 'ALL' || itemSub === currentSubtypeFilter;
+        return brandOk && subOk;
+      });
 
       if (currentSortKey === 'featured') {
         visibleGroups.sort((a, b) => {
@@ -1718,22 +2261,51 @@
 
       if (visibleGroups.length === 0) {
         list.innerHTML = `<p style="grid-column:1 / -1; text-align:center; padding:3rem 0; color:#666; font-size:0.8rem;">브랜드 폴더의 products.js에 등록된 상품이 없습니다.</p>`;
-        return;
+      } else {
+        list.innerHTML = visibleGroups.map((grp) => {
+          const idx = groupedProducts.indexOf(grp);
+          const variants = getSafeVariants(grp);
+          const allSoldOut = variants.every(v => v.is_sold_out);
+          const safeImg = sanitizeUrl(grp.img);
+          const safeName = escapeHtml(grp.name);
+          return `
+            <div class="product-card" role="button" tabindex="0" data-group-idx="${idx}">
+              <div class="product-img">${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" decoding="async">` : `VINTAGECORE`}</div>
+              <h3>${safeName}</h3>
+              <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
+              ${allSoldOut ? `<p class="product-soldout-label">매진</p>` : ''}
+            </div>
+          `;
+        }).join('');
       }
 
-      list.innerHTML = visibleGroups.map((grp) => {
-        const idx = groupedProducts.indexOf(grp);
-        const variants = getSafeVariants(grp);
-        const allSoldOut = variants.every(v => v.is_sold_out);
-        return `
-          <div class="product-card" role="button" tabindex="0" onclick="openSizeModal(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSizeModal(${idx});}">
-            <div class="product-img">${grp.img ? `<img src="${grp.img}" alt="${grp.name}" decoding="async">` : `VINTAGECORE`}</div>
-            <h3>${grp.name}</h3>
-            <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
-            ${allSoldOut ? `<p class="product-soldout-label">매진</p>` : ''}
-          </div>
-        `;
-      }).join('');
+      // 베스트셀러 4개 자동 렌더링
+      const bestsellerListEl = document.getElementById('bestsellerList');
+      if (bestsellerListEl) {
+        const bestSellers = [...groupedProducts]
+          .sort((a, b) => getAvailableCount(b) - getAvailableCount(a) || a.orderIndex - b.orderIndex)
+          .slice(0, 4);
+
+        if (bestSellers.length === 0) {
+          bestsellerListEl.innerHTML = `<p style="grid-column:1 / -1; text-align:center; padding:2rem 0; color:#666; font-size:0.8rem;">등록된 베스트셀러 상품이 없습니다.</p>`;
+        } else {
+          bestsellerListEl.innerHTML = bestSellers.map((grp, rank) => {
+            const idx = groupedProducts.indexOf(grp);
+            const allSoldOut = getSafeVariants(grp).every(v => v.is_sold_out);
+            const safeImg = sanitizeUrl(grp.img);
+            const safeName = escapeHtml(grp.name);
+            return `
+              <div class="product-card" role="button" tabindex="0" data-group-idx="${idx}">
+                <div class="product-img">${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" decoding="async">` : `VINTAGECORE`}</div>
+                <span class="bestseller-badge">BEST 0${rank + 1}</span>
+                <h3>${safeName}</h3>
+                <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
+                ${allSoldOut ? `<p class="product-soldout-label">매진</p>` : ''}
+              </div>
+            `;
+          }).join('');
+        }
+      }
     };
 
     window.openSizeModal = function(groupIndex) {
@@ -1744,10 +2316,11 @@
       activeGroupKey = grp.groupKey;
       selectedSizeOption = null;
 
+      const safeImg = sanitizeUrl(grp.img);
       document.getElementById('sizeModalTitle').innerText = grp.name;
       document.getElementById('sizeModalPrice').innerText = `${Number(grp.price).toLocaleString()}원`;
-      document.getElementById('sizeModalThumb').innerHTML = grp.img
-        ? `<img src="${grp.img}" alt="${grp.name}" decoding="async">`
+      document.getElementById('sizeModalThumb').innerHTML = safeImg
+        ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(grp.name)}" decoding="async">`
         : `VINTAGECORE`;
 
       document.getElementById('sizeModalOverlay').classList.remove('hidden');
@@ -1826,8 +2399,8 @@
       const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
       container.innerHTML = cart.map((item, idx) => `
         <div class="cart-item">
-          <span>${item.name} (${item.size}) - ${Number(item.price).toLocaleString()}원</span>
-          <button onclick="removeFromCart(${idx})" style="padding:0.2rem 0.5rem; cursor:pointer;">삭제</button>
+          <span>${escapeHtml(item.name)} (${escapeHtml(item.size)}) - ${Number(item.price).toLocaleString()}원</span>
+          <button type="button" class="remove-cart-btn" data-cart-idx="${idx}" style="padding:0.2rem 0.5rem; cursor:pointer;">삭제</button>
         </div>
       `).join('');
       document.getElementById('cartTotal').innerText = total.toLocaleString();
@@ -1861,10 +2434,27 @@
     });
 
     window.logout = async function() {
-      await supabase.auth.signOut();
+      try {
+        await withTimeout(supabase.auth.signOut({ scope: 'local' }), 4000);
+      } catch (e) {
+        try {
+          await withTimeout(supabase.auth.signOut(), 3000);
+        } catch (_) {}
+      }
       currentUser = null;
       adminProfile = null;
       adminCheckError = null;
+      isSyncingAuth = false;
+      cart = [];
+      localStorage.removeItem('vc_cart');
+      try {
+        Object.keys(localStorage).forEach((k) => {
+          if (k.startsWith('sb-') && k.endsWith('-auth-token')) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (_) {}
+      renderCart();
       updateUserUI();
       await window.goHome();
     };
@@ -1878,14 +2468,16 @@
       const soldOutItems = await findSoldOutCartItems();
       if (soldOutItems.length > 0) {
         const names = soldOutItems.map(i => `${i.name} (${i.size})`).join(', ');
-        return alert(`품절된 상품이 포함되어 결제를 진행할 수 없습니다:\n${names}\n장바구니에서 삭제해 주세요.`);
+        return alert(`품절된 상품이 포함되어 결제를 진행할 수 없습니다:
+${names}
+장바구니에서 삭제해 주세요.`);
       }
       const m = currentUser.user_metadata || {};
       const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
       document.getElementById('orderSummary').innerHTML = `
-        <p><strong>주문자:</strong> ${m.name || '-'} (${m.phone || '-'})</p>
-        <p><strong>배송지:</strong> ${m.address || '-'}</p>
-        <p><strong>환불계좌:</strong> ${m.refundAccount || '-'}</p>
+        <p><strong>주문자:</strong> ${escapeHtml(m.name || '-')} (${escapeHtml(m.phone || '-')})</p>
+        <p><strong>배송지:</strong> ${escapeHtml(m.address || '-')}</p>
+        <p><strong>환불계좌:</strong> ${escapeHtml(m.refundAccount || '-')}</p>
         <p><strong>결제금액:</strong> ${total.toLocaleString()}원</p>
       `;
       document.getElementById('depositorName').value = m.name || '';
@@ -1894,6 +2486,8 @@
     };
 
     window.completeOrder = async function() {
+      if (isActionRateLimited(800)) return;
+      await syncAuthState();
       if (!currentUser) return alert('로그인이 필요합니다.');
       if (cart.length === 0) return alert('장바구니에 상품이 없습니다.');
       const depositor = document.getElementById('depositorName').value.trim();
@@ -1902,28 +2496,62 @@
       const soldOutItems = await findSoldOutCartItems();
       if (soldOutItems.length > 0) {
         const names = soldOutItems.map(i => `${i.name} (${i.size})`).join(', ');
-        return alert(`주문 중 품절 처리된 상품이 있습니다:\n${names}\n장바구니에서 해당 상품을 제거해 주세요.`);
+        return alert(`주문 중 품절 처리된 상품이 있습니다:
+${names}
+장바구니에서 해당 상품을 제거해 주세요.`);
       }
 
       const m = currentUser.user_metadata || {};
       const orderNumber = generateOrderNumber();
-      const totalAmount = cart.reduce((sum, item) => sum + Number(item.price), 0);
+      let authoritativeItems = cart;
+      if (!usingFallbackProducts) {
+        const productById = new Map(products.map(p => [String(p.id), p]));
+        authoritativeItems = cart.map(item => {
+          const dbProd = productById.get(String(item.id));
+          return {
+            ...item,
+            name: dbProd?.name ?? item.name,
+            price: dbProd ? Number(dbProd.price) : Number(item.price),
+            size: dbProd?.size ?? item.size
+          };
+        });
+      }
+      const totalAmount = authoritativeItems.reduce((sum, item) => sum + Math.max(0, Number(item.price || 0)), 0);
 
-      const { error } = await supabase.from('orders').insert({
-        order_number: orderNumber,
-        user_id: currentUser.id,
-        customer_name: m.name || depositor,
-        customer_phone: m.phone || '',
-        customer_address: m.address || '',
-        refund_account: m.refundAccount || '',
-        depositor_name: depositor,
-        total_amount: totalAmount,
-        items: cart
+      const { error: rpcError } = await supabase.rpc('create_verified_order', {
+        p_order_number: orderNumber,
+        p_customer_name: String(m.name || depositor).slice(0, 80),
+        p_customer_phone: String(m.phone || '').slice(0, 40),
+        p_customer_address: String(m.address || '').slice(0, 240),
+        p_refund_account: String(m.refundAccount || '').slice(0, 100),
+        p_depositor_name: depositor.slice(0, 80),
+        p_items: authoritativeItems
       });
+
+      let error = null;
+      if (rpcError) {
+        if (!usingFallbackProducts) {
+          return alert(`주문 검증 처리에 실패했습니다: ${rpcError.message}`);
+        }
+        const insRes = await supabase.from('orders').insert({
+          order_number: orderNumber,
+          user_id: currentUser.id,
+          customer_name: String(m.name || depositor).slice(0, 80),
+          customer_phone: String(m.phone || '').slice(0, 40),
+          customer_address: String(m.address || '').slice(0, 240),
+          refund_account: String(m.refundAccount || '').slice(0, 100),
+          depositor_name: depositor.slice(0, 80),
+          total_amount: totalAmount,
+          items: authoritativeItems
+        });
+        error = insRes.error;
+      }
 
       if (error) return alert(`주문 저장 실패: ${error.message}`);
 
-      alert(`주문이 접수되었습니다!\n주문번호: ${orderNumber}\n안내된 계좌로 입금해 주세요.`);
+      alert(`주문이 접수되었습니다!
+주문번호: ${orderNumber}
+안내된 계좌로 입금해 주세요.`);
       cart = [];
       localStorage.removeItem('vc_cart');
       renderCart();
@@ -1949,12 +2577,442 @@
 
       container.innerHTML = data.map(o => `
         <div class="order-card">
-          <div class="order-num">주문번호: ${o.order_number}</div>
+          <div class="order-num">주문번호: ${escapeHtml(o.order_number)}</div>
           ${renderItemsListHtml(o.items)}
-          <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${o.status}</strong></div>
+          <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${escapeHtml(o.status)}</strong></div>
         </div>
       `).join('');
     };
+
+    /* Admin Product Creation, Brand JS Output & GitHub Sync */
+    function brandToFolderSlug(brandName) {
+      return String(brandName || 'other')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function formatBrandProductsJs(brandName, items) {
+      const upperBrand = String(brandName || 'BAPE').trim().toUpperCase();
+      const serialized = JSON.stringify(items, null, 2);
+      return `// brands/${brandToFolderSlug(upperBrand)}/products.js
+window.VINTAGECORE_BRAND_PRODUCTS = window.VINTAGECORE_BRAND_PRODUCTS || {};
+window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized};
+`;
+    }
+
+    function syncBrandJsPreview(brandName) {
+      const targetBrand = brandName || document.getElementById('adminProdBrand')?.value || 'BAPE';
+      const textarea = document.getElementById('adminBrandJsOutput');
+      if (!textarea) return;
+      const items = products
+        .filter(p => resolveBrand(p) === targetBrand)
+        .map((p, i) => ({
+          id: Number.isFinite(Number(p.id)) ? Number(p.id) : (300 + i),
+          category: resolveItemSubtype(p),
+          name: String(p.name || ''),
+          price: Number(p.price || 0),
+          size: String(p.size || 'FREE'),
+          img: String(p.img || ''),
+          is_sold_out: Boolean(p.is_sold_out)
+        }));
+      textarea.value = formatBrandProductsJs(targetBrand, items);
+    }
+
+    window.handleAdminImageFileChange = function(event) {
+      const file = event.target?.files?.[0];
+      const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
+      const pathInput = document.getElementById('adminProdImagePath');
+      const previewEl = document.getElementById('adminImgPreview');
+      if (!file) return;
+
+      const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+      const autoPath = `brands/${brandToFolderSlug(brand)}/${safeFileName}`;
+      pendingUploadedFileName = safeFileName;
+      if (pathInput) pathInput.value = autoPath;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingUploadedImageDataUrl = String(e.target?.result || '');
+        if (previewEl && pendingUploadedImageDataUrl) {
+          previewEl.innerHTML = `<img src="${escapeHtml(pendingUploadedImageDataUrl)}" alt="${escapeHtml(safeFileName)}">`;
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.addAdminProductEntries = async function() {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+
+      const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
+      const name = (document.getElementById('adminProdName')?.value || '').trim();
+      const price = Math.max(0, Number(document.getElementById('adminProdPrice')?.value || 0));
+      const rawSizes = (document.getElementById('adminProdSizes')?.value || 'FREE')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+      const sizes = rawSizes.length > 0 ? rawSizes : ['FREE'];
+
+      const pathInput = document.getElementById('adminProdImagePath');
+      let imgPath = (pathInput?.value || '').trim();
+      if (!imgPath && pendingUploadedImageDataUrl) {
+        imgPath = `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`;
+        if (pathInput) pathInput.value = imgPath;
+      }
+      if (!imgPath && pendingUploadedImageDataUrl) {
+        imgPath = pendingUploadedImageDataUrl;
+      }
+
+      if (!name) return alert('상품명을 입력해 주세요.');
+
+      const numericIds = products.map(p => Number(p.id)).filter(n => Number.isFinite(n));
+      let nextId = numericIds.length > 0 ? Math.max(...numericIds) + 1 : 101;
+      const category = normalizeSubtype(document.getElementById('adminProdCategory')?.value || 'HOODIES');
+
+      const createdEntries = sizes.map((sz) => ({
+        id: nextId++,
+        brand,
+        category,
+        name,
+        price,
+        size: sz,
+        img: imgPath,
+        is_sold_out: false
+      }));
+
+      const previousProducts = [...products];
+      let dbSavedCount = 0;
+      let dbErrorMsg = '';
+      let insertedNormalized = [];
+
+      try {
+        const dbRows = createdEntries.map((item) => ({
+          name: item.name,
+          price: item.price,
+          size: item.size,
+          img: item.img,
+          is_sold_out: false
+        }));
+        const { data: insertedRows, error: insErr } = await supabase
+          .from('products')
+          .insert(dbRows)
+          .select('*');
+
+        if (insErr) {
+          dbErrorMsg = insErr.message;
+        } else if (Array.isArray(insertedRows) && insertedRows.length > 0) {
+          dbSavedCount = insertedRows.length;
+          insertedNormalized = insertedRows.map((row, idx) => ({
+            ...row,
+            brand: row.brand || createdEntries[idx]?.brand || brand,
+            category: row.category || createdEntries[idx]?.category || category,
+            is_sold_out: Boolean(row.is_sold_out)
+          }));
+        }
+      } catch (dbEx) {
+        dbErrorMsg = dbEx && dbEx.message ? dbEx.message : String(dbEx);
+      }
+
+      if (dbSavedCount > 0) {
+        products = orderProductsByBrand([...previousProducts, ...insertedNormalized]);
+        usingFallbackProducts = false;
+      } else {
+        products = previousProducts;
+      }
+
+      lastProductsFingerprint = getProductsFingerprint(products);
+      groupedProducts = buildProductGroups(products);
+      window.renderProducts();
+      syncOpenSizeModal();
+      renderAdminStockList();
+      syncBrandJsPreview(brand);
+
+      if (dbSavedCount > 0) {
+        document.getElementById('adminProdName').value = '';
+      }
+
+      let ghSummary = '';
+      const ghCfg = getGhConfig();
+      if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
+        const statusEl = document.getElementById('ghStatusMsg');
+        const ghMessages = [];
+        try {
+          if (pendingUploadedImageDataUrl && pendingUploadedImageDataUrl.includes(',') && imgPath && !imgPath.startsWith('data:')) {
+            if (statusEl) statusEl.innerText = `${imgPath} 이미지 자동 업로드 중...`;
+            await upsertGithubFile({
+              owner: ghCfg.owner,
+              repo: ghCfg.repo,
+              branch: ghCfg.branch,
+              token: ghCfg.token,
+              filePath: imgPath,
+              base64Content: pendingUploadedImageDataUrl.split(',')[1],
+              commitMessage: `Add product image ${imgPath} from VintageCore Admin`
+            });
+            ghMessages.push(`이미지(${imgPath}) 업로드 완료`);
+          }
+
+          const jsPath = `brands/${brandToFolderSlug(brand)}/products.js`;
+          const jsCode = document.getElementById('adminBrandJsOutput')?.value || '';
+          if (statusEl) statusEl.innerText = `${jsPath} 자동 커밋 중...`;
+          await upsertGithubFile({
+            owner: ghCfg.owner,
+            repo: ghCfg.repo,
+            branch: ghCfg.branch,
+            token: ghCfg.token,
+            filePath: jsPath,
+            base64Content: utf8ToBase64(jsCode),
+            commitMessage: `Update ${jsPath} from VintageCore Admin`
+          });
+          ghMessages.push(`${jsPath} 커밋 완료`);
+          if (statusEl) statusEl.innerText = `자동 반영 완료: ${ghMessages.join(' / ')}`;
+          ghSummary = `GitHub: ${ghMessages.join(', ')}`;
+        } catch (ghErr) {
+          const gmsg = ghErr && ghErr.message ? ghErr.message : String(ghErr);
+          if (statusEl) statusEl.innerText = `GitHub 자동 반영 실패: ${gmsg}`;
+          ghSummary = `GitHub 실패(${gmsg})`;
+        }
+      } else {
+        ghSummary = 'GitHub: 토큰/저장소 미입력(파일 다운로드/수동 커밋 가능)';
+      }
+
+      const dbSummary = dbSavedCount > 0
+        ? `DB(${dbSavedCount}건) 즉시 반영됨`
+        : `DB 미반영${dbErrorMsg ? `(${dbErrorMsg})` : ''}`;
+
+      alert(`${name} (${sizes.join(', ')}) ${createdEntries.length}개 추가 완료
+- ${dbSummary}
+- ${ghSummary}`);
+    };
+
+    window.copyBrandJsCode = async function() {
+      const textarea = document.getElementById('adminBrandJsOutput');
+      if (!textarea || !textarea.value) return;
+      try {
+        await navigator.clipboard.writeText(textarea.value);
+        alert('products.js 코드가 클립보드에 복사되었습니다.');
+      } catch (e) {
+        textarea.select();
+        document.execCommand('copy');
+        alert('products.js 코드가 복사되었습니다.');
+      }
+    };
+
+    window.downloadBrandJsCode = function() {
+      const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
+      syncBrandJsPreview(brand);
+      const textarea = document.getElementById('adminBrandJsOutput');
+      if (!textarea) return;
+      const blob = new Blob([textarea.value], { type: 'application/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'products.js';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    function loadGhConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('vc_gh_config') || '{}');
+        if (document.getElementById('ghOwner') && saved.owner) document.getElementById('ghOwner').value = saved.owner;
+        if (document.getElementById('ghRepo') && saved.repo) document.getElementById('ghRepo').value = saved.repo;
+        if (document.getElementById('ghBranch') && saved.branch) document.getElementById('ghBranch').value = saved.branch;
+        if (document.getElementById('ghToken') && saved.token) document.getElementById('ghToken').value = saved.token;
+      } catch (e) {}
+    }
+
+    function getGhConfig() {
+      const owner = (document.getElementById('ghOwner')?.value || '').trim();
+      const repo = (document.getElementById('ghRepo')?.value || '').trim();
+      const branch = (document.getElementById('ghBranch')?.value || 'main').trim() || 'main';
+      const token = (document.getElementById('ghToken')?.value || '').trim();
+      localStorage.setItem('vc_gh_config', JSON.stringify({ owner, repo, branch, token }));
+      return { owner, repo, branch, token };
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function buildGhHeaders(token) {
+      const cleanToken = String(token || '').replace(/[^ -~]/g, '').trim();
+      const scheme = cleanToken.startsWith('github_pat_') ? 'Bearer' : 'token';
+      return {
+        'Authorization': `${scheme} ${cleanToken}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+    }
+
+    function xhrGhRequest(url, options) {
+      return new Promise((resolve, reject) => {
+        try {
+          const xhr = new XMLHttpRequest();
+          xhr.open((options && options.method) || 'GET', url, true);
+          const hdrs = (options && options.headers) || {};
+          Object.keys(hdrs).forEach((k) => {
+            try { xhr.setRequestHeader(k, hdrs[k]); } catch (e) {}
+          });
+          xhr.onload = () => {
+            const text = xhr.responseText || '';
+            resolve({
+              ok: xhr.status >= 200 && xhr.status < 300,
+              status: xhr.status,
+              json: async () => {
+                try { return JSON.parse(text); } catch (e) { return {}; }
+              }
+            });
+          };
+          xhr.onerror = () => reject(new Error('XHR 요청 실패'));
+          xhr.onabort = () => reject(new Error('XHR 요청 중단'));
+          xhr.send(options && options.body ? options.body : null);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    async function safeGhFetch(url, options, label) {
+      try {
+        return await fetch(url, options);
+      } catch (netErr) {
+        try {
+          return await xhrGhRequest(url, options);
+        } catch (xhrErr) {
+          const msg = netErr && netErr.message ? netErr.message : String(netErr);
+          const xmsg = xhrErr && xhrErr.message ? xhrErr.message : String(xhrErr);
+          throw new Error(`[${label}] fetch=${msg} / xhr=${xmsg} - 토큰 권한(Contents Read & write, vintagecore 저장소 선택)과 브라우저 확장/네트워크 차단을 확인해 주세요.`);
+        }
+      }
+    }
+
+    async function upsertGithubFile({ owner, repo, branch, token, filePath, base64Content, commitMessage }) {
+      const cleanOwner = String(owner || '').trim();
+      const cleanRepo = String(repo || '').trim();
+      const cleanBranch = String(branch || 'main').trim() || 'main';
+      const cleanToken = String(token || '').replace(/[^ -~]/g, '').trim();
+      const cleanPath = String(filePath || '').replace(/^\/+/, '');
+
+      if (!cleanToken) {
+        throw new Error('유효한 영문/숫자 GitHub Token을 입력해 주세요.');
+      }
+      if (!cleanPath) {
+        throw new Error('업로드할 파일 경로가 비어 있습니다.');
+      }
+
+      const apiBase = `https://api.github.com/repos/${encodeURIComponent(cleanOwner)}/${encodeURIComponent(cleanRepo)}/contents/${cleanPath.split('/').map(encodeURIComponent).join('/')}`;
+      const headers = buildGhHeaders(cleanToken);
+
+      let sha = undefined;
+      const getRes = await safeGhFetch(`${apiBase}?ref=${encodeURIComponent(cleanBranch)}`, { headers }, 'GET 파일 조회');
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        if (existing && existing.sha) sha = existing.sha;
+      }
+
+      const body = {
+        message: commitMessage,
+        content: base64Content,
+        branch: cleanBranch
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await safeGhFetch(apiBase, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(body)
+      }, 'PUT 파일 업로드');
+      const resJson = await putRes.json().catch(() => ({}));
+      if (!putRes.ok) {
+        throw new Error(resJson.message || `GitHub API 오류 (${putRes.status})`);
+      }
+      return resJson;
+    }
+
+    window.pushBrandJsToGithub = async function() {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const { owner, repo, branch, token } = getGhConfig();
+      if (!owner || !repo || !token) return alert('GitHub Owner, Repository, Token을 입력해 주세요.');
+
+      const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
+      syncBrandJsPreview(brand);
+      const code = document.getElementById('adminBrandJsOutput')?.value || '';
+      const filePath = `brands/${brandToFolderSlug(brand)}/products.js`;
+      const statusEl = document.getElementById('ghStatusMsg');
+      if (statusEl) statusEl.innerText = `${filePath} 커밋 중...`;
+
+      try {
+        await upsertGithubFile({
+          owner,
+          repo,
+          branch,
+          token,
+          filePath,
+          base64Content: utf8ToBase64(code),
+          commitMessage: `Update ${filePath} from VintageCore Admin`
+        });
+        if (statusEl) statusEl.innerText = `완료: ${owner}/${repo} (${branch}) -> ${filePath} 반영됨`;
+        alert(`${filePath}가 GitHub 저장소에 반영되었습니다.`);
+      } catch (err) {
+        if (statusEl) statusEl.innerText = `실패: ${err.message}`;
+        alert(`GitHub 반영 실패: ${err.message}`);
+      }
+    };
+
+    window.pushSelectedImageToGithub = async function() {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const { owner, repo, branch, token } = getGhConfig();
+      if (!owner || !repo || !token) return alert('GitHub Owner, Repository, Token을 입력해 주세요.');
+      if (!pendingUploadedImageDataUrl || !pendingUploadedImageDataUrl.includes(',')) {
+        return alert('먼저 업로드할 이미지 파일을 선택해 주세요.');
+      }
+
+      const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
+      const pathInput = document.getElementById('adminProdImagePath');
+      const filePath = (pathInput?.value || `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`).trim();
+      const base64Data = pendingUploadedImageDataUrl.split(',')[1];
+      const statusEl = document.getElementById('ghStatusMsg');
+      if (statusEl) statusEl.innerText = `${filePath} 이미지 업로드 중...`;
+
+      try {
+        await upsertGithubFile({
+          owner,
+          repo,
+          branch,
+          token,
+          filePath,
+          base64Content: base64Data,
+          commitMessage: `Add product image ${filePath} from VintageCore Admin`
+        });
+        if (statusEl) statusEl.innerText = `완료: ${owner}/${repo} (${branch}) -> ${filePath} 업로드됨`;
+        alert(`${filePath} 이미지가 GitHub 저장소에 업로드되었습니다.`);
+      } catch (err) {
+        if (statusEl) statusEl.innerText = `실패: ${err.message}`;
+        alert(`이미지 업로드 실패: ${err.message}`);
+      }
+    };
+
+    loadGhConfig();
+
+    function brandOptionsHtml(selectedBrand) {
+      return BRAND_ORDER.map(b =>
+        `<option value="${escapeHtml(b)}" ${resolveBrand({ brand: selectedBrand }) === b ? 'selected' : ''}>${escapeHtml(b)}</option>`
+      ).join('');
+    }
+
+    function subtypeOptionsHtml(selectedSub) {
+      const norm = normalizeSubtype(selectedSub);
+      return SUBTYPE_LIST.map(st =>
+        `<option value="${escapeHtml(st)}" ${norm === st ? 'selected' : ''}>${escapeHtml(st)}</option>`
+      ).join('');
+    }
 
     function renderAdminStockList() {
       const container = document.getElementById('adminStockList');
@@ -1964,35 +3022,322 @@
         ? `<p style="margin-bottom:0.8rem; color:#8c3b2b; font-size:0.9rem;">현재 브랜드 폴더 products.js 목록으로 표시 중입니다. DB 영구 저장을 원하시면 Supabase products 테이블에도 상품을 등록해 주세요.</p>`
         : '';
 
-      container.innerHTML = noticeHtml + groupedProducts.map(grp => `
-        <div class="stock-group-card">
-          <div style="font-weight:bold; margin-bottom:0.5rem;">[${grp.brand}] ${grp.name} (${Number(grp.price).toLocaleString()}원)</div>
-          ${getSafeVariants(grp).map(v => `
-            <div class="stock-size-row">
+      syncBrandJsPreview(document.getElementById('adminProdBrand')?.value);
+
+      if (!groupedProducts || groupedProducts.length === 0) {
+        container.innerHTML = noticeHtml + `<p style="color:#666; font-size:0.85rem;">등록된 상품이 없습니다.</p>`;
+        return;
+      }
+
+      container.innerHTML = noticeHtml + groupedProducts.map((grp, gIdx) => {
+        const isEditingGroup = editingGroupKey === grp.groupKey;
+        const variants = getSafeVariants(grp);
+
+        const groupEditFormHtml = isEditingGroup ? `
+          <div class="admin-edit-box" data-group-edit-box="${gIdx}">
+            <div style="font-weight:800; font-size:0.78rem; margin-bottom:0.6rem;">제품 정보 수정 (전체 사이즈 일괄 적용)</div>
+            <div class="admin-edit-grid">
               <div>
-                <strong>${v.size}</strong>
+                <label>브랜드</label>
+                <select class="edit-grp-brand">${brandOptionsHtml(grp.brand)}</select>
+              </div>
+              <div>
+                <label>유형 (CATEGORY)</label>
+                <select class="edit-grp-subtype">${subtypeOptionsHtml(grp.subtype)}</select>
+              </div>
+              <div>
+                <label>상품명</label>
+                <input type="text" class="edit-grp-name" value="${escapeHtml(grp.name)}">
+              </div>
+              <div>
+                <label>가격 (원)</label>
+                <input type="number" class="edit-grp-price" min="0" step="1000" value="${Number(grp.price || 0)}">
+              </div>
+            </div>
+            <div style="margin-top:0.6rem;">
+              <label>이미지 경로</label>
+              <input type="text" class="edit-grp-img" value="${escapeHtml(grp.img || '')}">
+            </div>
+            <div class="admin-action-row" style="margin-top:0.75rem;">
+              <button type="button" class="btn btn-sm save-group-edit-btn" data-group-idx="${gIdx}">수정 저장</button>
+              <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">취소</button>
+            </div>
+          </div>
+        ` : '';
+
+        const variantRowsHtml = variants.map((v) => {
+          const safeVid = escapeHtml(String(v.id)).replace(/'/g, '&#39;');
+          const isEditingVariant = String(editingVariantId) === String(v.id);
+
+          const variantEditHtml = isEditingVariant ? `
+            <div class="admin-edit-box" style="width:100%; margin:0.5rem 0 0.25rem;" data-variant-edit-box="${safeVid}">
+              <div class="admin-edit-grid">
+                <div>
+                  <label>사이즈</label>
+                  <input type="text" class="edit-var-size" value="${escapeHtml(v.size)}">
+                </div>
+                <div>
+                  <label>가격 (원)</label>
+                  <input type="number" class="edit-var-price" min="0" step="1000" value="${Number(v.price ?? grp.price ?? 0)}">
+                </div>
+              </div>
+              <div class="admin-action-row" style="margin-top:0.6rem;">
+                <button type="button" class="btn btn-sm save-variant-edit-btn" data-product-id="${safeVid}">항목 저장</button>
+                <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">취소</button>
+              </div>
+            </div>
+          ` : '';
+
+          return `
+            <div class="stock-size-row" style="flex-wrap:wrap;">
+              <div>
+                <strong>${escapeHtml(v.size)}</strong>
+                <span style="font-size:0.75rem; color:#555; margin-left:0.4rem;">${Number(v.price ?? grp.price ?? 0).toLocaleString()}원</span>
                 <span class="status-badge ${v.is_sold_out ? 'status-out' : 'status-in'}" style="margin-left:0.4rem;">
                   ${v.is_sold_out ? '품절' : '판매중'}
                 </span>
               </div>
-              <button
-                type="button"
-                class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'}"
-                onclick="toggleSizeSoldOut('${String(v.id)}', ${!v.is_sold_out})"
-              >
-                ${v.is_sold_out ? '판매중으로 변경' : '품절 처리'}
-              </button>
+              <div class="admin-action-row">
+                <button
+                  type="button"
+                  class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'} toggle-soldout-btn"
+                  data-product-id="${safeVid}"
+                  data-next-soldout="${!v.is_sold_out}"
+                >
+                  ${v.is_sold_out ? '판매중으로 변경' : '품절 처리'}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm edit-variant-btn"
+                  data-product-id="${safeVid}"
+                >
+                  수정
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-danger btn-sm delete-variant-btn"
+                  data-product-id="${safeVid}"
+                  data-product-name="${escapeHtml(grp.name)}"
+                  data-product-size="${escapeHtml(v.size)}"
+                >
+                  삭제
+                </button>
+              </div>
+              ${variantEditHtml}
             </div>
-          `).join('')}
-        </div>
-      `).join('');
+          `;
+        }).join('');
+
+        return `
+          <div class="stock-group-card">
+            <div class="admin-group-header">
+              <div>
+                <div style="font-weight:bold;">[${escapeHtml(grp.brand)} · ${escapeHtml(grp.subtype)}] ${escapeHtml(grp.name)} (${Number(grp.price).toLocaleString()}원)</div>
+                ${grp.img ? `<div style="font-size:0.72rem; color:#666; margin-top:0.15rem;">이미지: ${escapeHtml(grp.img)}</div>` : ''}
+              </div>
+              <div class="admin-action-row">
+                <button type="button" class="btn btn-outline btn-sm edit-group-btn" data-group-idx="${gIdx}">제품 수정</button>
+                <button type="button" class="btn btn-danger btn-sm delete-group-btn" data-group-idx="${gIdx}">상품 삭제</button>
+              </div>
+            </div>
+            ${groupEditFormHtml}
+            ${variantRowsHtml}
+          </div>
+        `;
+      }).join('');
     }
 
+    window.startGroupEdit = function(groupIndex) {
+      const grp = groupedProducts[groupIndex];
+      if (!grp) return;
+      editingVariantId = null;
+      editingGroupKey = editingGroupKey === grp.groupKey ? null : grp.groupKey;
+      renderAdminStockList();
+    };
+
+    window.startVariantEdit = function(productId) {
+      editingGroupKey = null;
+      editingVariantId = String(editingVariantId) === String(productId) ? null : String(productId);
+      renderAdminStockList();
+    };
+
+    window.cancelAdminEdit = function() {
+      editingGroupKey = null;
+      editingVariantId = null;
+      renderAdminStockList();
+    };
+
+    window.saveGroupEdit = async function(groupIndex) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+
+      const grp = groupedProducts[groupIndex];
+      const box = document.querySelector(`[data-group-edit-box="${groupIndex}"]`);
+      if (!grp || !box) return;
+
+      const nextBrand = (box.querySelector('.edit-grp-brand')?.value || grp.brand || 'BAPE').trim().toUpperCase();
+      const nextSubtype = normalizeSubtype(box.querySelector('.edit-grp-subtype')?.value || grp.subtype || 'HOODIES');
+      const nextName = (box.querySelector('.edit-grp-name')?.value || '').trim();
+      const nextPrice = Math.max(0, Number(box.querySelector('.edit-grp-price')?.value ?? grp.price ?? 0));
+      const nextImg = (box.querySelector('.edit-grp-img')?.value || '').trim();
+
+      if (!nextName) return alert('상품명을 입력해 주세요.');
+
+      const targetIds = new Set(getSafeVariants(grp).map(v => String(v.id)));
+
+      if (!usingFallbackProducts) {
+        const numericIds = Array.from(targetIds).map(id => Number(id)).filter(n => Number.isFinite(n));
+        if (numericIds.length > 0) {
+          const { error } = await supabase
+            .from('products')
+            .update({
+              name: nextName,
+              price: nextPrice,
+              img: nextImg
+            })
+            .in('id', numericIds);
+
+          if (error) {
+            return alert(`제품 수정 실패: ${error.message}`);
+          }
+        }
+      }
+
+      products = products.map(p => {
+        if (!targetIds.has(String(p.id))) return p;
+        return {
+          ...p,
+          brand: nextBrand,
+          category: nextSubtype,
+          name: nextName,
+          price: nextPrice,
+          img: nextImg
+        };
+      });
+
+      editingGroupKey = null;
+      lastProductsFingerprint = getProductsFingerprint(products);
+      groupedProducts = buildProductGroups(products);
+      window.renderProducts();
+      syncOpenSizeModal();
+      renderAdminStockList();
+      syncBrandJsPreview(nextBrand);
+      alert('제품 정보가 수정되었습니다.');
+    };
+
+    window.saveVariantEdit = async function(productId) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+
+      const safeSelectorId = String(productId).replace(/"/g, '\"');
+      const box = document.querySelector(`[data-variant-edit-box="${safeSelectorId}"]`);
+      if (!box) return;
+
+      const nextSize = (box.querySelector('.edit-var-size')?.value || '').trim() || 'FREE';
+      const nextPrice = Math.max(0, Number(box.querySelector('.edit-var-price')?.value ?? 0));
+
+      if (!usingFallbackProducts) {
+        const { error } = await supabase
+          .from('products')
+          .update({
+            size: nextSize,
+            price: nextPrice
+          })
+          .eq('id', productId);
+
+        if (error) {
+          return alert(`항목 수정 실패: ${error.message}`);
+        }
+      }
+
+      products = products.map(p => String(p.id) === String(productId)
+        ? { ...p, size: nextSize, price: nextPrice }
+        : p
+      );
+
+      editingVariantId = null;
+      lastProductsFingerprint = getProductsFingerprint(products);
+      groupedProducts = buildProductGroups(products);
+      window.renderProducts();
+      syncOpenSizeModal();
+      renderAdminStockList();
+      alert('사이즈 및 가격이 수정되었습니다.');
+    };
+
+    window.deleteVariantProduct = async function(productId, productName = '', sizeLabel = '') {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+
+      const label = `${productName ? productName + ' ' : ''}${sizeLabel ? '(' + sizeLabel + ')' : ''}`.trim() || `ID ${productId}`;
+      if (!confirm(`${label} 항목을 삭제하시겠습니까?`)) return;
+
+      if (!usingFallbackProducts) {
+        const { error } = await supabase
+          .from('products')
+          .delete()
+          .eq('id', productId);
+
+        if (error) {
+          return alert(`상품 삭제 실패: ${error.message}`);
+        }
+      }
+
+      products = products.filter(p => String(p.id) !== String(productId));
+      if (String(editingVariantId) === String(productId)) editingVariantId = null;
+
+      lastProductsFingerprint = getProductsFingerprint(products);
+      groupedProducts = buildProductGroups(products);
+      window.renderProducts();
+      syncOpenSizeModal();
+      renderAdminStockList();
+      alert(`${label} 항목이 삭제되었습니다.`);
+    };
+
+    window.deleteGroupProduct = async function(groupIndex) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+
+      const grp = groupedProducts[groupIndex];
+      if (!grp) return;
+
+      const variants = getSafeVariants(grp);
+      if (!confirm(`[${grp.brand}] ${grp.name} 상품(${variants.length}개 사이즈 항목)을 완전히 삭제하시겠습니까?`)) return;
+
+      const targetIds = new Set(variants.map(v => String(v.id)));
+
+      if (!usingFallbackProducts) {
+        const numericIds = Array.from(targetIds).map(id => Number(id)).filter(n => Number.isFinite(n));
+        if (numericIds.length > 0) {
+          const { error } = await supabase
+            .from('products')
+            .delete()
+            .in('id', numericIds);
+
+          if (error) {
+            return alert(`상품 삭제 실패: ${error.message}`);
+          }
+        }
+      }
+
+      products = products.filter(p => !targetIds.has(String(p.id)));
+      if (editingGroupKey === grp.groupKey) editingGroupKey = null;
+
+      lastProductsFingerprint = getProductsFingerprint(products);
+      groupedProducts = buildProductGroups(products);
+      window.renderProducts();
+      syncOpenSizeModal();
+      renderAdminStockList();
+      syncBrandJsPreview(grp.brand);
+      alert(`${grp.name} 상품이 삭제되었습니다.`);
+    };
+
     window.toggleSizeSoldOut = async function(productId, nextSoldOut) {
-      if (!adminProfile) return alert('관리자 권한이 없습니다.');
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const targetSoldOut = Boolean(nextSoldOut);
 
       if (usingFallbackProducts) {
-        products = products.map(p => String(p.id) === String(productId) ? { ...p, is_sold_out: nextSoldOut } : p);
+        products = products.map(p => String(p.id) === String(productId) ? { ...p, is_sold_out: targetSoldOut } : p);
         lastProductsFingerprint = getProductsFingerprint(products);
         groupedProducts = buildProductGroups(products);
         window.renderProducts();
@@ -2004,7 +3349,7 @@
 
       const { data, error } = await supabase
         .from('products')
-        .update({ is_sold_out: nextSoldOut })
+        .update({ is_sold_out: targetSoldOut })
         .eq('id', productId)
         .select('id, is_sold_out');
 
@@ -2016,7 +3361,7 @@
       }
 
       await loadProducts({ forceGroupRebuild: true });
-      alert(nextSoldOut ? '품절 상태가 DB에 저장되었습니다. 다른 사용자도 이용할 수 없습니다.' : '판매중 상태가 DB에 저장되었습니다.');
+      alert(targetSoldOut ? '품절 상태가 DB에 저장되었습니다. 다른 사용자도 이용할 수 없습니다.' : '판매중 상태가 DB에 저장되었습니다.');
     };
 
     window.refreshAdminAll = async function() {
@@ -2028,7 +3373,9 @@
     window.openAdminPanel = async function() {
       await syncAuthState();
       if (!adminProfile) {
-        const detail = adminCheckError ? `\n오류: ${adminCheckError}` : `\n현재 UID: ${currentUser?.id || '없음'}`;
+        const detail = adminCheckError ? `
+오류: ${adminCheckError}` : `
+현재 UID: ${currentUser?.id || '없음'}`;
         return alert(`등록된 관리자 계정이 아닙니다.${detail}`);
       }
       await window.showSection('admin');
@@ -2048,26 +3395,36 @@
       if (error) return container.innerHTML = `조회 오류: ${error.message}`;
       if (!data || data.length === 0) return container.innerHTML = '접수된 주문이 없습니다.';
 
-      container.innerHTML = data.map(o => `
+      const allowedStatuses = ['입금대기', '입금확인', '배송중', '완료', '취소'];
+      container.innerHTML = data.map(o => {
+        const safeOrderId = escapeHtml(String(o.id)).replace(/'/g, '&#39;');
+        const safeStatus = allowedStatuses.includes(o.status) ? o.status : '입금대기';
+        return `
         <div class="order-card">
-          <div class="order-num">주문번호: ${o.order_number}</div>
-          <div>주문자: ${o.customer_name} / 연락처: ${o.customer_phone} / 입금자: ${o.depositor_name}</div>
-          <div>주소: ${o.customer_address}</div>
+          <div class="order-num">주문번호: ${escapeHtml(o.order_number)}</div>
+          <div>주문자: ${escapeHtml(o.customer_name)} / 연락처: ${escapeHtml(o.customer_phone)} / 입금자: ${escapeHtml(o.depositor_name)}</div>
+          <div>주소: ${escapeHtml(o.customer_address)}</div>
           ${renderItemsListHtml(o.items)}
-          <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${o.status}</strong></div>
+          <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${escapeHtml(safeStatus)}</strong></div>
           <div style="margin-top:0.5rem;">
-            <select onchange="updateOrderStatus(${o.id}, this.value)">
-              ${['입금대기', '입금확인', '배송중', '완료', '취소'].map(st =>
-                `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`
+            <select class="admin-order-status-select" data-order-id="${safeOrderId}">
+              ${allowedStatuses.map(st =>
+                `<option value="${escapeHtml(st)}" ${safeStatus === st ? 'selected' : ''}>${escapeHtml(st)}</option>`
               ).join('')}
             </select>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     };
 
     window.updateOrderStatus = async function(orderId, status) {
-      if (!adminProfile) return alert('관리자 권한이 없습니다.');
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const allowedStatuses = ['입금대기', '입금확인', '배송중', '완료', '취소'];
+      if (!allowedStatuses.includes(status)) {
+        return alert('허용되지 않은 주문 상태입니다.');
+      }
       const { error } = await supabase.from('orders').update({ status }).eq('id', orderId);
       if (error) {
         await window.loadAdminOrders();
@@ -2077,6 +3434,219 @@
       alert(`주문 상태가 '${status}'(으)로 적용되었습니다.`);
     };
 
+    function bindAllEvents() {
+      const noticeOverlayEl = document.getElementById('noticeOverlay');
+      if (noticeOverlayEl) {
+        noticeOverlayEl.addEventListener('change', (e) => {
+          if (e.target && e.target.classList && e.target.classList.contains('notice-checkbox')) {
+            window.updateNoticeButton();
+          }
+        });
+        noticeOverlayEl.addEventListener('click', (e) => {
+          const btn = e.target && e.target.closest ? e.target.closest('#enterShopBtn') : null;
+          if (btn && !btn.disabled) {
+            window.enterShop();
+          }
+        });
+      }
+
+      const sizeOverlay = document.getElementById('sizeModalOverlay');
+      if (sizeOverlay) sizeOverlay.addEventListener('click', window.handleSizeOverlayClick);
+      const confirmSizeBtn = document.getElementById('confirmSizeAddBtn');
+      if (confirmSizeBtn) confirmSizeBtn.addEventListener('click', window.confirmAddSelectedSize);
+      const closeSizeBtn = document.getElementById('closeSizeModalBtn');
+      if (closeSizeBtn) closeSizeBtn.addEventListener('click', window.closeSizeModal);
+
+      const sizeOptionsWrap = document.getElementById('sizeOptions');
+      if (sizeOptionsWrap) {
+        sizeOptionsWrap.addEventListener('click', (e) => {
+          const btn = e.target.closest('.size-btn[data-vidx]');
+          if (!btn || btn.disabled) return;
+          window.selectSizeOption(Number(btn.dataset.vidx));
+        });
+      }
+
+      let flyoutLeaveTimer = null;
+      function openDrawerBrandFlyout(brandName, toggleMode = false) {
+        clearTimeout(flyoutLeaveTimer);
+        document.querySelectorAll('.drawer-brand-item').forEach(item => {
+          if (item.dataset.brandItem === brandName) {
+            item.classList.toggle('open', toggleMode ? !item.classList.contains('open') : true);
+          } else {
+            item.classList.remove('open');
+          }
+        });
+      }
+      function scheduleCloseBrandFlyout() {
+        clearTimeout(flyoutLeaveTimer);
+        flyoutLeaveTimer = setTimeout(() => {
+          document.querySelectorAll('.drawer-brand-item').forEach(item => item.classList.remove('open'));
+        }, 150);
+      }
+
+      document.querySelectorAll('.drawer-brand-item[data-brand-item]').forEach(item => {
+        const brandName = item.dataset.brandItem;
+        item.addEventListener('mouseenter', () => openDrawerBrandFlyout(brandName, false));
+        item.addEventListener('mouseleave', scheduleCloseBrandFlyout);
+      });
+      document.querySelectorAll('.drawer-cat-btn[data-brand]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const brand = btn.dataset.brand;
+          if (brand === 'ALL') {
+            window.selectBrandCategory('ALL', 'ALL');
+            return;
+          }
+          openDrawerBrandFlyout(brand, true);
+        });
+      });
+      document.querySelectorAll('.drawer-subtype-btn[data-brand][data-subtype]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.selectBrandCategory(btn.dataset.brand, btn.dataset.subtype);
+        });
+      });
+      document.querySelectorAll('.drawer-sub-toggle[data-toggle-brand]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const brand = btn.dataset.toggleBrand;
+          if (brand) openDrawerBrandFlyout(brand, true);
+        });
+      });
+
+      document.querySelectorAll('#sortMenu .sort-option[data-sort]').forEach(btn => {
+        btn.addEventListener('click', () => window.selectSortOption(btn.dataset.sort, btn.dataset.label));
+      });
+
+      const homeBtn = document.getElementById('brandHomeBtn');
+      if (homeBtn) homeBtn.addEventListener('click', window.goHome);
+      const openNoticeNavBtn = document.getElementById('openNoticeNavBtn');
+      if (openNoticeNavBtn) openNoticeNavBtn.addEventListener('click', window.openNotice);
+      const cartNavBtn = document.getElementById('cartNavBtn');
+      if (cartNavBtn) cartNavBtn.addEventListener('click', () => window.showSection('cart'));
+      const myOrdersNavBtn = document.getElementById('myOrdersNavBtn');
+      if (myOrdersNavBtn) myOrdersNavBtn.addEventListener('click', window.openMyOrders);
+      const authBtn = document.getElementById('authBtn');
+      if (authBtn) authBtn.addEventListener('click', () => window.showSection('signup'));
+      const loginOpenBtn = document.getElementById('loginOpenBtn');
+      if (loginOpenBtn) loginOpenBtn.addEventListener('click', () => window.showSection('login'));
+      const adminNavBtn = document.getElementById('adminNavBtn');
+      if (adminNavBtn) adminNavBtn.addEventListener('click', window.openAdminPanel);
+      const logoutBtn = document.getElementById('logoutBtn');
+      if (logoutBtn) logoutBtn.addEventListener('click', window.logout);
+
+      const heroPrevBtn = document.getElementById('heroPrevBtn');
+      if (heroPrevBtn) heroPrevBtn.addEventListener('click', () => window.moveHeroSlide(-1));
+      const heroNextBtn = document.getElementById('heroNextBtn');
+      if (heroNextBtn) heroNextBtn.addEventListener('click', () => window.moveHeroSlide(1));
+      const bestsellerMoreBtn = document.getElementById('bestsellerMoreBtn');
+      if (bestsellerMoreBtn) bestsellerMoreBtn.addEventListener('click', () => window.selectBrandCategory('ALL'));
+
+      const goToCheckoutBtn = document.getElementById('goToCheckoutBtn');
+      if (goToCheckoutBtn) goToCheckoutBtn.addEventListener('click', window.goToCheckout);
+      const completeOrderBtn = document.getElementById('completeOrderBtn');
+      if (completeOrderBtn) completeOrderBtn.addEventListener('click', window.completeOrder);
+      const backToCartBtn = document.getElementById('backToCartBtn');
+      if (backToCartBtn) backToCartBtn.addEventListener('click', () => window.showSection('cart'));
+
+      const adminProdImgFile = document.getElementById('adminProdImageFile');
+      if (adminProdImgFile) adminProdImgFile.addEventListener('change', window.handleAdminImageFileChange);
+      const adminProdBrandSel = document.getElementById('adminProdBrand');
+      if (adminProdBrandSel) adminProdBrandSel.addEventListener('change', (e) => {
+        syncBrandJsPreview(e.target.value);
+        const pathEl = document.getElementById('adminProdImagePath');
+        if (pathEl && pendingUploadedFileName) {
+          pathEl.value = `brands/${brandToFolderSlug(e.target.value)}/${pendingUploadedFileName}`;
+        }
+      });
+      const addAdminProdBtn = document.getElementById('addAdminProductBtn');
+      if (addAdminProdBtn) addAdminProdBtn.addEventListener('click', window.addAdminProductEntries);
+      const copyBrandJsBtn = document.getElementById('copyBrandJsBtn');
+      if (copyBrandJsBtn) copyBrandJsBtn.addEventListener('click', window.copyBrandJsCode);
+      const downloadBrandJsBtn = document.getElementById('downloadBrandJsBtn');
+      if (downloadBrandJsBtn) downloadBrandJsBtn.addEventListener('click', window.downloadBrandJsCode);
+      const pushBrandJsGithubBtn = document.getElementById('pushBrandJsGithubBtn');
+      if (pushBrandJsGithubBtn) pushBrandJsGithubBtn.addEventListener('click', window.pushBrandJsToGithub);
+      const pushImageGithubBtn = document.getElementById('pushImageGithubBtn');
+      if (pushImageGithubBtn) pushImageGithubBtn.addEventListener('click', window.pushSelectedImageToGithub);
+      const refreshAdminBtn = document.getElementById('refreshAdminBtn');
+      if (refreshAdminBtn) refreshAdminBtn.addEventListener('click', window.refreshAdminAll);
+
+      document.addEventListener('click', (e) => {
+        const card = e.target.closest('.product-card[data-group-idx]');
+        if (card) {
+          window.openSizeModal(Number(card.dataset.groupIdx));
+          return;
+        }
+        const delCartBtn = e.target.closest('.remove-cart-btn[data-cart-idx]');
+        if (delCartBtn) {
+          window.removeFromCart(Number(delCartBtn.dataset.cartIdx));
+          return;
+        }
+        const soldoutBtn = e.target.closest('.toggle-soldout-btn[data-product-id]');
+        if (soldoutBtn) {
+          const nextVal = soldoutBtn.dataset.nextSoldout === 'true';
+          window.toggleSizeSoldOut(soldoutBtn.dataset.productId, nextVal);
+          return;
+        }
+        const editGroupBtn = e.target.closest('.edit-group-btn[data-group-idx]');
+        if (editGroupBtn) {
+          window.startGroupEdit(Number(editGroupBtn.dataset.groupIdx));
+          return;
+        }
+        const saveGroupBtn = e.target.closest('.save-group-edit-btn[data-group-idx]');
+        if (saveGroupBtn) {
+          window.saveGroupEdit(Number(saveGroupBtn.dataset.groupIdx));
+          return;
+        }
+        const deleteGroupBtn = e.target.closest('.delete-group-btn[data-group-idx]');
+        if (deleteGroupBtn) {
+          window.deleteGroupProduct(Number(deleteGroupBtn.dataset.groupIdx));
+          return;
+        }
+        const editVarBtn = e.target.closest('.edit-variant-btn[data-product-id]');
+        if (editVarBtn) {
+          window.startVariantEdit(editVarBtn.dataset.productId);
+          return;
+        }
+        const saveVarBtn = e.target.closest('.save-variant-edit-btn[data-product-id]');
+        if (saveVarBtn) {
+          window.saveVariantEdit(saveVarBtn.dataset.productId);
+          return;
+        }
+        const deleteVarBtn = e.target.closest('.delete-variant-btn[data-product-id]');
+        if (deleteVarBtn) {
+          window.deleteVariantProduct(
+            deleteVarBtn.dataset.productId,
+            deleteVarBtn.dataset.productName || '',
+            deleteVarBtn.dataset.productSize || ''
+          );
+          return;
+        }
+        const cancelEditBtn = e.target.closest('.cancel-edit-btn');
+        if (cancelEditBtn) {
+          window.cancelAdminEdit();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const card = e.target.closest('.product-card[data-group-idx]');
+        if (card && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          window.openSizeModal(Number(card.dataset.groupIdx));
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        const sel = e.target.closest('.admin-order-status-select[data-order-id]');
+        if (sel) {
+          window.updateOrderStatus(sel.dataset.orderId, sel.value);
+        }
+      });
+    }
+
+    bindAllEvents();
+
     supabase.auth.onAuthStateChange(async () => {
       await syncAuthState();
     });
@@ -2084,7 +3654,7 @@
     groupedProducts = buildProductGroups(products);
     window.renderProducts();
     renderCart();
-    updateNoticeButton();
+    window.updateNoticeButton();
     loadProducts({ silent: true });
     subscribeProductsRealtime();
     syncAuthState();
@@ -2126,6 +3696,15 @@
         isTransitioning = true;
         currentIndex += step;
         updateSlide();
+        startAutoSlide();
+      };
+
+      window.resetHeroSlider = function() {
+        isTransitioning = false;
+        currentIndex = 1;
+        track.style.transition = 'none';
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        void track.offsetWidth;
         startAutoSlide();
       };
 
