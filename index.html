@@ -16,14 +16,20 @@
     .section { display: none; background: #fff; padding: 2rem; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
     .section.active { display: block; }
     h2 { margin-bottom: 1.5rem; border-bottom: 2px solid #2b2927; padding-bottom: 0.5rem; }
+    h3.sub-heading { margin: 1.8rem 0 0.8rem; padding-bottom: 0.3rem; border-bottom: 1px solid #ddd5c7; }
     .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
-    .product-card { border: 1px solid #e0dcd3; padding: 1rem; border-radius: 4px; text-align: center; background: #faf9f6; }
+    .product-card { border: 1px solid #e0dcd3; padding: 1rem; border-radius: 4px; text-align: center; background: #faf9f6; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
+    .product-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-color: #2b2927; }
     .product-img { width: 100%; height: 180px; background: #ddd5c7; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: #555; font-size: 0.9rem; overflow: hidden; }
     .product-img img { width: 100%; height: 100%; object-fit: cover; }
+    .product-hint { margin-top: 0.6rem; font-size: 0.85rem; color: #8c3b2b; font-weight: bold; }
     .btn { background: #2b2927; color: #fff; border: none; padding: 0.6rem 1.2rem; cursor: pointer; border-radius: 3px; margin-top: 0.8rem; width: 100%; font-size: 1rem; }
     .btn:hover:not(:disabled) { background: #47433f; }
     .btn:disabled { background: #9e9a94; cursor: not-allowed; }
     .btn-outline { background: transparent; color: #2b2927; border: 1px solid #2b2927; }
+    .btn-sm { width: auto; margin-top: 0; padding: 0.35rem 0.7rem; font-size: 0.85rem; }
+    .btn-danger { background: #8c3b2b; color: #fff; border: none; }
+    .btn-danger:hover:not(:disabled) { background: #6f2d20; }
     .form-group { margin-bottom: 1rem; }
     .form-group label { display: block; margin-bottom: 0.3rem; font-weight: bold; }
     .form-group input, .form-group select { width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 3px; }
@@ -34,6 +40,14 @@
     .order-card { border: 1px solid #ddd5c7; background: #faf9f6; padding: 1rem; border-radius: 4px; margin-bottom: 1rem; }
     .order-num { font-weight: bold; color: #8c3b2b; font-size: 1.05rem; }
 
+    /* 어드민 품절 관리 */
+    .stock-group-card { border: 1px solid #ddd5c7; background: #faf9f6; padding: 1rem; border-radius: 4px; margin-bottom: 1rem; }
+    .stock-size-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0; border-bottom: 1px solid #ece7dc; gap: 0.5rem; }
+    .stock-size-row:last-child { border-bottom: none; }
+    .status-badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 3px; font-size: 0.8rem; font-weight: bold; }
+    .status-in { background: #e3efe5; color: #265930; }
+    .status-out { background: #f5dfdc; color: #8c3b2b; }
+
     body.modal-open { overflow: hidden; }
     .notice-overlay { position: fixed; inset: 0; background: rgba(20, 18, 16, 0.82); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 9999; }
     .notice-overlay.hidden { display: none; }
@@ -43,6 +57,19 @@
     .notice-checks { margin-bottom: 1.2rem; }
     .notice-check-item { display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.6rem; font-size: 0.95rem; cursor: pointer; }
     .notice-warn { color: #8c3b2b; font-size: 0.85rem; margin-bottom: 0.5rem; text-align: center; }
+
+    /* 사이즈 선택 모달 */
+    .size-overlay { position: fixed; inset: 0; background: rgba(20, 18, 16, 0.72); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 9990; }
+    .size-overlay.hidden { display: none; }
+    .size-box { background: #fff; color: #2b2927; width: 100%; max-width: 440px; padding: 1.8rem; border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,0.28); }
+    .size-modal-header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.2rem; }
+    .size-modal-thumb { width: 76px; height: 76px; background: #ddd5c7; border-radius: 4px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #555; }
+    .size-modal-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .size-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 1rem 0 1.2rem; }
+    .size-btn { padding: 0.65rem 0.4rem; border: 1px solid #2b2927; background: #faf9f6; color: #2b2927; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.95rem; }
+    .size-btn:hover:not(:disabled) { background: #ece7dc; }
+    .size-btn.selected { background: #2b2927; color: #fff; }
+    .size-btn.sold-out, .size-btn:disabled { background: #e8e5df; color: #9a958e; border-color: #cbc5bb; cursor: not-allowed; text-decoration: line-through; }
   </style>
 </head>
 <body class="modal-open">
@@ -69,6 +96,23 @@
       </div>
       <p id="noticeWarn" class="notice-warn">본 상품들은 레플리카입니다. 모든 항목에 동의해야 입장할 수 있습니다.</p>
       <button id="enterShopBtn" class="btn" onclick="enterShop()" disabled>동의하고 입장하기</button>
+    </div>
+  </div>
+
+  <!-- 사이즈 선택 모달 -->
+  <div id="sizeModalOverlay" class="size-overlay hidden" onclick="handleSizeOverlayClick(event)">
+    <div class="size-box" role="dialog" aria-modal="true" aria-labelledby="sizeModalTitle">
+      <div class="size-modal-header">
+        <div id="sizeModalThumb" class="size-modal-thumb">VINTAGECORE</div>
+        <div>
+          <h3 id="sizeModalTitle" style="font-size:1.05rem; margin-bottom:0.25rem;">상품명</h3>
+          <p id="sizeModalPrice" style="font-weight:bold; color:#8c3b2b;">0원</p>
+        </div>
+      </div>
+      <p style="font-size:0.9rem; color:#555;">원하시는 사이즈를 선택해 주세요.</p>
+      <div id="sizeOptions" class="size-options"></div>
+      <button id="confirmSizeAddBtn" class="btn" onclick="confirmAddSelectedSize()" disabled>사이즈를 선택해 주세요</button>
+      <button class="btn btn-outline" onclick="closeSizeModal()">닫기</button>
     </div>
   </div>
 
@@ -175,11 +219,16 @@
       <div id="myOrdersList">불러오는 중...</div>
     </section>
 
-    <!-- 7. 어드민 주문 관리 (등록된 관리자 전용) -->
+    <!-- 7. 어드민 주문 및 품절 관리 (등록된 관리자 전용) -->
     <section id="admin" class="section">
-      <h2>어드민 주문 관리 (등록된 관리자 전용)</h2>
+      <h2>어드민 관리 (등록된 관리자 전용)</h2>
       <p id="adminInfo" style="margin-bottom:1rem; color:#555;"></p>
-      <button class="btn btn-outline" style="width:auto; margin-bottom:1rem;" onclick="loadAdminOrders()">새로고침</button>
+      <button class="btn btn-outline btn-sm" style="margin-bottom:1rem;" onclick="refreshAdminAll()">전체 새로고침</button>
+
+      <h3 class="sub-heading">사이즈별 품절 관리</h3>
+      <div id="adminStockList">불러오는 중...</div>
+
+      <h3 class="sub-heading">주문 내역 관리</h3>
       <div id="adminOrdersList">불러오는 중...</div>
     </section>
   </div>
@@ -192,25 +241,29 @@
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const fallbackProducts = [
-      { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "stone-black.jpg" },
-      { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M", img: "stone-black.jpg" },
-      { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL", img: "stone-black.jpg" },
-      { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "2XL", img: "stone-black.jpg" },
-      { id: 5, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "3XL", img: "stone-black.jpg" },
-      { id: 6, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "S", img: "stone-white.jpg" },
-      { id: 7, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "M", img: "stone-white.jpg" },
-      { id: 8, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "L", img: "stone-white.jpg" },
-      { id: 9, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "XL", img: "stone-white.jpg" },
-      { id: 10, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "2XL", img: "stone-white.jpg" },
-      { id: 11, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "3XL", img: "stone-white.jpg" },
-      { id: 12, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "M", img: "bape-green.jpg" },
-      { id: 13, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "L", img: "bape-green.jpg" },
-      { id: 14, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "XL", img: "bape-green.jpg" },
-      { id: 15, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "2XL", img: "bape-green.jpg" },
-      { id: 16, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "3XL", img: "bape-green.jpg" }
+      { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "stone-black.jpg", is_sold_out: false },
+      { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M", img: "stone-black.jpg", is_sold_out: false },
+      { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL", img: "stone-black.jpg", is_sold_out: false },
+      { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "2XL", img: "stone-black.jpg", is_sold_out: false },
+      { id: 5, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "3XL", img: "stone-black.jpg", is_sold_out: false },
+      { id: 6, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "S", img: "stone-white.jpg", is_sold_out: false },
+      { id: 7, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "M", img: "stone-white.jpg", is_sold_out: false },
+      { id: 8, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "L", img: "stone-white.jpg", is_sold_out: false },
+      { id: 9, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "XL", img: "stone-white.jpg", is_sold_out: false },
+      { id: 10, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "2XL", img: "stone-white.jpg", is_sold_out: false },
+      { id: 11, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "3XL", img: "stone-white.jpg", is_sold_out: false },
+      { id: 12, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "M", img: "bape-green.jpg", is_sold_out: false },
+      { id: 13, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "L", img: "bape-green.jpg", is_sold_out: false },
+      { id: 14, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "XL", img: "bape-green.jpg", is_sold_out: false },
+      { id: 15, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "2XL", img: "bape-green.jpg", is_sold_out: false },
+      { id: 16, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "3XL", img: "bape-green.jpg", is_sold_out: false }
     ];
 
     let products = [...fallbackProducts];
+    let usingFallbackProducts = true;
+    let groupedProducts = [];
+    let activeProductGroup = null;
+    let selectedSizeOption = null;
     let cart = JSON.parse(localStorage.getItem('vc_cart')) || [];
     let currentUser = null;
     let adminProfile = null;
@@ -257,12 +310,44 @@
       `;
     }
 
+    function buildProductGroups(list) {
+      const map = new Map();
+      list.forEach((p, idx) => {
+        const key = `${p.name}__${Number(p.price)}__${p.img || ''}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            groupKey: `grp_${idx}`,
+            name: p.name,
+            price: Number(p.price),
+            img: p.img || '',
+            variants: []
+          });
+        }
+        map.get(key).variants.push({
+          id: p.id,
+          name: p.name,
+          price: Number(p.price),
+          size: p.size || 'FREE',
+          img: p.img || '',
+          is_sold_out: Boolean(p.is_sold_out)
+        });
+      });
+      return Array.from(map.values());
+    }
+
     async function loadProducts() {
       const { data, error } = await supabase.from('products').select('*').order('id', { ascending: true });
       if (!error && Array.isArray(data) && data.length > 0) {
-        products = data;
+        products = data.map(p => ({ ...p, is_sold_out: Boolean(p.is_sold_out) }));
+        usingFallbackProducts = false;
+      } else {
+        usingFallbackProducts = true;
       }
+      groupedProducts = buildProductGroups(products);
       renderProducts();
+      if (adminProfile && document.getElementById('admin').classList.contains('active')) {
+        renderAdminStockList();
+      }
     }
 
     async function loadShopBankInfo() {
@@ -390,23 +475,101 @@
 
     function renderProducts() {
       const list = document.getElementById('productList');
-      list.innerHTML = products.map(p => `
-        <div class="product-card">
-          <div class="product-img">${p.img ? `<img src="${p.img}" alt="${p.name}">` : `VINTAGECORE`}</div>
-          <h3>${p.name}</h3>
-          <p>${Number(p.price).toLocaleString()}원 (${p.size})</p>
-          <button class="btn" onclick="addToCart(${p.id})">장바구니 담기</button>
-        </div>
-      `).join('');
+      list.innerHTML = groupedProducts.map((grp, idx) => {
+        const availableCount = grp.variants.filter(v => !v.is_sold_out).length;
+        const sizesText = grp.variants
+          .map(v => v.is_sold_out ? `${v.size}(품절)` : v.size)
+          .join(', ');
+        return `
+          <div class="product-card" role="button" tabindex="0" onclick="openSizeModal(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSizeModal(${idx});}">
+            <div class="product-img">${grp.img ? `<img src="${grp.img}" alt="${grp.name}">` : `VINTAGECORE`}</div>
+            <h3>${grp.name}</h3>
+            <p>${Number(grp.price).toLocaleString()}원</p>
+            <p style="font-size:0.85rem; color:#666; margin-top:0.25rem;">옵션: ${sizesText}</p>
+            <div class="product-hint">${availableCount > 0 ? '터치하여 사이즈 선택' : '전 사이즈 품절'}</div>
+          </div>
+        `;
+      }).join('');
     }
 
-    window.addToCart = function(productId) {
-      const product = products.find(p => p.id === productId);
-      if (!product) return;
-      cart.push(product);
+    window.openSizeModal = function(groupIndex) {
+      const grp = groupedProducts[groupIndex];
+      if (!grp) return;
+
+      activeProductGroup = grp;
+      selectedSizeOption = null;
+
+      document.getElementById('sizeModalTitle').innerText = grp.name;
+      document.getElementById('sizeModalPrice').innerText = `${Number(grp.price).toLocaleString()}원`;
+      document.getElementById('sizeModalThumb').innerHTML = grp.img
+        ? `<img src="${grp.img}" alt="${grp.name}">`
+        : `VINTAGECORE`;
+
+      const optionsEl = document.getElementById('sizeOptions');
+      optionsEl.innerHTML = grp.variants.map((variant, vIdx) => `
+        <button
+          type="button"
+          class="size-btn ${variant.is_sold_out ? 'sold-out' : ''}"
+          data-vidx="${vIdx}"
+          ${variant.is_sold_out ? 'disabled' : `onclick="selectSizeOption(${vIdx})"`}
+        >
+          ${variant.is_sold_out ? `${variant.size} (품절)` : variant.size}
+        </button>
+      `).join('');
+
+      const hasAvailable = grp.variants.some(v => !v.is_sold_out);
+      const confirmBtn = document.getElementById('confirmSizeAddBtn');
+      confirmBtn.disabled = true;
+      confirmBtn.innerText = hasAvailable ? '사이즈를 선택해 주세요' : '선택 가능한 사이즈가 없습니다';
+
+      document.getElementById('sizeModalOverlay').classList.remove('hidden');
+    };
+
+    window.selectSizeOption = function(variantIndex) {
+      if (!activeProductGroup) return;
+      const variant = activeProductGroup.variants[variantIndex];
+      if (!variant || variant.is_sold_out) return;
+
+      selectedSizeOption = variant;
+
+      document.querySelectorAll('#sizeOptions .size-btn').forEach((btn, idx) => {
+        btn.classList.toggle('selected', idx === variantIndex);
+      });
+
+      const confirmBtn = document.getElementById('confirmSizeAddBtn');
+      confirmBtn.disabled = false;
+      confirmBtn.innerText = `${variant.size} 사이즈 장바구니 담기`;
+    };
+
+    window.confirmAddSelectedSize = function() {
+      if (!selectedSizeOption || selectedSizeOption.is_sold_out) {
+        return alert('구매 가능한 사이즈를 먼저 선택해 주세요.');
+      }
+      cart.push({
+        id: selectedSizeOption.id,
+        name: selectedSizeOption.name,
+        price: selectedSizeOption.price,
+        size: selectedSizeOption.size,
+        img: selectedSizeOption.img
+      });
       localStorage.setItem('vc_cart', JSON.stringify(cart));
       renderCart();
-      alert(`${product.name}이(가) 장바구니에 담겼습니다.`);
+      const addedName = selectedSizeOption.name;
+      const addedSize = selectedSizeOption.size;
+      window.closeSizeModal();
+      alert(`${addedName} (${addedSize})이(가) 장바구니에 담겼습니다.`);
+    };
+
+    window.closeSizeModal = function() {
+      activeProductGroup = null;
+      selectedSizeOption = null;
+      document.getElementById('sizeModalOverlay').classList.add('hidden');
+    };
+
+    window.handleSizeOverlayClick = function(event) {
+      if (event.target.id === 'sizeModalOverlay') {
+        window.closeSizeModal();
+      }
     };
 
     window.removeFromCart = function(index) {
@@ -546,6 +709,67 @@
       `).join('');
     };
 
+    function renderAdminStockList() {
+      const container = document.getElementById('adminStockList');
+      if (!adminProfile) return;
+
+      const noticeHtml = usingFallbackProducts
+        ? `<p style="margin-bottom:0.8rem; color:#8c3b2b; font-size:0.9rem;">현재 DB의 products 테이블이 비어 있어 기본 목록으로 표시 중입니다. 영구 저장을 위해 Supabase products 테이블에 상품을 등록해 주세요.</p>`
+        : '';
+
+      container.innerHTML = noticeHtml + groupedProducts.map(grp => `
+        <div class="stock-group-card">
+          <div style="font-weight:bold; margin-bottom:0.5rem;">${grp.name} (${Number(grp.price).toLocaleString()}원)</div>
+          ${grp.variants.map(v => `
+            <div class="stock-size-row">
+              <div>
+                <strong>${v.size}</strong>
+                <span class="status-badge ${v.is_sold_out ? 'status-out' : 'status-in'}" style="margin-left:0.4rem;">
+                  ${v.is_sold_out ? '품절' : '판매중'}
+                </span>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'}"
+                onclick="toggleSizeSoldOut(${v.id}, ${!v.is_sold_out})"
+              >
+                ${v.is_sold_out ? '판매중으로 변경' : '품절 처리'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    window.toggleSizeSoldOut = async function(productId, nextSoldOut) {
+      if (!adminProfile) return alert('관리자 권한이 없습니다.');
+
+      if (usingFallbackProducts) {
+        products = products.map(p => p.id === productId ? { ...p, is_sold_out: nextSoldOut } : p);
+        groupedProducts = buildProductGroups(products);
+        renderProducts();
+        renderAdminStockList();
+        return;
+      }
+
+      const { error } = await supabase
+        .from('products')
+        .update({ is_sold_out: nextSoldOut })
+        .eq('id', productId);
+
+      if (error) {
+        return alert(`품절 상태 변경 실패: ${error.message}`);
+      }
+
+      await loadProducts();
+    };
+
+    window.refreshAdminAll = async function() {
+      await loadProducts();
+      renderAdminStockList();
+      await window.loadAdminOrders();
+    };
+
     window.openAdminPanel = async function() {
       await syncAuthState();
       if (!adminProfile) {
@@ -553,7 +777,7 @@
         return alert(`등록된 관리자 계정이 아닙니다.${detail}`);
       }
       window.showSection('admin');
-      await window.loadAdminOrders();
+      await window.refreshAdminAll();
     };
 
     window.loadAdminOrders = async function() {
