@@ -54,5 +54,41 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "3XL",
     "img": "bape-green.jpg",
     "is_sold_out": false
+  },
+  {
+    "id": 612,
+    "category": "HOODIES",
+    "name": "125",
+    "price": 0,
+    "size": "S",
+    "img": "brands/bape/a_5e1dd264d2cb4bb1b8d8cd5ca9c06387.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 613,
+    "category": "HOODIES",
+    "name": "125",
+    "price": 0,
+    "size": "M",
+    "img": "brands/bape/a_5e1dd264d2cb4bb1b8d8cd5ca9c06387.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 614,
+    "category": "HOODIES",
+    "name": "125",
+    "price": 0,
+    "size": "L",
+    "img": "brands/bape/a_5e1dd264d2cb4bb1b8d8cd5ca9c06387.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 615,
+    "category": "HOODIES",
+    "name": "125",
+    "price": 0,
+    "size": "XL",
+    "img": "brands/bape/a_5e1dd264d2cb4bb1b8d8cd5ca9c06387.jpg",
+    "is_sold_out": false
   }
 ];
