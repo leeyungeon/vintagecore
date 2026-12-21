@@ -1341,7 +1341,7 @@
     <!-- 2. 회원가입 -->
     <section id="signup" class="section">
       <h2>회원가입</h2>
-      <form id="signupForm">
+      <form id="signupForm" method="post">
         <div class="form-group">
           <label for="signupEmail">이메일 (로그인용)</label>
           <input type="email" id="signupEmail" autocomplete="email" required placeholder="example@email.com">
@@ -1373,7 +1373,7 @@
     <!-- 3. 로그인 -->
     <section id="login" class="section">
       <h2>로그인</h2>
-      <form id="loginForm">
+      <form id="loginForm" method="post">
         <div class="form-group">
           <label for="loginEmail">이메일</label>
           <input type="email" id="loginEmail" autocomplete="email" required>
@@ -1443,6 +1443,16 @@
         </div>
         <div id="adminBrandListBadges" style="margin-bottom:0.5rem;"></div>
         <p id="indexSyncStatusMsg" style="font-size:0.75rem; color:#555555;"></p>
+      </div>
+        <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid #e5e5e5;">
+          <h4 style="font-size:0.78rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.45rem;">보안 응답 헤더 (vercel.json)</h4>
+          <p style="font-size:0.74rem; color:#555555; margin-bottom:0.55rem;">CSP·클릭재킹·MIME 스니핑·Referrer 정책을 HTTP 응답 헤더로 적용하려면 저장소 루트에 <code>vercel.json</code>을 추가하세요.</p>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" id="downloadVercelJsonBtn" class="btn btn-outline btn-sm">vercel.json 다운로드</button>
+            <button type="button" id="pushVercelJsonGithubBtn" class="btn btn-sm">GitHub에 vercel.json 커밋</button>
+          </div>
+          <p id="vercelJsonStatusMsg" style="font-size:0.74rem; color:#555555; margin-top:0.45rem;"></p>
+        </div>
       </div>
 
       <div class="admin-panel-box" id="adminProductCreator">
@@ -3335,7 +3345,60 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       return '<!DOCTYPE html>\n' + clone.outerHTML;
     }
 
-    window.downloadUpdatedIndexHtml = function() {
+
+    const VERCEL_SECURITY_CONFIG_JSON = JSON.stringify({
+      headers: [
+        {
+          source: "/(.*)",
+          headers: [
+            { key: "X-Content-Type-Options", value: "nosniff" },
+            { key: "X-Frame-Options", value: "DENY" },
+            { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+            {
+              key: "Content-Security-Policy",
+              value: "default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+            }
+          ]
+        }
+      ]
+    }, null, 2) + "\n";
+
+    window.downloadVercelJsonFile = function() {
+      const blob = new Blob([VERCEL_SECURITY_CONFIG_JSON], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "vercel.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    window.pushVercelJsonToGithub = async function() {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert("관리자 권한이 없습니다.");
+      const { owner, repo, branch, token } = getGhConfig();
+      if (!owner || !repo || !token) return alert("GitHub Owner, Repository, Token을 입력해 주세요.");
+      const statusEl = document.getElementById("vercelJsonStatusMsg");
+      if (statusEl) statusEl.innerText = "vercel.json 커밋 중...";
+      try {
+        await upsertGithubFile({
+          owner,
+          repo,
+          branch,
+          token,
+          filePath: "vercel.json",
+          base64Content: utf8ToBase64(VERCEL_SECURITY_CONFIG_JSON),
+          commitMessage: "Add security response headers in vercel.json"
+        });
+        if (statusEl) statusEl.innerText = `완료: ${owner}/${repo} (${branch}) -> vercel.json 반영됨`;
+        alert("vercel.json이 GitHub 저장소에 반영되었습니다.");
+      } catch (err) {
+        if (statusEl) statusEl.innerText = `실패: ${err.message}`;
+        alert(`vercel.json 반영 실패: ${err.message}`);
+      }
+    };
+
+    window.downloadUpdatedIndexHtml = function()
       const htmlContent = buildUpdatedIndexHtmlSnapshot();
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -4137,6 +4200,12 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       if (pushImageGithubBtn) pushImageGithubBtn.addEventListener('click', window.pushSelectedImageToGithub);
       const addBrandSyncBtn = document.getElementById('addBrandAndSyncIndexBtn');
       if (addBrandSyncBtn) addBrandSyncBtn.addEventListener('click', window.addBrandAndSyncIndex);
+
+      const dlVercelJsonBtn = document.getElementById("downloadVercelJsonBtn");
+      if (dlVercelJsonBtn) dlVercelJsonBtn.addEventListener("click", window.downloadVercelJsonFile);
+      const pushVercelJsonBtn = document.getElementById("pushVercelJsonGithubBtn");
+      if (pushVercelJsonBtn) pushVercelJsonBtn.addEventListener("click", window.pushVercelJsonToGithub);
+
       const dlIndexBtn = document.getElementById('downloadUpdatedIndexBtn');
       if (dlIndexBtn) dlIndexBtn.addEventListener('click', window.downloadUpdatedIndexHtml);
       const closePolicyBtn = document.getElementById('closePolicyModalBtn');
