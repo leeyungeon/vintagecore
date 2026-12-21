@@ -1371,7 +1371,9 @@
               <option value="ACCESSORIES">ACCESSORIES</option>
               <option value="HOODIES" selected>HOODIES</option>
               <option value="T-SHIRTS">T-SHIRTS</option>
+              <option value="LONGSLEEVES">LONGSLEEVES</option>
               <option value="SHORTS">SHORTS</option>
+              <option value="SOCKS">SOCKS</option>
             </select>
           </div>
           <div class="form-group">
@@ -1453,7 +1455,7 @@
       "SUPREME",
       "THOM BROWNE"
     ];
-    const DEFAULT_SUBTYPE_LIST = ["ACCESSORIES", "HOODIES", "T-SHIRTS", "SHORTS"];
+    const DEFAULT_SUBTYPE_LIST = ["ACCESSORIES", "HOODIES", "T-SHIRTS", "LONGSLEEVES", "SHORTS", "SOCKS"];
 
     function loadCustomBrands() {
       try {
@@ -1675,7 +1677,13 @@
     function normalizeSubtype(raw) {
       const val = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
       if (!val || val === 'ALL' || val === '전체') return 'ALL';
-      if (val.includes('ACCESSOR') || val.includes('ACC') || val.includes('CAP') || val.includes('HAT') || val.includes('BELT') || val.includes('RING') || val.includes('BRACELET') || val.includes('NECKLACE') || val.includes('BAG') || val.includes('WALLET') || val.includes('GLASS') || val.includes('SOCK') || val.includes('악세')) {
+      if (val.includes('LONGSLEEVE') || val.includes('LONG-SLEEVE') || val.includes('L/S') || val.includes('LS') || val.includes('롱슬리브') || val.includes('긴팔')) {
+        return 'LONGSLEEVES';
+      }
+      if (val.includes('SOCK') || val.includes('삭스') || val.includes('양말')) {
+        return 'SOCKS';
+      }
+      if (val.includes('ACCESSOR') || val.includes('ACC') || val.includes('CAP') || val.includes('HAT') || val.includes('BELT') || val.includes('RING') || val.includes('BRACELET') || val.includes('NECKLACE') || val.includes('BAG') || val.includes('WALLET') || val.includes('GLASS') || val.includes('악세')) {
         return 'ACCESSORIES';
       }
       if (val.includes('HOODIE') || val.includes('HOOD') || val.includes('ZIP') || val.includes('SWEATSHIRT') || val.includes('후디')) {
@@ -1697,10 +1705,12 @@
         if (norm && norm !== 'ALL') return norm;
       }
       const upperName = String(typeof item === 'string' ? item : item?.name || '').toUpperCase();
+      if (upperName.includes('LONG SLEEVE') || upperName.includes('LONGSLEEVE') || upperName.includes('LONG-SLEEVE') || upperName.includes('L/S') || upperName.includes('롱슬리브') || upperName.includes('긴팔')) return 'LONGSLEEVES';
+      if (upperName.includes('SOCK') || upperName.includes('삭스') || upperName.includes('양말')) return 'SOCKS';
       if (upperName.includes('HOODIE') || upperName.includes('HOOD') || upperName.includes('ZIP') || upperName.includes('후디')) return 'HOODIES';
       if (upperName.includes('TEE') || upperName.includes('T-SHIRT') || upperName.includes('TSHIRT') || upperName.includes('반팔') || upperName.includes('티셔츠')) return 'T-SHIRTS';
       if (upperName.includes('SHORT') || upperName.includes('반바지') || upperName.includes('쇼츠')) return 'SHORTS';
-      if (upperName.includes('CAP') || upperName.includes('HAT') || upperName.includes('BELT') || upperName.includes('RING') || upperName.includes('BRACELET') || upperName.includes('NECKLACE') || upperName.includes('BAG') || upperName.includes('WALLET') || upperName.includes('SOCK') || upperName.includes('ACC') || upperName.includes('악세')) return 'ACCESSORIES';
+      if (upperName.includes('CAP') || upperName.includes('HAT') || upperName.includes('BELT') || upperName.includes('RING') || upperName.includes('BRACELET') || upperName.includes('NECKLACE') || upperName.includes('BAG') || upperName.includes('WALLET') || upperName.includes('ACC') || upperName.includes('악세')) return 'ACCESSORIES';
       return 'OTHER';
     }
 
