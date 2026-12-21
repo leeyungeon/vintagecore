@@ -243,28 +243,26 @@
     const fallbackProducts = [
       { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "stone-black.jpg", is_sold_out: false },
       { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M", img: "stone-black.jpg", is_sold_out: false },
-      { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "L", img: "stone-black.jpg", is_sold_out: false },
-      { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL", img: "stone-black.jpg", is_sold_out: false },
-      { id: 5, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "2XL", img: "stone-black.jpg", is_sold_out: false },
+      { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL", img: "stone-black.jpg", is_sold_out: false },
+      { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "2XL", img: "stone-black.jpg", is_sold_out: false },
+      { id: 5, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "3XL", img: "stone-black.jpg", is_sold_out: false },
       { id: 6, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "S", img: "stone-white.jpg", is_sold_out: false },
       { id: 7, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "M", img: "stone-white.jpg", is_sold_out: false },
       { id: 8, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "L", img: "stone-white.jpg", is_sold_out: false },
       { id: 9, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "XL", img: "stone-white.jpg", is_sold_out: false },
       { id: 10, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "2XL", img: "stone-white.jpg", is_sold_out: false },
       { id: 11, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "3XL", img: "stone-white.jpg", is_sold_out: false },
-      { id: 12, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "S", img: "bape-green.jpg", is_sold_out: false },
-      { id: 13, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "M", img: "bape-green.jpg", is_sold_out: false },
-      { id: 14, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "L", img: "bape-green.jpg", is_sold_out: false },
-      { id: 15, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "XL", img: "bape-green.jpg", is_sold_out: false },
-      { id: 16, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "2XL", img: "bape-green.jpg", is_sold_out: false },
-      { id: 17, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "3XL", img: "stone-black.jpg", is_sold_out: false },
-      { id: 18, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "3XL", img: "bape-green.jpg", is_sold_out: false }
+      { id: 12, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "M", img: "bape-green.jpg", is_sold_out: false },
+      { id: 13, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "L", img: "bape-green.jpg", is_sold_out: false },
+      { id: 14, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "XL", img: "bape-green.jpg", is_sold_out: false },
+      { id: 15, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "2XL", img: "bape-green.jpg", is_sold_out: false },
+      { id: 16, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "3XL", img: "bape-green.jpg", is_sold_out: false }
     ];
 
     let products = [...fallbackProducts];
     let usingFallbackProducts = true;
     let groupedProducts = [];
-    let activeProductGroup = null;
+    let activeGroupKey = null;
     let selectedSizeOption = null;
     let cart = JSON.parse(localStorage.getItem('vc_cart')) || [];
     let currentUser = null;
@@ -318,7 +316,7 @@
         const key = `${p.name}__${Number(p.price)}__${p.img || ''}`;
         if (!map.has(key)) {
           map.set(key, {
-            groupKey: `grp_${idx}`,
+            groupKey: key || `grp_${idx}`,
             name: p.name,
             price: Number(p.price),
             img: p.img || '',
@@ -337,6 +335,46 @@
       return Array.from(map.values());
     }
 
+    function syncOpenSizeModal() {
+      const overlay = document.getElementById('sizeModalOverlay');
+      if (!activeGroupKey || overlay.classList.contains('hidden')) return;
+
+      const updatedGrp = groupedProducts.find(g => g.groupKey === activeGroupKey);
+      if (!updatedGrp) {
+        window.closeSizeModal();
+        return;
+      }
+
+      const prevSelectedId = selectedSizeOption?.id ?? null;
+      selectedSizeOption = null;
+
+      const optionsEl = document.getElementById('sizeOptions');
+      optionsEl.innerHTML = updatedGrp.variants.map((variant, vIdx) => {
+        const isStillSelected = !variant.is_sold_out && variant.id === prevSelectedId;
+        if (isStillSelected) selectedSizeOption = variant;
+        return `
+          <button
+            type="button"
+            class="size-btn ${variant.is_sold_out ? 'sold-out' : ''} ${isStillSelected ? 'selected' : ''}"
+            data-vidx="${vIdx}"
+            ${variant.is_sold_out ? 'disabled' : `onclick="selectSizeOption(${vIdx})"`}
+          >
+            ${variant.is_sold_out ? `${variant.size} (품절)` : variant.size}
+          </button>
+        `;
+      }).join('');
+
+      const hasAvailable = updatedGrp.variants.some(v => !v.is_sold_out);
+      const confirmBtn = document.getElementById('confirmSizeAddBtn');
+      if (selectedSizeOption) {
+        confirmBtn.disabled = false;
+        confirmBtn.innerText = `${selectedSizeOption.size} 사이즈 장바구니 담기`;
+      } else {
+        confirmBtn.disabled = true;
+        confirmBtn.innerText = hasAvailable ? '사이즈를 선택해 주세요' : '선택 가능한 사이즈가 없습니다';
+      }
+    }
+
     async function loadProducts() {
       const { data, error } = await supabase.from('products').select('*').order('id', { ascending: true });
       if (!error && Array.isArray(data) && data.length > 0) {
@@ -347,6 +385,7 @@
       }
       groupedProducts = buildProductGroups(products);
       renderProducts();
+      syncOpenSizeModal();
       if (adminProfile && document.getElementById('admin').classList.contains('active')) {
         renderAdminStockList();
       }
@@ -447,13 +486,21 @@
       }
     }
 
-    window.showSection = function(id) {
+    window.showSection = async function(id) {
       if (id === 'admin' && !adminProfile) {
         const detail = adminCheckError ? `\n오류: ${adminCheckError}` : `\n현재 UID: ${currentUser?.id || '없음'}`;
         return alert(`등록된 관리자 계정만 접근할 수 있습니다.${detail}`);
       }
       document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
       document.getElementById(id).classList.add('active');
+
+      if (id === 'shop') {
+        await loadProducts();
+      } else if (id === 'myOrders' && currentUser) {
+        await window.loadMyOrders();
+      } else if (id === 'admin' && adminProfile) {
+        await window.refreshAdminAll();
+      }
     };
 
     window.updateNoticeButton = function() {
@@ -498,7 +545,7 @@
       const grp = groupedProducts[groupIndex];
       if (!grp) return;
 
-      activeProductGroup = grp;
+      activeGroupKey = grp.groupKey;
       selectedSizeOption = null;
 
       document.getElementById('sizeModalTitle').innerText = grp.name;
@@ -507,29 +554,14 @@
         ? `<img src="${grp.img}" alt="${grp.name}">`
         : `VINTAGECORE`;
 
-      const optionsEl = document.getElementById('sizeOptions');
-      optionsEl.innerHTML = grp.variants.map((variant, vIdx) => `
-        <button
-          type="button"
-          class="size-btn ${variant.is_sold_out ? 'sold-out' : ''}"
-          data-vidx="${vIdx}"
-          ${variant.is_sold_out ? 'disabled' : `onclick="selectSizeOption(${vIdx})"`}
-        >
-          ${variant.is_sold_out ? `${variant.size} (품절)` : variant.size}
-        </button>
-      `).join('');
-
-      const hasAvailable = grp.variants.some(v => !v.is_sold_out);
-      const confirmBtn = document.getElementById('confirmSizeAddBtn');
-      confirmBtn.disabled = true;
-      confirmBtn.innerText = hasAvailable ? '사이즈를 선택해 주세요' : '선택 가능한 사이즈가 없습니다';
-
+      syncOpenSizeModal();
       document.getElementById('sizeModalOverlay').classList.remove('hidden');
     };
 
     window.selectSizeOption = function(variantIndex) {
-      if (!activeProductGroup) return;
-      const variant = activeProductGroup.variants[variantIndex];
+      const grp = groupedProducts.find(g => g.groupKey === activeGroupKey);
+      if (!grp) return;
+      const variant = grp.variants[variantIndex];
       if (!variant || variant.is_sold_out) return;
 
       selectedSizeOption = variant;
@@ -563,7 +595,7 @@
     };
 
     window.closeSizeModal = function() {
-      activeProductGroup = null;
+      activeGroupKey = null;
       selectedSizeOption = null;
       document.getElementById('sizeModalOverlay').classList.add('hidden');
     };
@@ -611,7 +643,7 @@
       const { error } = await supabase.auth.signUp({ email, password, options: { data: meta } });
       if (error) return alert(`회원가입 실패: ${error.message}`);
       alert('회원가입이 완료되었습니다. 이메일 인증 후 로그인해 주세요.');
-      window.showSection('login');
+      await window.showSection('login');
     });
 
     document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -622,7 +654,7 @@
       if (error) return alert(`로그인 실패: ${error.message}`);
       await syncAuthState();
       alert(adminProfile ? `관리자(${adminProfile.admin_name})로 로그인되었습니다.` : '로그인되었습니다.');
-      window.showSection('shop');
+      await window.showSection('shop');
     });
 
     window.logout = async function() {
@@ -631,7 +663,7 @@
       adminProfile = null;
       adminCheckError = null;
       updateUserUI();
-      window.showSection('shop');
+      await window.showSection('shop');
     };
 
     window.goToCheckout = async function() {
@@ -650,7 +682,7 @@
       `;
       document.getElementById('depositorName').value = m.name || '';
       await loadShopBankInfo();
-      window.showSection('checkout');
+      await window.showSection('checkout');
     };
 
     window.completeOrder = async function() {
@@ -680,14 +712,12 @@
       cart = [];
       localStorage.removeItem('vc_cart');
       renderCart();
-      window.showSection('myOrders');
-      await window.loadMyOrders();
+      await window.showSection('myOrders');
     };
 
     window.openMyOrders = async function() {
       if (!currentUser) return window.showSection('login');
-      window.showSection('myOrders');
-      await window.loadMyOrders();
+      await window.showSection('myOrders');
     };
 
     window.loadMyOrders = async function() {
@@ -750,7 +780,9 @@
         products = products.map(p => p.id === productId ? { ...p, is_sold_out: nextSoldOut } : p);
         groupedProducts = buildProductGroups(products);
         renderProducts();
+        syncOpenSizeModal();
         renderAdminStockList();
+        alert(nextSoldOut ? '품절 상태로 변경되었습니다.' : '판매중 상태로 변경되었습니다.');
         return;
       }
 
@@ -764,6 +796,7 @@
       }
 
       await loadProducts();
+      alert(nextSoldOut ? '품절 상태로 적용되었습니다.' : '판매중 상태로 적용되었습니다.');
     };
 
     window.refreshAdminAll = async function() {
@@ -778,8 +811,7 @@
         const detail = adminCheckError ? `\n오류: ${adminCheckError}` : `\n현재 UID: ${currentUser?.id || '없음'}`;
         return alert(`등록된 관리자 계정이 아닙니다.${detail}`);
       }
-      window.showSection('admin');
-      await window.refreshAdminAll();
+      await window.showSection('admin');
     };
 
     window.loadAdminOrders = async function() {
@@ -817,8 +849,12 @@
     window.updateOrderStatus = async function(orderId, status) {
       if (!adminProfile) return alert('관리자 권한이 없습니다.');
       const { error } = await supabase.from('orders').update({ status }).eq('id', orderId);
-      if (error) return alert(`상태 변경 실패: ${error.message}`);
+      if (error) {
+        await window.loadAdminOrders();
+        return alert(`상태 변경 실패: ${error.message}`);
+      }
       await window.loadAdminOrders();
+      alert(`주문 상태가 '${status}'(으)로 적용되었습니다.`);
     };
 
     supabase.auth.onAuthStateChange(async () => {
