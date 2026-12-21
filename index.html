@@ -1238,7 +1238,7 @@
         </label>
       </div>
       <p id="noticeWarn" class="notice-warn">본 상품들은 레플리카입니다. 모든 항목에 동의해야 입장할 수 있습니다.</p>
-      <button type="button" id="enterShopBtn" class="btn" disabled>동의하고 입장하기</button>
+      <button type="button" id="enterShopBtn" class="btn" onclick="enterShop()" disabled>동의하고 입장하기</button>
     </div>
   </div>
 
@@ -3398,7 +3398,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       }
     };
 
-    window.downloadUpdatedIndexHtml = function()
+    window.downloadUpdatedIndexHtml = function() {
       const htmlContent = buildUpdatedIndexHtmlSnapshot();
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
