@@ -299,16 +299,88 @@
       font-weight: 600;
       color: #222222;
     }
-    .collection-sort {
+
+    /* Minimal Underline Sort Dropdown (Non-BAPE Box Style) */
+    .sort-dropdown {
+      position: relative;
+      display: inline-block;
+      min-width: 168px;
+      z-index: 400;
+    }
+    .sort-trigger {
+      width: 100%;
+      height: 32px;
+      padding: 0 0.15rem;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #cccccc;
+      color: #000000;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s ease;
+    }
+    .sort-trigger:hover,
+    .sort-dropdown.open .sort-trigger {
+      border-bottom-color: #000000;
+    }
+    .sort-chevron {
+      font-size: 0.7rem;
+      line-height: 1;
+      color: #000000;
+      transition: transform 0.2s ease;
+    }
+    .sort-dropdown.open .sort-chevron {
+      transform: rotate(180deg);
+    }
+    .sort-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 210px;
+      background: #ffffff;
+      border: 1px solid #111111;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+      padding: 0.3rem 0;
+      list-style: none;
+      z-index: 500;
+    }
+    .sort-dropdown.open .sort-menu {
+      display: block;
+    }
+    .sort-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
       border: none;
       background: transparent;
-      font-size: 0.75rem;
-      font-weight: 600;
       color: #222222;
+      text-align: left;
+      padding: 0.52rem 0.9rem;
+      font-size: 0.76rem;
+      font-weight: 500;
+      line-height: 1.35;
       cursor: pointer;
-      outline: none;
-      padding-right: 0.25rem;
+      transition: background 0.15s ease, color 0.15s ease;
     }
+    .sort-option:hover {
+      background: #f5f5f5;
+      color: #000000;
+    }
+    .sort-option.active {
+      background: #000000;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
     #shop .product-grid {
       max-width: 1380px;
       margin: 0 auto;
@@ -393,6 +465,8 @@
       .hero-next { right: 0.75rem; }
       .collection-header,
       #shop .product-grid { padding: 0 1rem; }
+      .sort-dropdown { min-width: 138px; }
+      .sort-menu { min-width: 195px; }
       .product-grid { grid-template-columns: repeat(2, 1fr); gap: 1.8rem 0.8rem; }
     }
 
@@ -907,11 +981,24 @@
         <div class="collection-title" id="shopSectionHeading">전체상품</div>
         <div class="collection-toolbar">
           <span class="collection-count" id="productCountLabel">0 제품</span>
-          <select class="collection-sort" id="productSortSelect" aria-label="정렬 기준" onchange="renderProducts()">
-            <option value="default">정렬 기준 (브랜드순)</option>
-            <option value="price-asc">낮은 가격순</option>
-            <option value="price-desc">높은 가격순</option>
-          </select>
+
+          <div class="sort-dropdown" id="sortDropdown">
+            <button type="button" class="sort-trigger" id="sortTriggerBtn" aria-expanded="false" aria-haspopup="listbox">
+              <span id="sortTriggerLabel">정렬 기준</span>
+              <span class="sort-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <ul class="sort-menu" id="sortMenu" role="listbox" aria-label="정렬 기준 선택">
+              <li><button type="button" class="sort-option active" data-sort="featured" onclick="selectSortOption('featured', '추천')">추천</button></li>
+              <li><button type="button" class="sort-option" data-sort="relevance" onclick="selectSortOption('relevance', '가장 관련성 높음')">가장 관련성 높음</button></li>
+              <li><button type="button" class="sort-option" data-sort="bestseller" onclick="selectSortOption('bestseller', '베스트셀러')">베스트셀러</button></li>
+              <li><button type="button" class="sort-option" data-sort="alpha-asc" onclick="selectSortOption('alpha-asc', '알파벳순, A-Z')">알파벳순, A-Z</button></li>
+              <li><button type="button" class="sort-option" data-sort="alpha-desc" onclick="selectSortOption('alpha-desc', '알파벳순, Z-A')">알파벳순, Z-A</button></li>
+              <li><button type="button" class="sort-option" data-sort="price-asc" onclick="selectSortOption('price-asc', '가격(낮은 가격부터)')">가격(낮은 가격부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="price-desc" onclick="selectSortOption('price-desc', '가격(높은 가격부터)')">가격(높은 가격부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="date-asc" onclick="selectSortOption('date-asc', '날짜(오래된 날짜부터)')">날짜(오래된 날짜부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="date-desc" onclick="selectSortOption('date-desc', '날짜(최신 날짜부터)')">날짜(최신 날짜부터)</button></li>
+            </ul>
+          </div>
         </div>
       </div>
       <div class="product-grid" id="productList"></div>
@@ -1139,6 +1226,7 @@
     let groupedProducts = [];
     let lastProductsFingerprint = getProductsFingerprint(products);
     let currentBrandFilter = 'ALL';
+    let currentSortKey = 'featured';
     let activeGroupKey = null;
     let selectedSizeOption = null;
     let cart = JSON.parse(localStorage.getItem('vc_cart')) || [];
@@ -1146,6 +1234,43 @@
     let adminProfile = null;
     let adminCheckError = null;
     let isSyncingAuth = false;
+
+    (function initSortDropdown() {
+      const dropdown = document.getElementById('sortDropdown');
+      const trigger = document.getElementById('sortTriggerBtn');
+      if (!dropdown || !trigger) return;
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = dropdown.classList.toggle('open');
+        trigger.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!dropdown.contains(e.target)) {
+          dropdown.classList.remove('open');
+          trigger.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+
+    window.selectSortOption = function(sortKey, labelText) {
+      currentSortKey = sortKey || 'featured';
+      const triggerLabel = document.getElementById('sortTriggerLabel');
+      const triggerBtn = document.getElementById('sortTriggerBtn');
+      const dropdown = document.getElementById('sortDropdown');
+
+      if (triggerLabel) {
+        triggerLabel.innerText = labelText || '정렬 기준';
+      }
+      document.querySelectorAll('#sortMenu .sort-option').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sort === currentSortKey);
+      });
+      if (dropdown) dropdown.classList.remove('open');
+      if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
+
+      window.renderProducts();
+    };
 
     (function initStickyHoverDrawer() {
       const triggerBtn = document.getElementById('catTriggerBtn');
@@ -1302,6 +1427,7 @@
         if (!map.has(key)) {
           map.set(key, {
             groupKey: key || `grp_${idx}`,
+            orderIndex: idx,
             name,
             brand,
             price,
@@ -1548,29 +1674,42 @@
       }
     };
 
+    function getAvailableCount(grp) {
+      return getSafeVariants(grp).filter(v => !v.is_sold_out).length;
+    }
+
     window.renderProducts = function() {
       if (!groupedProducts || groupedProducts.length === 0) {
         groupedProducts = buildProductGroups(products);
       }
       const list = document.getElementById('productList');
       const countLabel = document.getElementById('productCountLabel');
-      const sortMode = document.getElementById('productSortSelect')?.value || 'default';
+      const rankMap = new Map(BRAND_ORDER.map((b, i) => [b, i]));
 
       let visibleGroups = currentBrandFilter === 'ALL'
         ? [...groupedProducts]
         : groupedProducts.filter(g => resolveBrand(g) === currentBrandFilter);
 
-      if (sortMode === 'default') {
-        const rankMap = new Map(BRAND_ORDER.map((b, i) => [b, i]));
+      if (currentSortKey === 'featured') {
         visibleGroups.sort((a, b) => {
           const ra = rankMap.has(resolveBrand(a)) ? rankMap.get(resolveBrand(a)) : BRAND_ORDER.length;
           const rb = rankMap.has(resolveBrand(b)) ? rankMap.get(resolveBrand(b)) : BRAND_ORDER.length;
-          return ra - rb;
+          return ra - rb || a.orderIndex - b.orderIndex;
         });
-      } else if (sortMode === 'price-asc') {
-        visibleGroups.sort((a, b) => Number(a.price) - Number(b.price));
-      } else if (sortMode === 'price-desc') {
-        visibleGroups.sort((a, b) => Number(b.price) - Number(a.price));
+      } else if (currentSortKey === 'relevance' || currentSortKey === 'date-asc') {
+        visibleGroups.sort((a, b) => a.orderIndex - b.orderIndex);
+      } else if (currentSortKey === 'date-desc') {
+        visibleGroups.sort((a, b) => b.orderIndex - a.orderIndex);
+      } else if (currentSortKey === 'bestseller') {
+        visibleGroups.sort((a, b) => getAvailableCount(b) - getAvailableCount(a) || a.orderIndex - b.orderIndex);
+      } else if (currentSortKey === 'alpha-asc') {
+        visibleGroups.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+      } else if (currentSortKey === 'alpha-desc') {
+        visibleGroups.sort((a, b) => b.name.localeCompare(a.name, 'en', { sensitivity: 'base' }));
+      } else if (currentSortKey === 'price-asc') {
+        visibleGroups.sort((a, b) => Number(a.price) - Number(b.price) || a.orderIndex - b.orderIndex);
+      } else if (currentSortKey === 'price-desc') {
+        visibleGroups.sort((a, b) => Number(b.price) - Number(a.price) || a.orderIndex - b.orderIndex);
       }
 
       if (countLabel) {
