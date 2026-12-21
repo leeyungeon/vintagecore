@@ -743,6 +743,50 @@
     }
 
     /* Orders & Admin Stock */
+    .admin-panel-box {
+      border: 1px solid #000000;
+      background: #fafafa;
+      padding: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .admin-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    @media (max-width: 720px) {
+      .admin-grid-2 { grid-template-columns: 1fr; }
+    }
+    .admin-img-preview {
+      width: 72px;
+      height: 72px;
+      border: 1px solid #dddddd;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 0.65rem;
+      color: #777777;
+      margin-top: 0.4rem;
+    }
+    .admin-img-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .admin-code-box {
+      width: 100%;
+      min-height: 120px;
+      padding: 0.75rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.74rem;
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #cccccc;
+      margin-top: 0.5rem;
+    }
+
     .order-card, .stock-group-card {
       border: 1px solid #e5e5e5;
       background: #ffffff;
@@ -929,8 +973,6 @@
   <script src="brands/cp-company/products.js" onerror="void(0)"></script>
   <script src="brands/supreme/products.js" onerror="void(0)"></script>
   <script src="brands/thom-browne/products.js" onerror="void(0)"></script>
-  <!-- 루트 products.js 폴백 로드 -->
-  <script src="products.js" onerror="void(0)"></script>
 
 </head>
 <body class="modal-open">
@@ -1069,28 +1111,28 @@
       <h2>회원가입</h2>
       <form id="signupForm">
         <div class="form-group">
-          <label>이메일 (로그인용)</label>
-          <input type="email" id="signupEmail" required placeholder="example@email.com">
+          <label for="signupEmail">이메일 (로그인용)</label>
+          <input type="email" id="signupEmail" autocomplete="email" required placeholder="example@email.com">
         </div>
         <div class="form-group">
-          <label>비밀번호 (6자 이상)</label>
-          <input type="password" id="signupPassword" required minlength="6">
+          <label for="signupPassword">비밀번호 (6자 이상)</label>
+          <input type="password" id="signupPassword" autocomplete="new-password" required minlength="6">
         </div>
         <div class="form-group">
-          <label>이름</label>
-          <input type="text" id="userName" required placeholder="홍길동">
+          <label for="userName">이름</label>
+          <input type="text" id="userName" autocomplete="name" required placeholder="홍길동">
         </div>
         <div class="form-group">
-          <label>전화번호</label>
-          <input type="tel" id="userPhone" required placeholder="010-0000-0000">
+          <label for="userPhone">전화번호</label>
+          <input type="tel" id="userPhone" autocomplete="tel" required placeholder="010-0000-0000">
         </div>
         <div class="form-group">
-          <label>집주소</label>
-          <input type="text" id="userAddress" required placeholder="시/구/동 아파트 상세주소">
+          <label for="userAddress">집주소</label>
+          <input type="text" id="userAddress" autocomplete="street-address" required placeholder="시/구/동 아파트 상세주소">
         </div>
         <div class="form-group">
-          <label>환불계좌</label>
-          <input type="text" id="userRefundAccount" required placeholder="예: 카카오뱅크 3333-00-0000000">
+          <label for="userRefundAccount">환불계좌</label>
+          <input type="text" id="userRefundAccount" autocomplete="off" required placeholder="예: 카카오뱅크 3333-00-0000000">
         </div>
         <button type="submit" class="btn">가입 완료</button>
       </form>
@@ -1101,12 +1143,12 @@
       <h2>로그인</h2>
       <form id="loginForm">
         <div class="form-group">
-          <label>이메일</label>
-          <input type="email" id="loginEmail" required>
+          <label for="loginEmail">이메일</label>
+          <input type="email" id="loginEmail" autocomplete="email" required>
         </div>
         <div class="form-group">
-          <label>비밀번호</label>
-          <input type="password" id="loginPassword" required>
+          <label for="loginPassword">비밀번호</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required>
         </div>
         <button type="submit" class="btn">로그인</button>
       </form>
@@ -1132,8 +1174,8 @@
         <p id="shopHolderDisplay"></p>
       </div>
       <div class="form-group">
-        <label>입금자명</label>
-        <input type="text" id="depositorName" placeholder="입금하실 분의 성함을 입력하세요">
+        <label for="depositorName">입금자명</label>
+        <input type="text" id="depositorName" autocomplete="name" placeholder="입금하실 분의 성함을 입력하세요">
       </div>
       <button id="completeOrderBtn" type="button" class="btn">주문 및 입금 확인 요청</button>
       <button id="backToCartBtn" type="button" class="btn btn-outline">장바구니로 돌아가기</button>
@@ -1150,6 +1192,57 @@
       <h2>어드민 관리 (등록된 관리자 전용)</h2>
       <p id="adminInfo" style="margin-bottom:1rem; color:#555;"></p>
       <button id="refreshAdminBtn" type="button" class="btn btn-outline btn-sm" style="margin-bottom:1rem;">전체 새로고침</button>
+
+      <div class="admin-panel-box" id="adminProductCreator">
+        <h3 class="sub-heading" style="margin-top:0;">상품 및 사이즈 등록 / 이미지 자동 적용</h3>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label for="adminProdBrand">브랜드</label>
+            <select id="adminProdBrand">
+              <option value="STONE ISLAND">STONE ISLAND</option>
+              <option value="BAPE" selected>BAPE</option>
+              <option value="POLO RALPH LAUREN">POLO RALPH LAUREN</option>
+              <option value="CHROME HEARTS">CHROME HEARTS</option>
+              <option value="C.P COMPANY">C.P COMPANY</option>
+              <option value="SUPREME">SUPREME</option>
+              <option value="THOM BROWNE">THOM BROWNE</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="adminProdPrice">가격 (원)</label>
+            <input type="number" id="adminProdPrice" min="0" step="1000" placeholder="150000">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="adminProdName">상품명</label>
+          <input type="text" id="adminProdName" placeholder="예: BAPE ABC Camo Reversible Shark Full Zip Hoodie Green">
+        </div>
+        <div class="form-group">
+          <label for="adminProdSizes">사이즈 목록 (쉼표로 구분, 예: S, M, L, XL)</label>
+          <input type="text" id="adminProdSizes" value="S, M, L, XL">
+        </div>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label for="adminProdImageFile">이미지 파일 선택 (자동 적용)</label>
+            <input type="file" id="adminProdImageFile" accept="image/*">
+            <div class="admin-img-preview" id="adminImgPreview">미리보기</div>
+          </div>
+          <div class="form-group">
+            <label for="adminProdImagePath">이미지 경로 (자동 채움 또는 직접 입력)</label>
+            <input type="text" id="adminProdImagePath" placeholder="예: brands/bape/bape-green.jpg">
+          </div>
+        </div>
+        <button type="button" id="addAdminProductBtn" class="btn">상품 및 사이즈별 항목 추가</button>
+
+        <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid #e5e5e5;">
+          <label for="adminBrandJsOutput" style="display:block; font-size:0.74rem; font-weight:700; text-transform:uppercase; margin-bottom:0.35rem;">브랜드 products.js 출력 (복사/다운로드)</label>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" id="copyBrandJsBtn" class="btn btn-outline btn-sm">products.js 복사</button>
+            <button type="button" id="downloadBrandJsBtn" class="btn btn-outline btn-sm">products.js 다운로드</button>
+          </div>
+          <textarea id="adminBrandJsOutput" class="admin-code-box" readonly></textarea>
+        </div>
+      </div>
 
       <h3 class="sub-heading">사이즈별 품절 관리</h3>
       <div id="adminStockList">불러오는 중...</div>
@@ -1747,6 +1840,22 @@ const completeOrderBtn = document.getElementById('completeOrderBtn');
 if (completeOrderBtn) completeOrderBtn.addEventListener('click', window.completeOrder);
 const backToCartBtn = document.getElementById('backToCartBtn');
 if (backToCartBtn) backToCartBtn.addEventListener('click', () => window.showSection('cart'));
+const adminProdImgFile = document.getElementById('adminProdImageFile');
+if (adminProdImgFile) adminProdImgFile.addEventListener('change', window.handleAdminImageFileChange);
+const adminProdBrandSel = document.getElementById('adminProdBrand');
+if (adminProdBrandSel) adminProdBrandSel.addEventListener('change', (e) => {
+  syncBrandJsPreview(e.target.value);
+  const pathEl = document.getElementById('adminProdImagePath');
+  if (pathEl && pendingUploadedFileName) {
+    pathEl.value = `brands/${brandToFolderSlug(e.target.value)}/${pendingUploadedFileName}`;
+  }
+});
+const addAdminProdBtn = document.getElementById('addAdminProductBtn');
+if (addAdminProdBtn) addAdminProdBtn.addEventListener('click', window.addAdminProductEntries);
+const copyBrandJsBtn = document.getElementById('copyBrandJsBtn');
+if (copyBrandJsBtn) copyBrandJsBtn.addEventListener('click', window.copyBrandJsCode);
+const downloadBrandJsBtn = document.getElementById('downloadBrandJsBtn');
+if (downloadBrandJsBtn) downloadBrandJsBtn.addEventListener('click', window.downloadBrandJsCode);
 const refreshAdminBtn = document.getElementById('refreshAdminBtn');
 if (refreshAdminBtn) refreshAdminBtn.addEventListener('click', window.refreshAdminAll);
 
@@ -2289,6 +2398,139 @@ ${names}
       `).join('');
     };
 
+    let pendingUploadedImageDataUrl = '';
+    let pendingUploadedFileName = '';
+
+    function brandToFolderSlug(brandName) {
+      return String(brandName || 'other')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function formatBrandProductsJs(brandName, items) {
+      const upperBrand = String(brandName || 'BAPE').trim().toUpperCase();
+      const serialized = JSON.stringify(items, null, 2);
+      return `// brands/${brandToFolderSlug(upperBrand)}/products.js\nwindow.VINTAGECORE_BRAND_PRODUCTS = window.VINTAGECORE_BRAND_PRODUCTS || {};\nwindow.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized};\n`;
+    }
+
+    function syncBrandJsPreview(brandName) {
+      const targetBrand = brandName || document.getElementById('adminProdBrand')?.value || 'BAPE';
+      const textarea = document.getElementById('adminBrandJsOutput');
+      if (!textarea) return;
+      const items = products
+        .filter(p => resolveBrand(p) === targetBrand)
+        .map((p, i) => ({
+          id: Number.isFinite(Number(p.id)) ? Number(p.id) : (300 + i),
+          name: String(p.name || ''),
+          price: Number(p.price || 0),
+          size: String(p.size || 'FREE'),
+          img: String(p.img || ''),
+          is_sold_out: Boolean(p.is_sold_out)
+        }));
+      textarea.value = formatBrandProductsJs(targetBrand, items);
+    }
+
+    window.handleAdminImageFileChange = function(event) {
+      const file = event.target?.files?.[0];
+      const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
+      const pathInput = document.getElementById('adminProdImagePath');
+      const previewEl = document.getElementById('adminImgPreview');
+      if (!file) return;
+
+      const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+      const autoPath = `brands/${brandToFolderSlug(brand)}/${safeFileName}`;
+      pendingUploadedFileName = safeFileName;
+      if (pathInput) pathInput.value = autoPath;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingUploadedImageDataUrl = String(e.target?.result || '');
+        if (previewEl && pendingUploadedImageDataUrl) {
+          previewEl.innerHTML = `<img src="${escapeHtml(pendingUploadedImageDataUrl)}" alt="${escapeHtml(safeFileName)}">`;
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.addAdminProductEntries = async function() {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+
+      const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
+      const name = (document.getElementById('adminProdName')?.value || '').trim();
+      const price = Math.max(0, Number(document.getElementById('adminProdPrice')?.value || 0));
+      const rawSizes = (document.getElementById('adminProdSizes')?.value || 'FREE')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+      const sizes = rawSizes.length > 0 ? rawSizes : ['FREE'];
+
+      const pathInput = document.getElementById('adminProdImagePath');
+      let imgPath = (pathInput?.value || '').trim();
+      if (!imgPath && pendingUploadedImageDataUrl) {
+        imgPath = `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`;
+        if (pathInput) pathInput.value = imgPath;
+      }
+      if (!imgPath && pendingUploadedImageDataUrl) {
+        imgPath = pendingUploadedImageDataUrl;
+      }
+
+      if (!name) return alert('상품명을 입력해 주세요.');
+
+      const numericIds = products.map(p => Number(p.id)).filter(n => Number.isFinite(n));
+      let nextId = numericIds.length > 0 ? Math.max(...numericIds) + 1 : 101;
+
+      const createdEntries = sizes.map((sz) => ({
+        id: nextId++,
+        brand,
+        name,
+        price,
+        size: sz,
+        img: imgPath,
+        is_sold_out: false
+      }));
+
+      products = orderProductsByBrand([...products, ...createdEntries]);
+      lastProductsFingerprint = getProductsFingerprint(products);
+      groupedProducts = buildProductGroups(products);
+      window.renderProducts();
+      syncOpenSizeModal();
+      renderAdminStockList();
+      syncBrandJsPreview(brand);
+
+      document.getElementById('adminProdName').value = '';
+      alert(`${name} (${sizes.join(', ')}) 항목 ${createdEntries.length}개가 추가되었습니다.`);
+    };
+
+    window.copyBrandJsCode = async function() {
+      const textarea = document.getElementById('adminBrandJsOutput');
+      if (!textarea || !textarea.value) return;
+      try {
+        await navigator.clipboard.writeText(textarea.value);
+        alert('products.js 코드가 클립보드에 복사되었습니다.');
+      } catch (e) {
+        textarea.select();
+        document.execCommand('copy');
+        alert('products.js 코드가 복사되었습니다.');
+      }
+    };
+
+    window.downloadBrandJsCode = function() {
+      const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
+      syncBrandJsPreview(brand);
+      const textarea = document.getElementById('adminBrandJsOutput');
+      if (!textarea) return;
+      const blob = new Blob([textarea.value], { type: 'application/javascript;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'products.js';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
     function renderAdminStockList() {
       const container = document.getElementById('adminStockList');
       if (!adminProfile) return;
@@ -2297,6 +2539,7 @@ ${names}
         ? `<p style="margin-bottom:0.8rem; color:#8c3b2b; font-size:0.9rem;">현재 브랜드 폴더 products.js 목록으로 표시 중입니다. DB 영구 저장을 원하시면 Supabase products 테이블에도 상품을 등록해 주세요.</p>`
         : '';
 
+      syncBrandJsPreview(document.getElementById('adminProdBrand')?.value);
       container.innerHTML = noticeHtml + groupedProducts.map(grp => `
         <div class="stock-group-card">
           <div style="font-weight:bold; margin-bottom:0.5rem;">[${escapeHtml(grp.brand)}] ${escapeHtml(grp.name)} (${Number(grp.price).toLocaleString()}원)</div>
