@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self';">
   <title>VINTAGECORE - 레플리카 전문 샵</title>
   <script>
     (function() {
@@ -893,54 +893,6 @@
     .status-in { background: #000000; color: #ffffff; }
     .status-out { background: #f7f7f7; color: #b91c1c; border: 1px solid #b91c1c; }
 
-    .admin-group-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      margin-bottom: 0.65rem;
-      padding-bottom: 0.55rem;
-      border-bottom: 1px solid #efefef;
-    }
-    .admin-action-row {
-      display: flex;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .admin-edit-box {
-      background: #fafafa;
-      border: 1px solid #000000;
-      padding: 0.9rem;
-      margin: 0.65rem 0 0.85rem;
-    }
-    .admin-edit-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.65rem;
-    }
-    @media (max-width: 720px) {
-      .admin-edit-grid { grid-template-columns: 1fr; }
-    }
-    .admin-edit-box label {
-      display: block;
-      font-size: 0.7rem;
-      font-weight: 700;
-      margin-bottom: 0.25rem;
-      text-transform: uppercase;
-    }
-    .admin-edit-box input,
-    .admin-edit-box select {
-      width: 100%;
-      padding: 0.5rem 0.6rem;
-      border: 1px solid #cccccc;
-      font-size: 0.8rem;
-      background: #ffffff;
-      color: #000000;
-    }
-
-
     /* Modals */
     body.modal-open { overflow: hidden; }
     .notice-overlay, .size-overlay {
@@ -1447,7 +1399,7 @@
         </div>
       </div>
 
-      <h3 class="sub-heading">상품 관리</h3>
+      <h3 class="sub-heading">사이즈별 품절 관리</h3>
       <div id="adminStockList">불러오는 중...</div>
 
       <h3 class="sub-heading">주문 내역 관리</h3>
@@ -2017,16 +1969,7 @@
 
       if (changed) {
         cart = loadSafeCart();
-        groupedProducts = buildProductGroups(products);
-        window.renderProducts();
-        syncOpenSizeModal();
-        if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
-          renderAdminStockList();
-        }
-      }
-    }
-
-    function bindAllEvents() {
+      function bindAllEvents() {
 document.querySelectorAll('.notice-checkbox').forEach(cb => {
   cb.addEventListener('change', updateNoticeButton);
 });
@@ -2186,45 +2129,6 @@ document.addEventListener('click', (e) => {
   if (soldoutBtn) {
     const nextVal = soldoutBtn.dataset.nextSoldout === 'true';
     window.toggleSizeSoldOut(soldoutBtn.dataset.productId, nextVal);
-    return;
-  }
-  const editGroupBtn = e.target.closest('.edit-group-btn[data-group-idx]');
-  if (editGroupBtn) {
-    window.startGroupEdit(Number(editGroupBtn.dataset.groupIdx));
-    return;
-  }
-  const saveGroupBtn = e.target.closest('.save-group-edit-btn[data-group-idx]');
-  if (saveGroupBtn) {
-    window.saveGroupEdit(Number(saveGroupBtn.dataset.groupIdx));
-    return;
-  }
-  const deleteGroupBtn = e.target.closest('.delete-group-btn[data-group-idx]');
-  if (deleteGroupBtn) {
-    window.deleteGroupProduct(Number(deleteGroupBtn.dataset.groupIdx));
-    return;
-  }
-  const editVarBtn = e.target.closest('.edit-variant-btn[data-product-id]');
-  if (editVarBtn) {
-    window.startVariantEdit(editVarBtn.dataset.productId);
-    return;
-  }
-  const saveVarBtn = e.target.closest('.save-variant-edit-btn[data-product-id]');
-  if (saveVarBtn) {
-    window.saveVariantEdit(saveVarBtn.dataset.productId);
-    return;
-  }
-  const deleteVarBtn = e.target.closest('.delete-variant-btn[data-product-id]');
-  if (deleteVarBtn) {
-    window.deleteVariantProduct(
-      deleteVarBtn.dataset.productId,
-      deleteVarBtn.dataset.productName || '',
-      deleteVarBtn.dataset.productSize || ''
-    );
-    return;
-  }
-  const cancelEditBtn = e.target.closest('.cancel-edit-btn');
-  if (cancelEditBtn) {
-    window.cancelAdminEdit();
   }
 });
 
@@ -2246,7 +2150,14 @@ document.addEventListener('change', (e) => {
 
     bindAllEvents();
 
-
+        groupedProducts = buildProductGroups(products);
+        window.renderProducts();
+        syncOpenSizeModal();
+        if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
+          renderAdminStockList();
+        }
+      }
+    }
 
     function subscribeProductsRealtime() {
       supabase
@@ -2297,48 +2208,29 @@ document.addEventListener('change', (e) => {
       holderEl.innerText = `예금주: ${data.account_holder}`;
     }
 
-    function withTimeout(promise, ms = 6000) {
-      return Promise.race([
-        promise,
-        new Promise((_, reject) => setTimeout(() => reject(new Error('요청 시간 초과')), ms))
-      ]);
-    }
-
     async function checkAdmin(userId) {
       adminCheckError = null;
       if (!userId) return null;
 
-      try {
-        const { data, error } = await withTimeout(
-          supabase
-            .from('admin_users')
-            .select('user_id, admin_name, phone')
-            .eq('user_id', userId)
-            .maybeSingle(),
-          6000
-        );
+      const { data, error } = await supabase
+        .from('admin_users')
+        .select('user_id, admin_name, phone')
+        .eq('user_id', userId)
+        .maybeSingle();
 
-        if (error) {
-          safeConsoleError('ADMIN_CHECK', error);
-          adminCheckError = error.message;
-          return null;
-        }
-        return data;
-      } catch (err) {
-        safeConsoleError('ADMIN_CHECK_TIMEOUT', err);
-        adminCheckError = err?.message || '관리자 확인 시간 초과';
+      if (error) {
+        safeConsoleError('ADMIN_CHECK', error);
+        adminCheckError = error.message;
         return null;
       }
+      return data;
     }
 
     async function syncAuthState() {
       if (isSyncingAuth) return;
       isSyncingAuth = true;
       try {
-        const { data: { session }, error } = await withTimeout(
-          supabase.auth.getSession(),
-          6000
-        );
+        const { data: { session }, error } = await supabase.auth.getSession();
         if (error) {
           safeConsoleError('SESSION_FETCH', error);
           currentUser = null;
@@ -2348,9 +2240,6 @@ document.addEventListener('change', (e) => {
         }
         currentUser = session?.user ?? null;
         adminProfile = currentUser ? await checkAdmin(currentUser.id) : null;
-      } catch (err) {
-        safeConsoleError('SESSION_FETCH_TIMEOUT', err);
-        adminCheckError = err?.message || '세션 확인 시간 초과';
       } finally {
         isSyncingAuth = false;
         updateUserUI();
@@ -2387,11 +2276,6 @@ document.addEventListener('change', (e) => {
 
     window.showSection = async function(id, options = {}) {
       window.closeCategoryDrawer();
-      const targetSec = document.getElementById(id);
-      if (!targetSec) return;
-      if (id === 'admin' && !adminProfile) {
-        await syncAuthState();
-      }
       if (id === 'admin' && !adminProfile) {
         const detail = adminCheckError ? `
 오류: ${adminCheckError}` : `
@@ -2399,7 +2283,7 @@ document.addEventListener('change', (e) => {
         return alert(`등록된 관리자 계정만 접근할 수 있습니다.${detail}`);
       }
       document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
-      targetSec.classList.add('active');
+      document.getElementById(id).classList.add('active');
 
       if (id === 'shop') {
         const shopSec = document.getElementById('shop');
@@ -2636,26 +2520,12 @@ document.addEventListener('change', (e) => {
     });
 
     window.logout = async function() {
-      try {
-        await withTimeout(supabase.auth.signOut({ scope: 'local' }), 4000);
-      } catch (e) {
-        try {
-          await withTimeout(supabase.auth.signOut(), 3000);
-        } catch (_) {}
-      }
+      await supabase.auth.signOut();
       currentUser = null;
       adminProfile = null;
       adminCheckError = null;
-      isSyncingAuth = false;
       cart = [];
       localStorage.removeItem('vc_cart');
-      try {
-        Object.keys(localStorage).forEach((k) => {
-          if (k.startsWith('sb-') && k.endsWith('-auth-token')) {
-            localStorage.removeItem(k);
-          }
-        });
-      } catch (_) {}
       renderCart();
       updateUserUI();
       await window.goHome();
@@ -3203,22 +3073,6 @@ ${names}
 
     loadGhConfig();
 
-    let editingGroupKey = null;
-    let editingVariantId = null;
-
-    function brandOptionsHtml(selectedBrand) {
-      return BRAND_ORDER.map(b =>
-        `<option value="${escapeHtml(b)}" ${resolveBrand({ brand: selectedBrand }) === b ? 'selected' : ''}>${escapeHtml(b)}</option>`
-      ).join('');
-    }
-
-    function subtypeOptionsHtml(selectedSub) {
-      const norm = normalizeSubtype(selectedSub);
-      return SUBTYPE_LIST.map(st =>
-        `<option value="${escapeHtml(st)}" ${norm === st ? 'selected' : ''}>${escapeHtml(st)}</option>`
-      ).join('');
-    }
-
     function renderAdminStockList() {
       const container = document.getElementById('adminStockList');
       if (!adminProfile) return;
@@ -3228,313 +3082,32 @@ ${names}
         : '';
 
       syncBrandJsPreview(document.getElementById('adminProdBrand')?.value);
-
-      if (!groupedProducts || groupedProducts.length === 0) {
-        container.innerHTML = noticeHtml + `<p style="color:#666; font-size:0.85rem;">등록된 상품이 없습니다.</p>`;
-        return;
-      }
-
-      container.innerHTML = noticeHtml + groupedProducts.map((grp, gIdx) => {
-        const isEditingGroup = editingGroupKey === grp.groupKey;
-        const variants = getSafeVariants(grp);
-
-        const groupEditFormHtml = isEditingGroup ? `
-          <div class="admin-edit-box" data-group-edit-box="${gIdx}">
-            <div style="font-weight:800; font-size:0.78rem; margin-bottom:0.6rem;">제품 정보 수정 (전체 사이즈 일괄 적용)</div>
-            <div class="admin-edit-grid">
-              <div>
-                <label>브랜드</label>
-                <select class="edit-grp-brand">${brandOptionsHtml(grp.brand)}</select>
-              </div>
-              <div>
-                <label>유형 (CATEGORY)</label>
-                <select class="edit-grp-subtype">${subtypeOptionsHtml(grp.subtype)}</select>
-              </div>
-              <div>
-                <label>상품명</label>
-                <input type="text" class="edit-grp-name" value="${escapeHtml(grp.name)}">
-              </div>
-              <div>
-                <label>가격 (원)</label>
-                <input type="number" class="edit-grp-price" min="0" step="1000" value="${Number(grp.price || 0)}">
-              </div>
-            </div>
-            <div style="margin-top:0.6rem;">
-              <label>이미지 경로</label>
-              <input type="text" class="edit-grp-img" value="${escapeHtml(grp.img || '')}">
-            </div>
-            <div class="admin-action-row" style="margin-top:0.75rem;">
-              <button type="button" class="btn btn-sm save-group-edit-btn" data-group-idx="${gIdx}">수정 저장</button>
-              <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">취소</button>
-            </div>
-          </div>
-        ` : '';
-
-        const variantRowsHtml = variants.map((v) => {
-          const safeVid = escapeHtml(String(v.id)).replace(/'/g, '&#39;');
-          const isEditingVariant = String(editingVariantId) === String(v.id);
-
-          const variantEditHtml = isEditingVariant ? `
-            <div class="admin-edit-box" style="width:100%; margin:0.5rem 0 0.25rem;" data-variant-edit-box="${safeVid}">
-              <div class="admin-edit-grid">
-                <div>
-                  <label>사이즈</label>
-                  <input type="text" class="edit-var-size" value="${escapeHtml(v.size)}">
-                </div>
-                <div>
-                  <label>가격 (원)</label>
-                  <input type="number" class="edit-var-price" min="0" step="1000" value="${Number(v.price ?? grp.price ?? 0)}">
-                </div>
-              </div>
-              <div class="admin-action-row" style="margin-top:0.6rem;">
-                <button type="button" class="btn btn-sm save-variant-edit-btn" data-product-id="${safeVid}">항목 저장</button>
-                <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">취소</button>
-              </div>
-            </div>
-          ` : '';
-
-          return `
-            <div class="stock-size-row" style="flex-wrap:wrap;">
+      container.innerHTML = noticeHtml + groupedProducts.map(grp => `
+        <div class="stock-group-card">
+          <div style="font-weight:bold; margin-bottom:0.5rem;">[${escapeHtml(grp.brand)}] ${escapeHtml(grp.name)} (${Number(grp.price).toLocaleString()}원)</div>
+          ${getSafeVariants(grp).map(v => {
+            const safeVid = escapeHtml(String(v.id)).replace(/'/g, '&#39;');
+            return `
+            <div class="stock-size-row">
               <div>
                 <strong>${escapeHtml(v.size)}</strong>
-                <span style="font-size:0.75rem; color:#555; margin-left:0.4rem;">${Number(v.price ?? grp.price ?? 0).toLocaleString()}원</span>
                 <span class="status-badge ${v.is_sold_out ? 'status-out' : 'status-in'}" style="margin-left:0.4rem;">
                   ${v.is_sold_out ? '품절' : '판매중'}
                 </span>
               </div>
-              <div class="admin-action-row">
-                <button
-                  type="button"
-                  class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'} toggle-soldout-btn"
-                  data-product-id="${safeVid}"
-                  data-next-soldout="${!v.is_sold_out}"
-                >
-                  ${v.is_sold_out ? '판매중으로 변경' : '품절 처리'}
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-outline btn-sm edit-variant-btn"
-                  data-product-id="${safeVid}"
-                >
-                  수정
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-danger btn-sm delete-variant-btn"
-                  data-product-id="${safeVid}"
-                  data-product-name="${escapeHtml(grp.name)}"
-                  data-product-size="${escapeHtml(v.size)}"
-                >
-                  삭제
-                </button>
-              </div>
-              ${variantEditHtml}
+              <button
+                type="button"
+                class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'}"
+                class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'} toggle-soldout-btn" data-product-id="${safeVid}" data-next-soldout="${!v.is_sold_out}"
+              >
+                ${v.is_sold_out ? '판매중으로 변경' : '품절 처리'}
+              </button>
             </div>
           `;
-        }).join('');
-
-        return `
-          <div class="stock-group-card">
-            <div class="admin-group-header">
-              <div>
-                <div style="font-weight:bold;">[${escapeHtml(grp.brand)} · ${escapeHtml(grp.subtype)}] ${escapeHtml(grp.name)} (${Number(grp.price).toLocaleString()}원)</div>
-                ${grp.img ? `<div style="font-size:0.72rem; color:#666; margin-top:0.15rem;">이미지: ${escapeHtml(grp.img)}</div>` : ''}
-              </div>
-              <div class="admin-action-row">
-                <button type="button" class="btn btn-outline btn-sm edit-group-btn" data-group-idx="${gIdx}">제품 수정</button>
-                <button type="button" class="btn btn-danger btn-sm delete-group-btn" data-group-idx="${gIdx}">상품 삭제</button>
-              </div>
-            </div>
-            ${groupEditFormHtml}
-            ${variantRowsHtml}
-          </div>
-        `;
-      }).join('');
+          }).join('')}
+        </div>
+      `).join('');
     }
-
-    window.startGroupEdit = function(groupIndex) {
-      const grp = groupedProducts[groupIndex];
-      if (!grp) return;
-      editingVariantId = null;
-      editingGroupKey = editingGroupKey === grp.groupKey ? null : grp.groupKey;
-      renderAdminStockList();
-    };
-
-    window.startVariantEdit = function(productId) {
-      editingGroupKey = null;
-      editingVariantId = String(editingVariantId) === String(productId) ? null : String(productId);
-      renderAdminStockList();
-    };
-
-    window.cancelAdminEdit = function() {
-      editingGroupKey = null;
-      editingVariantId = null;
-      renderAdminStockList();
-    };
-
-    window.saveGroupEdit = async function(groupIndex) {
-      await syncAuthState();
-      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-
-      const grp = groupedProducts[groupIndex];
-      const box = document.querySelector(`[data-group-edit-box="${groupIndex}"]`);
-      if (!grp || !box) return;
-
-      const nextBrand = (box.querySelector('.edit-grp-brand')?.value || grp.brand || 'BAPE').trim().toUpperCase();
-      const nextSubtype = normalizeSubtype(box.querySelector('.edit-grp-subtype')?.value || grp.subtype || 'HOODIES');
-      const nextName = (box.querySelector('.edit-grp-name')?.value || '').trim();
-      const nextPrice = Math.max(0, Number(box.querySelector('.edit-grp-price')?.value ?? grp.price ?? 0));
-      const nextImg = (box.querySelector('.edit-grp-img')?.value || '').trim();
-
-      if (!nextName) return alert('상품명을 입력해 주세요.');
-
-      const targetIds = new Set(getSafeVariants(grp).map(v => String(v.id)));
-
-      if (!usingFallbackProducts) {
-        const numericIds = Array.from(targetIds).map(id => Number(id)).filter(n => Number.isFinite(n));
-        if (numericIds.length > 0) {
-          const { error } = await supabase
-            .from('products')
-            .update({
-              name: nextName,
-              price: nextPrice,
-              img: nextImg
-            })
-            .in('id', numericIds);
-
-          if (error) {
-            return alert(`제품 수정 실패: ${error.message}`);
-          }
-        }
-      }
-
-      products = products.map(p => {
-        if (!targetIds.has(String(p.id))) return p;
-        return {
-          ...p,
-          brand: nextBrand,
-          category: nextSubtype,
-          name: nextName,
-          price: nextPrice,
-          img: nextImg
-        };
-      });
-
-      editingGroupKey = null;
-      lastProductsFingerprint = getProductsFingerprint(products);
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
-      renderAdminStockList();
-      syncBrandJsPreview(nextBrand);
-      alert('제품 정보가 수정되었습니다.');
-    };
-
-    window.saveVariantEdit = async function(productId) {
-      await syncAuthState();
-      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-
-      const safeSelectorId = String(productId).replace(/"/g, '\"');
-      const box = document.querySelector(`[data-variant-edit-box="${safeSelectorId}"]`);
-      if (!box) return;
-
-      const nextSize = (box.querySelector('.edit-var-size')?.value || '').trim() || 'FREE';
-      const nextPrice = Math.max(0, Number(box.querySelector('.edit-var-price')?.value ?? 0));
-
-      if (!usingFallbackProducts) {
-        const { error } = await supabase
-          .from('products')
-          .update({
-            size: nextSize,
-            price: nextPrice
-          })
-          .eq('id', productId);
-
-        if (error) {
-          return alert(`항목 수정 실패: ${error.message}`);
-        }
-      }
-
-      products = products.map(p => String(p.id) === String(productId)
-        ? { ...p, size: nextSize, price: nextPrice }
-        : p
-      );
-
-      editingVariantId = null;
-      lastProductsFingerprint = getProductsFingerprint(products);
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
-      renderAdminStockList();
-      alert('사이즈 및 가격이 수정되었습니다.');
-    };
-
-    window.deleteVariantProduct = async function(productId, productName = '', sizeLabel = '') {
-      await syncAuthState();
-      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-
-      const label = `${productName ? productName + ' ' : ''}${sizeLabel ? '(' + sizeLabel + ')' : ''}`.trim() || `ID ${productId}`;
-      if (!confirm(`${label} 항목을 삭제하시겠습니까?`)) return;
-
-      if (!usingFallbackProducts) {
-        const { error } = await supabase
-          .from('products')
-          .delete()
-          .eq('id', productId);
-
-        if (error) {
-          return alert(`상품 삭제 실패: ${error.message}`);
-        }
-      }
-
-      products = products.filter(p => String(p.id) !== String(productId));
-      if (String(editingVariantId) === String(productId)) editingVariantId = null;
-
-      lastProductsFingerprint = getProductsFingerprint(products);
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
-      renderAdminStockList();
-      alert(`${label} 항목이 삭제되었습니다.`);
-    };
-
-    window.deleteGroupProduct = async function(groupIndex) {
-      await syncAuthState();
-      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-
-      const grp = groupedProducts[groupIndex];
-      if (!grp) return;
-
-      const variants = getSafeVariants(grp);
-      if (!confirm(`[${grp.brand}] ${grp.name} 상품(${variants.length}개 사이즈 항목)을 완전히 삭제하시겠습니까?`)) return;
-
-      const targetIds = new Set(variants.map(v => String(v.id)));
-
-      if (!usingFallbackProducts) {
-        const numericIds = Array.from(targetIds).map(id => Number(id)).filter(n => Number.isFinite(n));
-        if (numericIds.length > 0) {
-          const { error } = await supabase
-            .from('products')
-            .delete()
-            .in('id', numericIds);
-
-          if (error) {
-            return alert(`상품 삭제 실패: ${error.message}`);
-          }
-        }
-      }
-
-      products = products.filter(p => !targetIds.has(String(p.id)));
-      if (editingGroupKey === grp.groupKey) editingGroupKey = null;
-
-      lastProductsFingerprint = getProductsFingerprint(products);
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
-      renderAdminStockList();
-      syncBrandJsPreview(grp.brand);
-      alert(`${grp.name} 상품이 삭제되었습니다.`);
-    };
 
     window.toggleSizeSoldOut = async function(productId, nextSoldOut) {
       await syncAuthState();
