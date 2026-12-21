@@ -2,37 +2,37 @@
 window.VINTAGECORE_BRAND_PRODUCTS = window.VINTAGECORE_BRAND_PRODUCTS || {};
 window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
   {
-    "id": 620,
+    "id": 628,
     "category": "HOODIES",
-    "name": "dd",
-    "price": 0,
+    "name": "ee",
+    "price": 4141,
     "size": "S",
     "img": "brands/bape/a_5e1dd264d2cb4bb1b8d8cd5ca9c06387.jpg",
     "is_sold_out": false
   },
   {
-    "id": 621,
+    "id": 629,
     "category": "HOODIES",
-    "name": "dd",
-    "price": 0,
+    "name": "ee",
+    "price": 4141,
     "size": "M",
     "img": "brands/bape/a_5e1dd264d2cb4bb1b8d8cd5ca9c06387.jpg",
     "is_sold_out": false
   },
   {
-    "id": 622,
+    "id": 630,
     "category": "HOODIES",
-    "name": "dd",
-    "price": 0,
+    "name": "ee",
+    "price": 4141,
     "size": "L",
     "img": "brands/bape/a_5e1dd264d2cb4bb1b8d8cd5ca9c06387.jpg",
     "is_sold_out": false
   },
   {
-    "id": 623,
+    "id": 631,
     "category": "HOODIES",
-    "name": "dd",
-    "price": 0,
+    "name": "ee",
+    "price": 4141,
     "size": "XL",
     "img": "brands/bape/a_5e1dd264d2cb4bb1b8d8cd5ca9c06387.jpg",
     "is_sold_out": false
