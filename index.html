@@ -193,19 +193,7 @@
       gap: 0.35rem;
       position: relative;
     }
-    .drawer-brand-row::after {
-      content: '';
-      position: fixed;
-      top: 53px;
-      left: 245px;
-      width: 12px;
-      height: calc(100vh - 53px);
-      display: none;
-    }
-    .drawer-brand-item:hover .drawer-brand-row::after,
-    .drawer-brand-item.open .drawer-brand-row::after {
-      display: block;
-    }
+
     .drawer-sub-toggle {
       background: transparent;
       border: none;
@@ -221,18 +209,26 @@
     }
     .drawer-subtypes {
       display: none;
-      position: fixed;
-      top: 53px;
-      left: 250px;
+      position: absolute;
+      top: -0.45rem;
+      left: calc(100% + 22px);
       min-width: 195px;
       background: #ffffff;
       border: 1px solid #000000;
-      border-left: none;
       box-shadow: 8px 10px 24px rgba(0, 0, 0, 0.14);
       list-style: none;
       padding: 0.75rem 1rem;
       margin: 0;
-      z-index: 1400;
+      z-index: 1500;
+    }
+    .drawer-subtypes::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -26px;
+      width: 26px;
+      height: 100%;
+      background: transparent;
     }
     .drawer-brand-item:hover .drawer-subtypes,
     .drawer-brand-item.open .drawer-subtypes,
@@ -629,8 +625,8 @@
         left: 215px;
       }
       .drawer-subtypes {
-        top: 49px;
-        left: 215px;
+        top: -0.4rem;
+        left: calc(100% + 18px);
       }
       nav {
         grid-column: 1 / -1;
@@ -3805,29 +3801,52 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
           }
         }
       });
-      document.querySelectorAll('.drawer-cat-btn[data-brand]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const brand = btn.dataset.brand;
-          if (brand === 'ALL') {
-            window.selectBrandCategory('ALL', 'ALL');
+      if (drawerBrandListEl) {
+        drawerBrandListEl.addEventListener('click', (e) => {
+          const subBtn = e.target.closest('.drawer-subtype-btn[data-brand][data-subtype]');
+          if (subBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const b = subBtn.dataset.brand;
+            const s = subBtn.dataset.subtype;
+            window.selectBrandCategory(b, s);
             return;
           }
-          openDrawerBrandFlyout(brand, true);
+          const toggleBtn = e.target.closest('.drawer-sub-toggle[data-toggle-brand]');
+          if (toggleBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const brand = toggleBtn.dataset.toggleBrand;
+            if (brand) openDrawerBrandFlyout(brand, true);
+            return;
+          }
+          const brandBtn = e.target.closest('.drawer-cat-btn[data-brand]');
+          if (brandBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const brand = brandBtn.dataset.brand;
+            if (brand === 'ALL') {
+              window.selectBrandCategory('ALL', 'ALL');
+              return;
+            }
+            openDrawerBrandFlyout(brand, true);
+          }
         });
-      });
-      document.querySelectorAll('.drawer-subtype-btn[data-brand][data-subtype]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
+      }
+      document.addEventListener('click', (e) => {
+        const subBtn = e.target.closest && e.target.closest('.drawer-subtype-btn[data-brand][data-subtype]');
+        if (subBtn) {
+          e.preventDefault();
           e.stopPropagation();
-          window.selectBrandCategory(btn.dataset.brand, btn.dataset.subtype);
-        });
-      });
-      document.querySelectorAll('.drawer-sub-toggle[data-toggle-brand]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
+          window.selectBrandCategory(subBtn.dataset.brand, subBtn.dataset.subtype);
+          return;
+        }
+        const allBtn = e.target.closest && e.target.closest('.drawer-cat-btn[data-brand="ALL"]');
+        if (allBtn) {
+          e.preventDefault();
           e.stopPropagation();
-          const brand = btn.dataset.toggleBrand;
-          if (brand) openDrawerBrandFlyout(brand, true);
-        });
+          window.selectBrandCategory('ALL', 'ALL');
+        }
       });
 
       document.querySelectorAll('#sortMenu .sort-option[data-sort]').forEach(btn => {
