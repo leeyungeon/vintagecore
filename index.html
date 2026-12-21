@@ -191,6 +191,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.35rem;
+      position: relative;
+    }
+    .drawer-brand-row::after {
+      content: '';
+      position: fixed;
+      top: 53px;
+      left: 245px;
+      width: 12px;
+      height: calc(100vh - 53px);
+      display: none;
+    }
+    .drawer-brand-item:hover .drawer-brand-row::after,
+    .drawer-brand-item.open .drawer-brand-row::after {
+      display: block;
     }
     .drawer-sub-toggle {
       background: transparent;
@@ -220,7 +234,9 @@
       margin: 0;
       z-index: 1400;
     }
-    .drawer-brand-item.open .drawer-subtypes {
+    .drawer-brand-item:hover .drawer-subtypes,
+    .drawer-brand-item.open .drawer-subtypes,
+    .drawer-subtypes:hover {
       display: block;
     }
     .drawer-subtype-btn {
@@ -3768,14 +3784,25 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
         }, 280);
       }
 
-      document.querySelectorAll('.drawer-brand-item[data-brand-item]').forEach(item => {
-        const brandName = item.dataset.brandItem;
-        item.addEventListener('mouseenter', () => openDrawerBrandFlyout(brandName, false));
-        item.addEventListener('mouseleave', scheduleCloseBrandFlyout);
-        const subMenu = item.querySelector('.drawer-subtypes');
+      const drawerBrandListEl = document.getElementById('drawerBrandList');
+      if (drawerBrandListEl) {
+        drawerBrandListEl.addEventListener('mouseover', (e) => {
+          const item = e.target.closest('.drawer-brand-item[data-brand-item]');
+          if (item && item.dataset.brandItem) {
+            openDrawerBrandFlyout(item.dataset.brandItem, false);
+          }
+        });
+        drawerBrandListEl.addEventListener('mouseleave', scheduleCloseBrandFlyout);
+      }
+      document.addEventListener('mouseover', (e) => {
+        if (!document.body.classList.contains('drawer-open')) return;
+        const subMenu = e.target.closest && e.target.closest('.drawer-subtypes');
         if (subMenu) {
-          subMenu.addEventListener('mouseenter', () => openDrawerBrandFlyout(brandName, false));
-          subMenu.addEventListener('mouseleave', scheduleCloseBrandFlyout);
+          clearTimeout(flyoutLeaveTimer);
+          const parentItem = subMenu.closest('.drawer-brand-item[data-brand-item]');
+          if (parentItem && parentItem.dataset.brandItem) {
+            openDrawerBrandFlyout(parentItem.dataset.brandItem, false);
+          }
         }
       });
       document.querySelectorAll('.drawer-cat-btn[data-brand]').forEach(btn => {
