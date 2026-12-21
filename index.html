@@ -1410,6 +1410,9 @@
       window.closeCategoryDrawer();
       await window.showSection('shop', { forceBrandView: false, skipLoad: true });
       window.renderProducts();
+      if (typeof window.resetHeroSlider === 'function') {
+        window.resetHeroSlider();
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
       loadProducts({ silent: true });
     };
@@ -2223,6 +2226,15 @@ ${names}
         isTransitioning = true;
         currentIndex += step;
         updateSlide();
+        startAutoSlide();
+      };
+
+      window.resetHeroSlider = function() {
+        isTransitioning = false;
+        currentIndex = 1;
+        track.style.transition = 'none';
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        void track.offsetWidth;
         startAutoSlide();
       };
 
