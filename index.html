@@ -5,72 +5,882 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>VINTAGECORE - 레플리카 전문 샵</title>
   <style>
+    /* Reset & Base - BAPE KR Style Minimal Streetwear */
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; background-color: #f4f1ea; color: #2b2927; line-height: 1.6; }
-    header { background: #1e1c1a; color: #f4f1ea; padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-    header h1 { letter-spacing: 3px; font-size: 1.5rem; cursor: pointer; }
-    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
-    nav button { background: transparent; color: #f4f1ea; border: 1px solid #f4f1ea; padding: 0.4rem 0.8rem; cursor: pointer; border-radius: 3px; }
-    nav button:hover { background: #f4f1ea; color: #1e1c1a; }
-    .container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
-    .section { display: none; background: #fff; padding: 2rem; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    body {
+      font-family: 'Helvetica Neue', Helvetica, Arial, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      background-color: #ffffff;
+      color: #000000;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Bar: Left Product Category Trigger / Center Brand / Right Account & Bag */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1200;
+      background: rgba(255, 255, 255, 0.96);
+      color: #000000;
+      padding: 0.95rem 2rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid #eeeeee;
+    }
+    .header-left {
+      grid-column: 1;
+      justify-self: start;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .cat-trigger-btn {
+      background: transparent;
+      color: #000000;
+      border: none;
+      padding: 0.25rem 0;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      position: relative;
+    }
+    .cat-trigger-btn::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background: #000000;
+      transition: width 0.2s ease;
+    }
+    .cat-trigger-btn:hover::after,
+    body.drawer-open .cat-trigger-btn::after {
+      width: 100%;
+    }
+
+    /* Right-side shadow overlay when left category tab is open */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      top: 53px;
+      left: 250px;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.42);
+      z-index: 1050;
+      transition: opacity 0.2s ease;
+    }
+    body.drawer-open .drawer-backdrop {
+      display: block;
+    }
+
+    /* Left Slide/Drawer Tab: stays open after hover until pointer moves elsewhere */
+    .category-drawer {
+      display: none;
+      position: fixed;
+      top: 53px;
+      left: 0;
+      width: 250px;
+      height: calc(100vh - 53px);
+      overflow-y: auto;
+      background: #ffffff;
+      border-right: 1px solid #e5e5e5;
+      padding: 1.5rem 1.8rem 2rem;
+      z-index: 1300;
+      box-shadow: 8px 0 28px rgba(0, 0, 0, 0.14);
+      text-align: left;
+    }
+    body.drawer-open .category-drawer {
+      display: block;
+    }
+    .drawer-group-title {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #888888;
+      margin: 1.1rem 0 0.45rem;
+    }
+    .drawer-group-title:first-child {
+      margin-top: 0;
+    }
+    .drawer-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .drawer-cat-btn {
+      background: transparent;
+      border: none;
+      color: #000000;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 0.22rem 0;
+      cursor: pointer;
+      width: 100%;
+    }
+    .drawer-cat-btn:hover,
+    .drawer-cat-btn.active {
+      text-decoration: underline;
+    }
+
+    header h1 {
+      grid-column: 2;
+      justify-self: center;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    nav {
+      grid-column: 3;
+      justify-self: end;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 0.45rem 1rem;
+    }
+    nav button {
+      background: transparent;
+      color: #000000;
+      border: none;
+      padding: 0.25rem 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      position: relative;
+      transition: opacity 0.2s ease;
+    }
+    nav button::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background: #000000;
+      transition: width 0.2s ease;
+    }
+    nav button:hover::after {
+      width: 100%;
+    }
+    .user-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #555555;
+      white-space: nowrap;
+    }
+
+    /* Container & Sections */
+    .container {
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 0 0 4.5rem;
+    }
+    .section {
+      display: none;
+      background: #ffffff;
+      padding: 2.5rem 2rem 0;
+      max-width: 1380px;
+      margin: 0 auto;
+      border-radius: 0;
+      box-shadow: none;
+    }
     .section.active { display: block; }
-    h2 { margin-bottom: 1.5rem; border-bottom: 2px solid #2b2927; padding-bottom: 0.5rem; }
-    h3.sub-heading { margin: 1.8rem 0 0.8rem; padding-bottom: 0.3rem; border-bottom: 1px solid #ddd5c7; }
-    .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.5rem; }
-    .product-card { border: 1px solid #e0dcd3; padding: 1rem; border-radius: 4px; text-align: center; background: #faf9f6; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; }
-    .product-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-color: #2b2927; }
-    .product-img { width: 100%; height: 180px; background: #ddd5c7; display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; color: #555; font-size: 0.9rem; overflow: hidden; }
-    .product-img img { width: 100%; height: 100%; object-fit: cover; }
-    .product-hint { margin-top: 0.6rem; font-size: 0.85rem; color: #8c3b2b; font-weight: bold; }
-    .btn { background: #2b2927; color: #fff; border: none; padding: 0.6rem 1.2rem; cursor: pointer; border-radius: 3px; margin-top: 0.8rem; width: 100%; font-size: 1rem; }
-    .btn:hover:not(:disabled) { background: #47433f; }
-    .btn:disabled { background: #9e9a94; cursor: not-allowed; }
-    .btn-outline { background: transparent; color: #2b2927; border: 1px solid #2b2927; }
-    .btn-sm { width: auto; margin-top: 0; padding: 0.35rem 0.7rem; font-size: 0.85rem; }
-    .btn-danger { background: #8c3b2b; color: #fff; border: none; }
-    .btn-danger:hover:not(:disabled) { background: #6f2d20; }
-    .form-group { margin-bottom: 1rem; }
-    .form-group label { display: block; margin-bottom: 0.3rem; font-weight: bold; }
-    .form-group input, .form-group select { width: 100%; padding: 0.6rem; border: 1px solid #ccc; border-radius: 3px; }
-    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid #eee; }
-    .bank-box { background: #f4f1ea; border: 2px dashed #2b2927; padding: 1.5rem; margin: 1.5rem 0; text-align: center; }
-    .bank-number { font-size: 1.3rem; font-weight: bold; color: #8c3b2b; margin: 0.5rem 0; }
-    .user-badge { font-size: 0.9rem; margin-right: 0.5rem; color: #d4c5a9; }
-    .order-card { border: 1px solid #ddd5c7; background: #faf9f6; padding: 1rem; border-radius: 4px; margin-bottom: 1rem; }
-    .order-num { font-weight: bold; color: #8c3b2b; font-size: 1.05rem; }
 
-    /* 어드민 품절 관리 */
-    .stock-group-card { border: 1px solid #ddd5c7; background: #faf9f6; padding: 1rem; border-radius: 4px; margin-bottom: 1rem; }
-    .stock-size-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0; border-bottom: 1px solid #ece7dc; gap: 0.5rem; }
+    /* Shop Section: Full-Width Infinite Hero Slider First, Collection Below */
+    #shop {
+      max-width: 100%;
+      padding: 0;
+    }
+    .hero-slider {
+      position: relative;
+      width: 100%;
+      height: 76vh;
+      min-height: 400px;
+      max-height: 820px;
+      overflow: hidden;
+      margin-bottom: 3rem;
+      background: #141414;
+    }
+    #shop.brand-view .hero-slider {
+      display: none;
+    }
+    #shop.brand-view .collection-header {
+      padding-top: 2.5rem;
+    }
+    .hero-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.8s ease-in-out;
+    }
+    .hero-slide {
+      min-width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    .hero-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 10;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.88);
+      color: #000000;
+      font-size: 1.4rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .hero-arrow:hover {
+      background: #ffffff;
+      transform: translateY(-50%) scale(1.06);
+    }
+    .hero-prev { left: 1.5rem; }
+    .hero-next { right: 1.5rem; }
+
+    /* Collection Header & Toolbar */
+    .collection-header {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+    .collection-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-bottom: 1.75rem;
+      color: #000000;
+    }
+    .collection-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.7rem;
+      margin-bottom: 2.2rem;
+      border-bottom: 1px solid #e5e5e5;
+      font-size: 0.75rem;
+      color: #333333;
+    }
+    .collection-count {
+      font-weight: 600;
+      color: #222222;
+    }
+
+    /* Minimal Underline Sort Dropdown (Non-BAPE Box Style) */
+    .sort-dropdown {
+      position: relative;
+      display: inline-block;
+      min-width: 168px;
+      z-index: 400;
+    }
+    .sort-trigger {
+      width: 100%;
+      height: 32px;
+      padding: 0 0.15rem;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #cccccc;
+      color: #000000;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s ease;
+    }
+    .sort-trigger:hover,
+    .sort-dropdown.open .sort-trigger {
+      border-bottom-color: #000000;
+    }
+    .sort-chevron {
+      font-size: 0.7rem;
+      line-height: 1;
+      color: #000000;
+      transition: transform 0.2s ease;
+    }
+    .sort-dropdown.open .sort-chevron {
+      transform: rotate(180deg);
+    }
+    .sort-menu {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      min-width: 210px;
+      background: #ffffff;
+      border: 1px solid #111111;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.08);
+      padding: 0.3rem 0;
+      list-style: none;
+      z-index: 500;
+    }
+    .sort-dropdown.open .sort-menu {
+      display: block;
+    }
+    .sort-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: #222222;
+      text-align: left;
+      padding: 0.52rem 0.9rem;
+      font-size: 0.76rem;
+      font-weight: 500;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .sort-option:hover {
+      background: #f5f5f5;
+      color: #000000;
+    }
+    .sort-option.active {
+      background: #000000;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    #shop .product-grid {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* Section Headings with Center Underline (Non-shop sections) */
+    h2 {
+      position: relative;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 2.4rem;
+      padding-bottom: 0.75rem;
+      border-bottom: none;
+      text-align: center;
+    }
+    h2::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 56px;
+      height: 2px;
+      background: #000000;
+    }
+    h3.sub-heading {
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 2.2rem 0 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    /* 4-Column Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2.6rem 1.4rem;
+    }
+    @media (max-width: 1024px) {
+      .product-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 720px) {
+      header {
+        padding: 0.85rem 1rem;
+        grid-template-columns: auto 1fr;
+      }
+      header h1 {
+        grid-column: 2;
+        justify-self: end;
+        font-size: 1.05rem;
+        letter-spacing: 0.16em;
+      }
+      .header-left {
+        grid-column: 1;
+      }
+      .category-drawer {
+        top: 49px;
+        width: 215px;
+        height: calc(100vh - 49px);
+        padding: 1.1rem 1.2rem 1.5rem;
+      }
+      .drawer-backdrop {
+        top: 49px;
+        left: 215px;
+      }
+      nav {
+        grid-column: 1 / -1;
+        justify-self: end;
+        padding-top: 0.35rem;
+        border-top: 1px solid #f5f5f5;
+      }
+      .section { padding: 1.8rem 1rem 0; }
+      .hero-slider { height: 52vh; min-height: 260px; margin-bottom: 2.2rem; }
+      .hero-arrow { width: 34px; height: 34px; font-size: 1.1rem; }
+      .hero-prev { left: 0.75rem; }
+      .hero-next { right: 0.75rem; }
+      .collection-header,
+      #shop .product-grid { padding: 0 1rem; }
+      .sort-dropdown { min-width: 138px; }
+      .sort-menu { min-width: 195px; }
+      .product-grid { grid-template-columns: repeat(2, 1fr); gap: 1.8rem 0.8rem; }
+    }
+
+    .product-card {
+      border: none;
+      padding: 0;
+      border-radius: 0;
+      text-align: center;
+      background: #ffffff;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .product-card:hover {
+      opacity: 0.92;
+    }
+    .product-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      height: auto;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 0.85rem;
+      color: #999999;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      overflow: hidden;
+    }
+    .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transition: transform 0.3s ease;
+    }
+    .product-card:hover .product-img img {
+      transform: scale(1.03);
+    }
+    .product-card h3 {
+      font-size: 0.7rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #111111;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+      letter-spacing: 0.02em;
+    }
+    .product-price {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #000000;
+    }
+    .product-soldout-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: #777777;
+      margin-top: 0.2rem;
+    }
+
+    /* Buttons */
+    .btn {
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid #000000;
+      padding: 0.85rem 1.4rem;
+      cursor: pointer;
+      border-radius: 0;
+      margin-top: 0.8rem;
+      width: 100%;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: all 0.2s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: #222222;
+      border-color: #222222;
+    }
+    .btn:disabled {
+      background: #ececec;
+      border-color: #ececec;
+      color: #888888;
+      cursor: not-allowed;
+    }
+    .btn-outline {
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: #000000;
+      color: #ffffff;
+    }
+    .btn-sm {
+      width: auto;
+      margin-top: 0;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.7rem;
+      letter-spacing: 0.06em;
+    }
+    .btn-danger {
+      background: #b91c1c;
+      border-color: #b91c1c;
+      color: #ffffff;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: #991b1b;
+      border-color: #991b1b;
+    }
+
+    /* Forms */
+    #signup form, #login form, #checkout > div, #checkout .form-group {
+      max-width: 480px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    #checkout .btn, #cart > .btn {
+      max-width: 480px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label {
+      display: block;
+      margin-bottom: 0.4rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #000000;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.75rem 0.8rem;
+      border: 1px solid #cccccc;
+      border-radius: 0;
+      font-size: 0.85rem;
+      background: #ffffff;
+      color: #000000;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: #000000;
+    }
+
+    /* Cart & Bank Box */
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid #e5e5e5;
+      font-size: 0.84rem;
+    }
+    .cart-item button {
+      background: #ffffff;
+      border: 1px solid #000000;
+      color: #000000;
+      padding: 0.3rem 0.7rem !important;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      border-radius: 0;
+    }
+    .cart-item button:hover {
+      background: #000000;
+      color: #ffffff;
+    }
+    .bank-box {
+      background: #f7f7f7;
+      border: 1px solid #000000;
+      padding: 2rem;
+      margin: 1.5rem auto;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    .bank-number {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: #000000;
+      margin: 0.75rem 0;
+    }
+
+    /* Orders & Admin Stock */
+    .order-card, .stock-group-card {
+      border: 1px solid #e5e5e5;
+      background: #ffffff;
+      padding: 1.25rem;
+      border-radius: 0;
+      margin-bottom: 1rem;
+      font-size: 0.84rem;
+    }
+    .order-num {
+      font-weight: 800;
+      color: #000000;
+      font-size: 0.88rem;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+    }
+    .order-card select {
+      padding: 0.45rem 0.7rem;
+      border: 1px solid #000000;
+      border-radius: 0;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #ffffff;
+      cursor: pointer;
+    }
+    .stock-size-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.65rem 0;
+      border-bottom: 1px solid #f0f0f0;
+      gap: 0.5rem;
+    }
     .stock-size-row:last-child { border-bottom: none; }
-    .status-badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 3px; font-size: 0.8rem; font-weight: bold; }
-    .status-in { background: #e3efe5; color: #265930; }
-    .status-out { background: #f5dfdc; color: #8c3b2b; }
+    .status-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      border-radius: 0;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .status-in { background: #000000; color: #ffffff; }
+    .status-out { background: #f7f7f7; color: #b91c1c; border: 1px solid #b91c1c; }
 
+    /* Modals */
     body.modal-open { overflow: hidden; }
-    .notice-overlay { position: fixed; inset: 0; background: rgba(20, 18, 16, 0.82); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 9999; }
-    .notice-overlay.hidden { display: none; }
-    .notice-box { background: #fff; color: #2b2927; width: 100%; max-width: 480px; padding: 2rem; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
-    .notice-content { background: #f4f1ea; padding: 1rem; border-radius: 4px; font-size: 0.95rem; margin-bottom: 1.2rem; max-height: 180px; overflow-y: auto; }
-    .notice-content p + p { margin-top: 0.5rem; }
-    .notice-checks { margin-bottom: 1.2rem; }
-    .notice-check-item { display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.6rem; font-size: 0.95rem; cursor: pointer; }
-    .notice-warn { color: #8c3b2b; font-size: 0.85rem; margin-bottom: 0.5rem; text-align: center; }
+    .notice-overlay, .size-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 9999;
+    }
+    .size-overlay { z-index: 9990; }
+    .notice-overlay.hidden, .size-overlay.hidden { display: none; }
 
-    /* 사이즈 선택 모달 */
-    .size-overlay { position: fixed; inset: 0; background: rgba(20, 18, 16, 0.72); display: flex; align-items: center; justify-content: center; padding: 1rem; z-index: 9990; }
-    .size-overlay.hidden { display: none; }
-    .size-box { background: #fff; color: #2b2927; width: 100%; max-width: 440px; padding: 1.8rem; border-radius: 8px; box-shadow: 0 10px 28px rgba(0,0,0,0.28); }
-    .size-modal-header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.2rem; }
-    .size-modal-thumb { width: 76px; height: 76px; background: #ddd5c7; border-radius: 4px; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: #555; }
-    .size-modal-thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .size-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 1rem 0 1.2rem; }
-    .size-btn { padding: 0.65rem 0.4rem; border: 1px solid #2b2927; background: #faf9f6; color: #2b2927; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.95rem; }
-    .size-btn:hover:not(:disabled) { background: #ece7dc; }
-    .size-btn.selected { background: #2b2927; color: #fff; }
-    .size-btn.sold-out, .size-btn:disabled { background: #e8e5df; color: #9a958e; border-color: #cbc5bb; cursor: not-allowed; text-decoration: line-through; }
+    .notice-box, .size-box {
+      background: #ffffff;
+      color: #000000;
+      width: 100%;
+      max-width: 460px;
+      padding: 2.2rem 2rem;
+      border-radius: 0;
+      border: 1px solid #000000;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .notice-box h2 {
+      font-size: 0.98rem;
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.6rem;
+    }
+    .notice-content {
+      background: #f7f7f7;
+      padding: 1.1rem;
+      border-radius: 0;
+      font-size: 0.82rem;
+      line-height: 1.65;
+      margin-bottom: 1.2rem;
+      max-height: 190px;
+      overflow-y: auto;
+      border-left: 2px solid #000000;
+    }
+    .notice-content p + p { margin-top: 0.45rem; }
+    .notice-checks { margin-bottom: 1.2rem; }
+    .notice-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .notice-check-item input[type="checkbox"] {
+      accent-color: #000000;
+      margin-top: 2px;
+    }
+    .notice-warn {
+      color: #b91c1c;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    /* Size Modal Details */
+    .size-modal-header {
+      display: flex;
+      gap: 1.2rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .size-modal-thumb {
+      width: 78px;
+      height: 78px;
+      background: #f7f7f7;
+      border-radius: 0;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      color: #888888;
+    }
+    .size-modal-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    #sizeModalTitle {
+      font-size: 0.86rem !important;
+      font-weight: 700;
+      line-height: 1.35;
+      margin-bottom: 0.4rem !important;
+    }
+    #sizeModalPrice {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #000000 !important;
+    }
+    .size-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin: 1rem 0 1.4rem;
+    }
+    .size-btn {
+      padding: 0.75rem 0.4rem;
+      border: 1px solid #cccccc;
+      background: #ffffff;
+      color: #000000;
+      border-radius: 0;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.76rem;
+      letter-spacing: 0.05em;
+      transition: all 0.15s ease;
+    }
+    .size-btn:hover:not(:disabled) {
+      border-color: #000000;
+      background: #f7f7f7;
+    }
+    .size-btn.selected {
+      background: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+    .size-btn.sold-out, .size-btn:disabled {
+      background: #f7f7f7;
+      color: #aaaaaa;
+      border-color: #e5e5e5;
+      cursor: not-allowed;
+      text-decoration: line-through;
+    }
   </style>
+
+  <!-- 브랜드 폴더별 products.js 로드 -->
+  <script src="brands/stone-island/products.js" onerror="void(0)"></script>
+  <script src="brands/bape/products.js" onerror="void(0)"></script>
+  <script src="brands/polo-ralph-lauren/products.js" onerror="void(0)"></script>
+  <script src="brands/chrome-hearts/products.js" onerror="void(0)"></script>
+  <script src="brands/cp-company/products.js" onerror="void(0)"></script>
+  <script src="brands/supreme/products.js" onerror="void(0)"></script>
+  <script src="brands/thom-browne/products.js" onerror="void(0)"></script>
+  <!-- 루트 products.js 폴백 로드 -->
+  <script src="products.js" onerror="void(0)"></script>
+
+  <!-- 공지 모달 동의 및 입장 전역 제어 -->
+  <script>
+    function updateNoticeButton() {
+      const checkboxes = Array.from(document.querySelectorAll('.notice-checkbox'));
+      const allChecked = checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
+      const btn = document.getElementById('enterShopBtn');
+      const warn = document.getElementById('noticeWarn');
+      if (btn) btn.disabled = !allChecked;
+      if (warn) warn.style.display = allChecked ? 'none' : 'block';
+    }
+
+    function enterShop() {
+      const checkboxes = Array.from(document.querySelectorAll('.notice-checkbox'));
+      const allChecked = checkboxes.length > 0 && checkboxes.every(cb => cb.checked);
+      if (!allChecked) {
+        alert('모든 공지 항목에 체크하셔야 입장할 수 있습니다.');
+        return;
+      }
+      const overlay = document.getElementById('noticeOverlay');
+      if (overlay) overlay.classList.add('hidden');
+      document.body.classList.remove('modal-open');
+    }
+
+    function openNotice() {
+      if (typeof window.closeCategoryDrawer === 'function') {
+        window.closeCategoryDrawer();
+      } else {
+        document.body.classList.remove('drawer-open');
+      }
+      const overlay = document.getElementById('noticeOverlay');
+      if (overlay) overlay.classList.remove('hidden');
+      document.body.classList.add('modal-open');
+      updateNoticeButton();
+    }
+
+    document.addEventListener('DOMContentLoaded', updateNoticeButton);
+  </script>
 </head>
 <body class="modal-open">
 
@@ -95,7 +905,7 @@
         </label>
       </div>
       <p id="noticeWarn" class="notice-warn">본 상품들은 레플리카입니다. 모든 항목에 동의해야 입장할 수 있습니다.</p>
-      <button id="enterShopBtn" class="btn" onclick="enterShop()" disabled>동의하고 입장하기</button>
+      <button type="button" id="enterShopBtn" class="btn" onclick="enterShop()" disabled>동의하고 입장하기</button>
     </div>
   </div>
 
@@ -116,12 +926,35 @@
     </div>
   </div>
 
+  <!-- 왼쪽 카테고리 탭 오픈 시 오른쪽 사이트 영역 음영 오버레이 -->
+  <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
   <header>
-    <h1 onclick="showSection('shop')">VINTAGECORE</h1>
+    <div class="header-left" id="categoryMenuWrap">
+      <button type="button" class="cat-trigger-btn" id="catTriggerBtn">상품보기</button>
+      <aside class="category-drawer" id="categoryDrawer" aria-label="브랜드별 카테고리">
+        <div class="drawer-group-title">전체</div>
+        <ul class="drawer-list">
+          <li><button type="button" class="drawer-cat-btn" data-brand="ALL" onclick="selectBrandCategory('ALL')">ALL PRODUCTS</button></li>
+        </ul>
+        <div class="drawer-group-title">BRANDS</div>
+        <ul class="drawer-list">
+          <li><button type="button" class="drawer-cat-btn" data-brand="STONE ISLAND" onclick="selectBrandCategory('STONE ISLAND')">STONE ISLAND</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="BAPE" onclick="selectBrandCategory('BAPE')">BAPE</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="POLO RALPH LAUREN" onclick="selectBrandCategory('POLO RALPH LAUREN')">POLO RALPH LAUREN</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="CHROME HEARTS" onclick="selectBrandCategory('CHROME HEARTS')">CHROME HEARTS</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="C.P COMPANY" onclick="selectBrandCategory('C.P COMPANY')">C.P COMPANY</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="SUPREME" onclick="selectBrandCategory('SUPREME')">SUPREME</button></li>
+          <li><button type="button" class="drawer-cat-btn" data-brand="THOM BROWNE" onclick="selectBrandCategory('THOM BROWNE')">THOM BROWNE</button></li>
+        </ul>
+      </aside>
+    </div>
+
+    <h1 onclick="goHome()">VINTAGECORE</h1>
+
     <nav>
       <span id="userStatus" class="user-badge"></span>
       <button onclick="openNotice()">공지보기</button>
-      <button onclick="showSection('shop')">상품보기</button>
       <button onclick="showSection('cart')">장바구니 (<span id="cartCount">0</span>)</button>
       <button id="myOrdersNavBtn" style="display:none;" onclick="openMyOrders()">내 주문</button>
       <button id="authBtn" onclick="showSection('signup')">회원가입</button>
@@ -134,7 +967,40 @@
   <div class="container">
     <!-- 1. 상품 목록 -->
     <section id="shop" class="section active">
-      <h2>VINTAGECORE ARCHIVE</h2>
+      <div class="hero-slider">
+        <button type="button" class="hero-arrow hero-prev" onclick="moveHeroSlide(-1)" aria-label="이전 배너">‹</button>
+        <div class="hero-track" id="heroTrack">
+          <div class="hero-slide"><img src="banner1.jpg" alt="VINTAGECORE 배너 1" decoding="async"></div>
+          <div class="hero-slide"><img src="banner2.jpg" alt="VINTAGECORE 배너 2" decoding="async"></div>
+          <div class="hero-slide"><img src="banner3.jpg" alt="VINTAGECORE 배너 3" decoding="async"></div>
+        </div>
+        <button type="button" class="hero-arrow hero-next" onclick="moveHeroSlide(1)" aria-label="다음 배너">›</button>
+      </div>
+
+      <div class="collection-header">
+        <div class="collection-title" id="shopSectionHeading">전체상품</div>
+        <div class="collection-toolbar">
+          <span class="collection-count" id="productCountLabel">0 제품</span>
+
+          <div class="sort-dropdown" id="sortDropdown">
+            <button type="button" class="sort-trigger" id="sortTriggerBtn" aria-expanded="false" aria-haspopup="listbox">
+              <span id="sortTriggerLabel">정렬 기준</span>
+              <span class="sort-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <ul class="sort-menu" id="sortMenu" role="listbox" aria-label="정렬 기준 선택">
+              <li><button type="button" class="sort-option active" data-sort="featured" onclick="selectSortOption('featured', '추천')">추천</button></li>
+              <li><button type="button" class="sort-option" data-sort="relevance" onclick="selectSortOption('relevance', '가장 관련성 높음')">가장 관련성 높음</button></li>
+              <li><button type="button" class="sort-option" data-sort="bestseller" onclick="selectSortOption('bestseller', '베스트셀러')">베스트셀러</button></li>
+              <li><button type="button" class="sort-option" data-sort="alpha-asc" onclick="selectSortOption('alpha-asc', '알파벳순, A-Z')">알파벳순, A-Z</button></li>
+              <li><button type="button" class="sort-option" data-sort="alpha-desc" onclick="selectSortOption('alpha-desc', '알파벳순, Z-A')">알파벳순, Z-A</button></li>
+              <li><button type="button" class="sort-option" data-sort="price-asc" onclick="selectSortOption('price-asc', '가격(낮은 가격부터)')">가격(낮은 가격부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="price-desc" onclick="selectSortOption('price-desc', '가격(높은 가격부터)')">가격(높은 가격부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="date-asc" onclick="selectSortOption('date-asc', '날짜(오래된 날짜부터)')">날짜(오래된 날짜부터)</button></li>
+              <li><button type="button" class="sort-option" data-sort="date-desc" onclick="selectSortOption('date-desc', '날짜(최신 날짜부터)')">날짜(최신 날짜부터)</button></li>
+            </ul>
+          </div>
+        </div>
+      </div>
       <div class="product-grid" id="productList"></div>
     </section>
 
@@ -240,30 +1106,127 @@
     const SUPABASE_ANON_KEY = "sb_publishable_NLlPfHGMkZz5SbwQpK1TnA_RG4wVrog";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const fallbackProducts = [
-     { id: 1, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "S", img: "stone-black.jpg", is_sold_out: false },
-      { id: 2, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "M", img: "stone-black.jpg", is_sold_out: false },
-      { id: 3, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "L", img: "stone-black.jpg", is_sold_out: false },
-      { id: 4, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "XL", img: "stone-black.jpg", is_sold_out: false },
-      { id: 5, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "2XL", img: "stone-black.jpg", is_sold_out: false },
-      { id: 6, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "S", img: "stone-white.jpg", is_sold_out: false },
-      { id: 7, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "M", img: "stone-white.jpg", is_sold_out: false },
-      { id: 8, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "L", img: "stone-white.jpg", is_sold_out: false },
-      { id: 9, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "XL", img: "stone-white.jpg", is_sold_out: false },
-      { id: 10, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "2XL", img: "stone-white.jpg", is_sold_out: false },
-      { id: 11, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt White", price: 80000, size: "3XL", img: "stone-white.jpg", is_sold_out: false },
-      { id: 12, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "S", img: "bape-green.jpg", is_sold_out: false },
-      { id: 13, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "M", img: "bape-green.jpg", is_sold_out: false },
-      { id: 14, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "L", img: "bape-green.jpg", is_sold_out: false },
-      { id: 15, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "XL", img: "bape-green.jpg", is_sold_out: false },
-      { id: 16, name: "Stone Island Cotton Fleece Regular Fit Crewneck Sweatshirt Black", price: 80000, size: "3XL", img: "stone-black.jpg", is_sold_out: false },
-      { id: 17, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "2XL", img: "bape-green.jpg", is_sold_out: false },
-      { id: 18, name: "BAPE ABC Camo Reversible Shark Full Zip Hoodie Green", price: 150000, size: "3XL", img: "bape-green.jpg", is_sold_out: false }
+    const BRAND_ORDER = [
+      "STONE ISLAND",
+      "BAPE",
+      "POLO RALPH LAUREN",
+      "CHROME HEARTS",
+      "C.P COMPANY",
+      "SUPREME",
+      "THOM BROWNE"
     ];
 
-    let products = [...fallbackProducts];
+    function resolveBrand(item) {
+      if (item && typeof item === 'object' && item.brand) {
+        return String(item.brand).trim().toUpperCase();
+      }
+      const upper = String(typeof item === 'string' ? item : item?.name || '').toUpperCase();
+      if (upper.includes('STONE ISLAND')) return 'STONE ISLAND';
+      if (upper.includes('BAPE')) return 'BAPE';
+      if (upper.includes('POLO RALPH LAUREN') || upper.includes('RALPH LAUREN')) return 'POLO RALPH LAUREN';
+      if (upper.includes('CHROME HEARTS')) return 'CHROME HEARTS';
+      if (upper.includes('C.P COMPANY') || upper.includes('CP COMPANY')) return 'C.P COMPANY';
+      if (upper.includes('SUPREME')) return 'SUPREME';
+      if (upper.includes('THOM BROWNE')) return 'THOM BROWNE';
+      return 'OTHER';
+    }
+
+    function getAllBrandProductsInOrder() {
+      const brandStore = window.VINTAGECORE_BRAND_PRODUCTS;
+      const result = [];
+      const seenKeys = new Set();
+
+      if (brandStore && typeof brandStore === 'object') {
+        BRAND_ORDER.forEach((brand) => {
+          const list = brandStore[brand];
+          if (Array.isArray(list)) {
+            list.forEach((item, idx) => {
+              const normalizedBrand = resolveBrand({ ...item, brand });
+              const key = `${normalizedBrand}__${item?.id ?? idx}`;
+              if (seenKeys.has(key)) return;
+              seenKeys.add(key);
+              result.push({
+                ...item,
+                brand: normalizedBrand,
+                id: item?.id ?? `brand_${normalizedBrand.replace(/\s+/g, '_')}_${idx + 1}`,
+                is_sold_out: Boolean(item?.is_sold_out)
+              });
+            });
+          }
+        });
+
+        Object.keys(brandStore).forEach((rawKey) => {
+          const upperKey = String(rawKey).trim().toUpperCase();
+          if (BRAND_ORDER.includes(upperKey)) return;
+          const list = brandStore[rawKey];
+          if (Array.isArray(list)) {
+            list.forEach((item, idx) => {
+              const normalizedBrand = resolveBrand({ ...item, brand: upperKey });
+              const key = `${normalizedBrand}__${item?.id ?? idx}`;
+              if (seenKeys.has(key)) return;
+              seenKeys.add(key);
+              result.push({
+                ...item,
+                brand: normalizedBrand,
+                id: item?.id ?? `extra_${upperKey}_${idx + 1}`,
+                is_sold_out: Boolean(item?.is_sold_out)
+              });
+            });
+          }
+        });
+      }
+
+      if (result.length === 0 && Array.isArray(window.VINTAGECORE_PRODUCTS)) {
+        BRAND_ORDER.forEach((brand) => {
+          window.VINTAGECORE_PRODUCTS.forEach((item, idx) => {
+            if (resolveBrand(item) === brand) {
+              result.push({
+                ...item,
+                brand,
+                id: item?.id ?? `pjs_${brand}_${idx + 1}`,
+                is_sold_out: Boolean(item?.is_sold_out)
+              });
+            }
+          });
+        });
+        window.VINTAGECORE_PRODUCTS.forEach((item, idx) => {
+          const b = resolveBrand(item);
+          if (!BRAND_ORDER.includes(b)) {
+            result.push({
+              ...item,
+              brand: b,
+              id: item?.id ?? `pjs_other_${idx + 1}`,
+              is_sold_out: Boolean(item?.is_sold_out)
+            });
+          }
+        });
+      }
+
+      return result;
+    }
+
+    function orderProductsByBrand(list) {
+      const rankMap = new Map(BRAND_ORDER.map((b, i) => [b, i]));
+      return [...(Array.isArray(list) ? list : [])].sort((a, b) => {
+        const ra = rankMap.has(resolveBrand(a)) ? rankMap.get(resolveBrand(a)) : BRAND_ORDER.length;
+        const rb = rankMap.has(resolveBrand(b)) ? rankMap.get(resolveBrand(b)) : BRAND_ORDER.length;
+        return ra - rb;
+      });
+    }
+
+    function getProductsFingerprint(list) {
+      return (Array.isArray(list) ? list : [])
+        .map(p => `${p.id ?? ''}:${p.name ?? ''}:${p.price ?? ''}:${p.size ?? ''}:${p.brand ?? ''}:${p.is_sold_out ? 1 : 0}`)
+        .join('|');
+    }
+
+    const folderProducts = getAllBrandProductsInOrder();
+    let products = [...folderProducts];
     let usingFallbackProducts = true;
     let groupedProducts = [];
+    let lastProductsFingerprint = getProductsFingerprint(products);
+    let currentBrandFilter = 'ALL';
+    let currentSortKey = 'featured';
     let activeGroupKey = null;
     let selectedSizeOption = null;
     let cart = JSON.parse(localStorage.getItem('vc_cart')) || [];
@@ -271,6 +1234,147 @@
     let adminProfile = null;
     let adminCheckError = null;
     let isSyncingAuth = false;
+
+    (function initSortDropdown() {
+      const dropdown = document.getElementById('sortDropdown');
+      const trigger = document.getElementById('sortTriggerBtn');
+      if (!dropdown || !trigger) return;
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = dropdown.classList.toggle('open');
+        trigger.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!dropdown.contains(e.target)) {
+          dropdown.classList.remove('open');
+          trigger.setAttribute('aria-expanded', 'false');
+        }
+      });
+    })();
+
+    window.selectSortOption = function(sortKey, labelText) {
+      currentSortKey = sortKey || 'featured';
+      const triggerLabel = document.getElementById('sortTriggerLabel');
+      const triggerBtn = document.getElementById('sortTriggerBtn');
+      const dropdown = document.getElementById('sortDropdown');
+
+      if (triggerLabel) {
+        triggerLabel.innerText = labelText || '정렬 기준';
+      }
+      document.querySelectorAll('#sortMenu .sort-option').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sort === currentSortKey);
+      });
+      if (dropdown) dropdown.classList.remove('open');
+      if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
+
+      window.renderProducts();
+    };
+
+    (function initStickyHoverDrawer() {
+      const triggerBtn = document.getElementById('catTriggerBtn');
+      const drawer = document.getElementById('categoryDrawer');
+      const backdrop = document.getElementById('drawerBackdrop');
+      let closeTimer = null;
+
+      function openDrawer() {
+        clearTimeout(closeTimer);
+        document.body.classList.add('drawer-open');
+      }
+
+      function scheduleClose() {
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(() => {
+          document.body.classList.remove('drawer-open');
+        }, 120);
+      }
+
+      if (triggerBtn) {
+        triggerBtn.addEventListener('mouseenter', openDrawer);
+        triggerBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (document.body.classList.contains('drawer-open')) {
+            document.body.classList.remove('drawer-open');
+          } else {
+            openDrawer();
+          }
+        });
+      }
+
+      if (drawer) {
+        drawer.addEventListener('mouseenter', openDrawer);
+        drawer.addEventListener('mouseleave', scheduleClose);
+      }
+
+      if (backdrop) {
+        backdrop.addEventListener('mouseenter', () => {
+          clearTimeout(closeTimer);
+          document.body.classList.remove('drawer-open');
+        });
+        backdrop.addEventListener('click', () => {
+          clearTimeout(closeTimer);
+          document.body.classList.remove('drawer-open');
+        });
+      }
+
+      document.addEventListener('mousemove', (e) => {
+        if (!document.body.classList.contains('drawer-open')) return;
+        const inTrigger = triggerBtn && triggerBtn.contains(e.target);
+        const inDrawer = drawer && drawer.contains(e.target);
+        if (!inTrigger && !inDrawer) {
+          scheduleClose();
+        }
+      });
+    })();
+
+    window.closeCategoryDrawer = function() {
+      document.body.classList.remove('drawer-open');
+    };
+
+    window.goHome = async function() {
+      currentBrandFilter = 'ALL';
+      document.querySelectorAll('.drawer-cat-btn').forEach(btn => {
+        btn.classList.remove('active');
+      });
+      const shopSec = document.getElementById('shop');
+      if (shopSec) {
+        shopSec.classList.remove('brand-view');
+      }
+      const heading = document.getElementById('shopSectionHeading');
+      if (heading) {
+        heading.innerText = '전체상품';
+      }
+      window.closeCategoryDrawer();
+      await window.showSection('shop', { forceBrandView: false, skipLoad: true });
+      window.renderProducts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      loadProducts({ silent: true });
+    };
+
+    window.selectBrandCategory = function(brand) {
+      currentBrandFilter = brand || 'ALL';
+      document.querySelectorAll('.drawer-cat-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.brand === currentBrandFilter);
+      });
+
+      const shopSec = document.getElementById('shop');
+      if (shopSec) {
+        shopSec.classList.add('brand-view');
+      }
+
+      const heading = document.getElementById('shopSectionHeading');
+      if (heading) {
+        heading.innerText = currentBrandFilter === 'ALL'
+          ? 'ALL PRODUCTS'
+          : currentBrandFilter;
+      }
+
+      window.closeCategoryDrawer();
+      window.showSection('shop', { forceBrandView: true, skipLoad: true });
+      window.renderProducts();
+      loadProducts({ silent: true });
+    };
 
     function generateOrderNumber() {
       const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
@@ -318,11 +1422,14 @@
         const name = p?.name || `상품 ${idx + 1}`;
         const price = Number(p?.price || 0);
         const img = p?.img || '';
-        const key = `${name}__${price}__${img}`;
+        const brand = resolveBrand(p);
+        const key = `${brand}__${name}__${price}__${img}`;
         if (!map.has(key)) {
           map.set(key, {
             groupKey: key || `grp_${idx}`,
+            orderIndex: idx,
             name,
+            brand,
             price,
             img,
             variants: []
@@ -399,19 +1506,32 @@
       }
     }
 
-    async function loadProducts() {
+    async function loadProducts(options = {}) {
+      const { silent = false, forceGroupRebuild = false } = options;
+      const brandOrderedList = getAllBrandProductsInOrder();
       const { data, error } = await supabase.from('products').select('*').order('id', { ascending: true });
+
+      let nextProducts;
       if (!error && Array.isArray(data) && data.length > 0) {
-        products = data.map(p => ({ ...p, is_sold_out: Boolean(p.is_sold_out) }));
+        nextProducts = orderProductsByBrand(data.map(p => ({ ...p, is_sold_out: Boolean(p.is_sold_out) })));
         usingFallbackProducts = false;
       } else {
+        nextProducts = [...brandOrderedList];
         usingFallbackProducts = true;
       }
-      groupedProducts = buildProductGroups(products);
-      renderProducts();
-      syncOpenSizeModal();
-      if (adminProfile && document.getElementById('admin').classList.contains('active')) {
-        renderAdminStockList();
+
+      const nextFingerprint = getProductsFingerprint(nextProducts);
+      const changed = forceGroupRebuild || nextFingerprint !== lastProductsFingerprint || groupedProducts.length === 0;
+      products = nextProducts;
+      lastProductsFingerprint = nextFingerprint;
+
+      if (changed) {
+        groupedProducts = buildProductGroups(products);
+        window.renderProducts();
+        syncOpenSizeModal();
+        if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
+          renderAdminStockList();
+        }
       }
     }
 
@@ -422,14 +1542,14 @@
           'postgres_changes',
           { event: '*', schema: 'public', table: 'products' },
           async () => {
-            await loadProducts();
+            await loadProducts({ forceGroupRebuild: true });
           }
         )
         .subscribe();
     }
 
     async function findSoldOutCartItems() {
-      await loadProducts();
+      await loadProducts({ silent: true });
       if (usingFallbackProducts) return [];
       const soldOutMap = new Map(products.map(p => [String(p.id), Boolean(p.is_sold_out)]));
       return cart.filter(item => soldOutMap.get(String(item.id)) === true);
@@ -530,7 +1650,8 @@
       }
     }
 
-    window.showSection = async function(id) {
+    window.showSection = async function(id, options = {}) {
+      window.closeCategoryDrawer();
       if (id === 'admin' && !adminProfile) {
         const detail = adminCheckError ? `\n오류: ${adminCheckError}` : `\n현재 UID: ${currentUser?.id || '없음'}`;
         return alert(`등록된 관리자 계정만 접근할 수 있습니다.${detail}`);
@@ -539,7 +1660,13 @@
       document.getElementById(id).classList.add('active');
 
       if (id === 'shop') {
-        await loadProducts();
+        const shopSec = document.getElementById('shop');
+        if (shopSec && !options.forceBrandView) {
+          shopSec.classList.remove('brand-view');
+        }
+        if (!options.skipLoad) {
+          await loadProducts({ silent: true });
+        }
       } else if (id === 'myOrders' && currentUser) {
         await window.loadMyOrders();
       } else if (id === 'admin' && adminProfile) {
@@ -547,50 +1674,70 @@
       }
     };
 
-    window.updateNoticeButton = function() {
-      const allChecked = Array.from(document.querySelectorAll('.notice-checkbox')).every(cb => cb.checked);
-      document.getElementById('enterShopBtn').disabled = !allChecked;
-      document.getElementById('noticeWarn').style.display = allChecked ? 'none' : 'block';
-    };
+    function getAvailableCount(grp) {
+      return getSafeVariants(grp).filter(v => !v.is_sold_out).length;
+    }
 
-    window.openNotice = function() {
-      document.getElementById('noticeOverlay').classList.remove('hidden');
-      document.body.classList.add('modal-open');
-      window.updateNoticeButton();
-    };
-
-    window.enterShop = function() {
-      const allChecked = Array.from(document.querySelectorAll('.notice-checkbox')).every(cb => cb.checked);
-      if (!allChecked) return alert('모든 공지 항목에 체크하셔야 입장할 수 있습니다.');
-      document.getElementById('noticeOverlay').classList.add('hidden');
-      document.body.classList.remove('modal-open');
-    };
-
-    function renderProducts() {
+    window.renderProducts = function() {
       if (!groupedProducts || groupedProducts.length === 0) {
         groupedProducts = buildProductGroups(products);
       }
       const list = document.getElementById('productList');
-      list.innerHTML = groupedProducts.map((grp, idx) => {
+      const countLabel = document.getElementById('productCountLabel');
+      const rankMap = new Map(BRAND_ORDER.map((b, i) => [b, i]));
+
+      let visibleGroups = currentBrandFilter === 'ALL'
+        ? [...groupedProducts]
+        : groupedProducts.filter(g => resolveBrand(g) === currentBrandFilter);
+
+      if (currentSortKey === 'featured') {
+        visibleGroups.sort((a, b) => {
+          const ra = rankMap.has(resolveBrand(a)) ? rankMap.get(resolveBrand(a)) : BRAND_ORDER.length;
+          const rb = rankMap.has(resolveBrand(b)) ? rankMap.get(resolveBrand(b)) : BRAND_ORDER.length;
+          return ra - rb || a.orderIndex - b.orderIndex;
+        });
+      } else if (currentSortKey === 'relevance' || currentSortKey === 'date-asc') {
+        visibleGroups.sort((a, b) => a.orderIndex - b.orderIndex);
+      } else if (currentSortKey === 'date-desc') {
+        visibleGroups.sort((a, b) => b.orderIndex - a.orderIndex);
+      } else if (currentSortKey === 'bestseller') {
+        visibleGroups.sort((a, b) => getAvailableCount(b) - getAvailableCount(a) || a.orderIndex - b.orderIndex);
+      } else if (currentSortKey === 'alpha-asc') {
+        visibleGroups.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+      } else if (currentSortKey === 'alpha-desc') {
+        visibleGroups.sort((a, b) => b.name.localeCompare(a.name, 'en', { sensitivity: 'base' }));
+      } else if (currentSortKey === 'price-asc') {
+        visibleGroups.sort((a, b) => Number(a.price) - Number(b.price) || a.orderIndex - b.orderIndex);
+      } else if (currentSortKey === 'price-desc') {
+        visibleGroups.sort((a, b) => Number(b.price) - Number(a.price) || a.orderIndex - b.orderIndex);
+      }
+
+      if (countLabel) {
+        countLabel.innerText = `${visibleGroups.length} 제품`;
+      }
+
+      if (visibleGroups.length === 0) {
+        list.innerHTML = `<p style="grid-column:1 / -1; text-align:center; padding:3rem 0; color:#666; font-size:0.8rem;">브랜드 폴더의 products.js에 등록된 상품이 없습니다.</p>`;
+        return;
+      }
+
+      list.innerHTML = visibleGroups.map((grp) => {
+        const idx = groupedProducts.indexOf(grp);
         const variants = getSafeVariants(grp);
-        const availableCount = variants.filter(v => !v.is_sold_out).length;
-        const sizesText = variants
-          .map(v => v.is_sold_out ? `${v.size}(품절)` : v.size)
-          .join(', ');
+        const allSoldOut = variants.every(v => v.is_sold_out);
         return `
           <div class="product-card" role="button" tabindex="0" onclick="openSizeModal(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openSizeModal(${idx});}">
-            <div class="product-img">${grp.img ? `<img src="${grp.img}" alt="${grp.name}">` : `VINTAGECORE`}</div>
+            <div class="product-img">${grp.img ? `<img src="${grp.img}" alt="${grp.name}" decoding="async">` : `VINTAGECORE`}</div>
             <h3>${grp.name}</h3>
-            <p>${Number(grp.price).toLocaleString()}원</p>
-            <p style="font-size:0.85rem; color:#666; margin-top:0.25rem;">옵션: ${sizesText}</p>
-            <div class="product-hint">${availableCount > 0 ? '터치하여 사이즈 선택' : '전 사이즈 품절'}</div>
+            <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
+            ${allSoldOut ? `<p class="product-soldout-label">매진</p>` : ''}
           </div>
         `;
       }).join('');
-    }
+    };
 
-    window.openSizeModal = async function(groupIndex) {
-      await loadProducts();
+    window.openSizeModal = function(groupIndex) {
+      window.closeCategoryDrawer();
       const grp = groupedProducts[groupIndex];
       if (!grp) return;
 
@@ -600,11 +1747,12 @@
       document.getElementById('sizeModalTitle').innerText = grp.name;
       document.getElementById('sizeModalPrice').innerText = `${Number(grp.price).toLocaleString()}원`;
       document.getElementById('sizeModalThumb').innerHTML = grp.img
-        ? `<img src="${grp.img}" alt="${grp.name}">`
+        ? `<img src="${grp.img}" alt="${grp.name}" decoding="async">`
         : `VINTAGECORE`;
 
       document.getElementById('sizeModalOverlay').classList.remove('hidden');
       syncOpenSizeModal();
+      loadProducts({ silent: true });
     };
 
     window.selectSizeOption = function(variantIndex) {
@@ -625,7 +1773,7 @@
     };
 
     window.confirmAddSelectedSize = async function() {
-      await loadProducts();
+      await loadProducts({ silent: true });
       const latestProduct = !usingFallbackProducts && selectedSizeOption
         ? products.find(p => String(p.id) === String(selectedSizeOption.id))
         : selectedSizeOption;
@@ -709,7 +1857,7 @@
       if (error) return alert(`로그인 실패: ${error.message}`);
       await syncAuthState();
       alert(adminProfile ? `관리자(${adminProfile.admin_name})로 로그인되었습니다.` : '로그인되었습니다.');
-      await window.showSection('shop');
+      await window.goHome();
     });
 
     window.logout = async function() {
@@ -718,7 +1866,7 @@
       adminProfile = null;
       adminCheckError = null;
       updateUserUI();
-      await window.showSection('shop');
+      await window.goHome();
     };
 
     window.goToCheckout = async function() {
@@ -813,12 +1961,12 @@
       if (!adminProfile) return;
 
       const noticeHtml = usingFallbackProducts
-        ? `<p style="margin-bottom:0.8rem; color:#8c3b2b; font-size:0.9rem;">현재 DB의 products 테이블이 비어 있어 기본 목록으로 표시 중입니다. 다른 사용자에게도 DB 저장 품절을 적용하려면 Supabase products 테이블에 상품 행을 등록해 주세요.</p>`
+        ? `<p style="margin-bottom:0.8rem; color:#8c3b2b; font-size:0.9rem;">현재 브랜드 폴더 products.js 목록으로 표시 중입니다. DB 영구 저장을 원하시면 Supabase products 테이블에도 상품을 등록해 주세요.</p>`
         : '';
 
       container.innerHTML = noticeHtml + groupedProducts.map(grp => `
         <div class="stock-group-card">
-          <div style="font-weight:bold; margin-bottom:0.5rem;">${grp.name} (${Number(grp.price).toLocaleString()}원)</div>
+          <div style="font-weight:bold; margin-bottom:0.5rem;">[${grp.brand}] ${grp.name} (${Number(grp.price).toLocaleString()}원)</div>
           ${getSafeVariants(grp).map(v => `
             <div class="stock-size-row">
               <div>
@@ -830,7 +1978,7 @@
               <button
                 type="button"
                 class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'}"
-                onclick="toggleSizeSoldOut(${v.id}, ${!v.is_sold_out})"
+                onclick="toggleSizeSoldOut('${String(v.id)}', ${!v.is_sold_out})"
               >
                 ${v.is_sold_out ? '판매중으로 변경' : '품절 처리'}
               </button>
@@ -844,12 +1992,13 @@
       if (!adminProfile) return alert('관리자 권한이 없습니다.');
 
       if (usingFallbackProducts) {
-        products = products.map(p => p.id === productId ? { ...p, is_sold_out: nextSoldOut } : p);
+        products = products.map(p => String(p.id) === String(productId) ? { ...p, is_sold_out: nextSoldOut } : p);
+        lastProductsFingerprint = getProductsFingerprint(products);
         groupedProducts = buildProductGroups(products);
-        renderProducts();
+        window.renderProducts();
         syncOpenSizeModal();
         renderAdminStockList();
-        alert('기본 목록에서 변경되었습니다. DB 영구 저장을 위해 Supabase products 테이블에 상품을 등록해 주세요.');
+        alert('목록에서 변경되었습니다. DB 영구 저장을 위해 Supabase products 테이블에 상품을 등록해 주세요.');
         return;
       }
 
@@ -866,12 +2015,12 @@
         return alert('DB에서 해당 상품 행을 수정하지 못했습니다. 관리자 권한 및 상품 id를 확인해 주세요.');
       }
 
-      await loadProducts();
+      await loadProducts({ forceGroupRebuild: true });
       alert(nextSoldOut ? '품절 상태가 DB에 저장되었습니다. 다른 사용자도 이용할 수 없습니다.' : '판매중 상태가 DB에 저장되었습니다.');
     };
 
     window.refreshAdminAll = async function() {
-      await loadProducts();
+      await loadProducts({ forceGroupRebuild: true });
       renderAdminStockList();
       await window.loadAdminOrders();
     };
@@ -933,12 +2082,68 @@
     });
 
     groupedProducts = buildProductGroups(products);
-    renderProducts();
+    window.renderProducts();
     renderCart();
-    window.updateNoticeButton();
-    await loadProducts();
+    updateNoticeButton();
+    loadProducts({ silent: true });
     subscribeProductsRealtime();
-    await syncAuthState();
+    syncAuthState();
+
+    // 배너 무한 슬라이드 (10초 간격)
+    (function initHeroSlider() {
+      const track = document.getElementById('heroTrack');
+      if (!track || track.children.length === 0) return;
+
+      const originalSlides = Array.from(track.children);
+      const total = originalSlides.length;
+
+      const firstClone = originalSlides[0].cloneNode(true);
+      const lastClone = originalSlides[total - 1].cloneNode(true);
+      track.appendChild(firstClone);
+      track.insertBefore(lastClone, originalSlides[0]);
+
+      let currentIndex = 1;
+      let isTransitioning = false;
+      let autoTimer = null;
+
+      track.style.transition = 'none';
+      track.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+      function updateSlide() {
+        track.style.transition = 'transform 0.8s ease-in-out';
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+      }
+
+      function startAutoSlide() {
+        clearInterval(autoTimer);
+        autoTimer = setInterval(() => {
+          window.moveHeroSlide(1);
+        }, 10000);
+      }
+
+      window.moveHeroSlide = function(step) {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        currentIndex += step;
+        updateSlide();
+        startAutoSlide();
+      };
+
+      track.addEventListener('transitionend', () => {
+        isTransitioning = false;
+        if (currentIndex === total + 1) {
+          track.style.transition = 'none';
+          currentIndex = 1;
+          track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        } else if (currentIndex === 0) {
+          track.style.transition = 'none';
+          currentIndex = total;
+          track.style.transform = `translateX(-${currentIndex * 100}%)`;
+        }
+      });
+
+      startAutoSlide();
+    })();
   </script>
 </body>
 </html>
