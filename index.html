@@ -1363,6 +1363,33 @@
         <button type="button" id="addAdminProductBtn" class="btn">상품 및 사이즈별 항목 추가</button>
 
         <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid #e5e5e5;">
+          <h4 style="font-size:0.8rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.65rem;">GitHub 저장소 바로 반영 (brands/&lt;brand&gt;/products.js &amp; 이미지)</h4>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="ghOwner">GitHub Owner (유저/조직)</label>
+              <input type="text" id="ghOwner" value="leeyungeon" placeholder="예: leeyungeon">
+            </div>
+            <div class="form-group">
+              <label for="ghRepo">GitHub Repository</label>
+              <input type="text" id="ghRepo" value="vintagecore" placeholder="예: vintagecore">
+            </div>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="ghBranch">Branch</label>
+              <input type="text" id="ghBranch" value="main" placeholder="main">
+            </div>
+            <div class="form-group">
+              <label for="ghToken">GitHub Personal Access Token (Contents RW)</label>
+              <input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_... 또는 ghp_... (브라우저에만 임시 저장)">
+            </div>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+            <button type="button" id="pushBrandJsGithubBtn" class="btn btn-sm">GitHub에 products.js 커밋</button>
+            <button type="button" id="pushImageGithubBtn" class="btn btn-outline btn-sm">선택 이미지 GitHub 업로드</button>
+          </div>
+          <p id="ghStatusMsg" style="font-size:0.75rem; color:#555555; margin-bottom:0.75rem;"></p>
+
           <label for="adminBrandJsOutput" style="display:block; font-size:0.74rem; font-weight:700; text-transform:uppercase; margin-bottom:0.35rem;">브랜드 products.js 출력 (복사/다운로드)</label>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button type="button" id="copyBrandJsBtn" class="btn btn-outline btn-sm">products.js 복사</button>
@@ -2080,6 +2107,10 @@ const copyBrandJsBtn = document.getElementById('copyBrandJsBtn');
 if (copyBrandJsBtn) copyBrandJsBtn.addEventListener('click', window.copyBrandJsCode);
 const downloadBrandJsBtn = document.getElementById('downloadBrandJsBtn');
 if (downloadBrandJsBtn) downloadBrandJsBtn.addEventListener('click', window.downloadBrandJsCode);
+const pushBrandJsGithubBtn = document.getElementById('pushBrandJsGithubBtn');
+if (pushBrandJsGithubBtn) pushBrandJsGithubBtn.addEventListener('click', window.pushBrandJsToGithub);
+const pushImageGithubBtn = document.getElementById('pushImageGithubBtn');
+if (pushImageGithubBtn) pushImageGithubBtn.addEventListener('click', window.pushSelectedImageToGithub);
 const refreshAdminBtn = document.getElementById('refreshAdminBtn');
 if (refreshAdminBtn) refreshAdminBtn.addEventListener('click', window.refreshAdminAll);
 
@@ -2760,6 +2791,134 @@ ${names}
       a.click();
       URL.revokeObjectURL(url);
     };
+
+    function loadGhConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('vc_gh_config') || '{}');
+        if (document.getElementById('ghOwner') && saved.owner) document.getElementById('ghOwner').value = saved.owner;
+        if (document.getElementById('ghRepo') && saved.repo) document.getElementById('ghRepo').value = saved.repo;
+        if (document.getElementById('ghBranch') && saved.branch) document.getElementById('ghBranch').value = saved.branch;
+        if (document.getElementById('ghToken') && saved.token) document.getElementById('ghToken').value = saved.token;
+      } catch (e) {}
+    }
+
+    function getGhConfig() {
+      const owner = (document.getElementById('ghOwner')?.value || '').trim();
+      const repo = (document.getElementById('ghRepo')?.value || '').trim();
+      const branch = (document.getElementById('ghBranch')?.value || 'main').trim() || 'main';
+      const token = (document.getElementById('ghToken')?.value || '').trim();
+      localStorage.setItem('vc_gh_config', JSON.stringify({ owner, repo, branch, token }));
+      return { owner, repo, branch, token };
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function upsertGithubFile({ owner, repo, branch, token, filePath, base64Content, commitMessage }) {
+      const cleanPath = String(filePath || '').replace(/^\/+/, '');
+      const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${cleanPath.split('/').map(encodeURIComponent).join('/')}`;
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+
+      let sha = undefined;
+      const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
+      if (getRes.ok) {
+        const existing = await getRes.json();
+        if (existing && existing.sha) sha = existing.sha;
+      }
+
+      const body = {
+        message: commitMessage,
+        content: base64Content,
+        branch
+      };
+      if (sha) body.sha = sha;
+
+      const putRes = await fetch(apiBase, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(body)
+      });
+      const resJson = await putRes.json().catch(() => ({}));
+      if (!putRes.ok) {
+        throw new Error(resJson.message || `GitHub API 오류 (${putRes.status})`);
+      }
+      return resJson;
+    }
+
+    window.pushBrandJsToGithub = async function() {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const { owner, repo, branch, token } = getGhConfig();
+      if (!owner || !repo || !token) return alert('GitHub Owner, Repository, Token을 입력해 주세요.');
+
+      const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
+      syncBrandJsPreview(brand);
+      const code = document.getElementById('adminBrandJsOutput')?.value || '';
+      const filePath = `brands/${brandToFolderSlug(brand)}/products.js`;
+      const statusEl = document.getElementById('ghStatusMsg');
+      if (statusEl) statusEl.innerText = `${filePath} 커밋 중...`;
+
+      try {
+        await upsertGithubFile({
+          owner,
+          repo,
+          branch,
+          token,
+          filePath,
+          base64Content: utf8ToBase64(code),
+          commitMessage: `Update ${filePath} from VintageCore Admin`
+        });
+        if (statusEl) statusEl.innerText = `완료: ${owner}/${repo} (${branch}) -> ${filePath} 반영됨`;
+        alert(`${filePath}가 GitHub 저장소에 반영되었습니다.`);
+      } catch (err) {
+        if (statusEl) statusEl.innerText = `실패: ${err.message}`;
+        alert(`GitHub 반영 실패: ${err.message}`);
+      }
+    };
+
+    window.pushSelectedImageToGithub = async function() {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const { owner, repo, branch, token } = getGhConfig();
+      if (!owner || !repo || !token) return alert('GitHub Owner, Repository, Token을 입력해 주세요.');
+      if (!pendingUploadedImageDataUrl || !pendingUploadedImageDataUrl.includes(',')) {
+        return alert('먼저 업로드할 이미지 파일을 선택해 주세요.');
+      }
+
+      const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
+      const pathInput = document.getElementById('adminProdImagePath');
+      const filePath = (pathInput?.value || `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`).trim();
+      const base64Data = pendingUploadedImageDataUrl.split(',')[1];
+      const statusEl = document.getElementById('ghStatusMsg');
+      if (statusEl) statusEl.innerText = `${filePath} 이미지 업로드 중...`;
+
+      try {
+        await upsertGithubFile({
+          owner,
+          repo,
+          branch,
+          token,
+          filePath,
+          base64Content: base64Data,
+          commitMessage: `Add product image ${filePath} from VintageCore Admin`
+        });
+        if (statusEl) statusEl.innerText = `완료: ${owner}/${repo} (${branch}) -> ${filePath} 업로드됨`;
+        alert(`${filePath} 이미지가 GitHub 저장소에 업로드되었습니다.`);
+      } catch (err) {
+        if (statusEl) statusEl.innerText = `실패: ${err.message}`;
+        alert(`이미지 업로드 실패: ${err.message}`);
+      }
+    };
+
+    loadGhConfig();
 
     function renderAdminStockList() {
       const container = document.getElementById('adminStockList');
