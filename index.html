@@ -1407,9 +1407,6 @@
     </section>
   </div>
 
-  <script id="vcEmbeddedCatalogData">
-window.VINTAGECORE_EMBEDDED_PRODUCTS = [];
-</script>
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -1485,27 +1482,8 @@ window.VINTAGECORE_EMBEDDED_PRODUCTS = [];
 
     function getAllBrandProductsInOrder() {
       const brandStore = window.VINTAGECORE_BRAND_PRODUCTS;
-      const embeddedList = Array.isArray(window.VINTAGECORE_EMBEDDED_PRODUCTS)
-        ? window.VINTAGECORE_EMBEDDED_PRODUCTS
-        : [];
       const result = [];
       const seenKeys = new Set();
-
-      if (embeddedList.length > 0) {
-        embeddedList.forEach((item, idx) => {
-          const normalizedBrand = resolveBrand(item);
-          const key = `${normalizedBrand}__${item?.id ?? `emb_${idx}`}`;
-          if (seenKeys.has(key)) return;
-          seenKeys.add(key);
-          result.push({
-            ...item,
-            brand: normalizedBrand,
-            category: normalizeSubtype(item?.category || resolveItemSubtype(item)),
-            id: item?.id ?? `emb_${idx + 1}`,
-            is_sold_out: Boolean(item?.is_sold_out)
-          });
-        });
-      }
 
       if (brandStore && typeof brandStore === 'object') {
         BRAND_ORDER.forEach((brand) => {
@@ -1991,17 +1969,7 @@ window.VINTAGECORE_EMBEDDED_PRODUCTS = [];
 
       if (changed) {
         cart = loadSafeCart();
-        renderCart();
-        groupedProducts = buildProductGroups(products);
-        window.renderProducts();
-        syncOpenSizeModal();
-        if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
-          renderAdminStockList();
-        }
-      }
-    }
-
-    function bindAllEvents() {
+      function bindAllEvents() {
 document.querySelectorAll('.notice-checkbox').forEach(cb => {
   cb.addEventListener('change', updateNoticeButton);
 });
@@ -2161,17 +2129,6 @@ document.addEventListener('click', (e) => {
   if (soldoutBtn) {
     const nextVal = soldoutBtn.dataset.nextSoldout === 'true';
     window.toggleSizeSoldOut(soldoutBtn.dataset.productId, nextVal);
-    return;
-  }
-  const delSizeBtn = e.target.closest('.delete-size-btn[data-product-id]');
-  if (delSizeBtn) {
-    window.deleteProductVariant(delSizeBtn.dataset.productId);
-    return;
-  }
-  const delGroupBtn = e.target.closest('.delete-group-btn[data-group-key]');
-  if (delGroupBtn) {
-    window.deleteProductGroup(delGroupBtn.dataset.groupKey);
-    return;
   }
 });
 
@@ -2192,6 +2149,15 @@ document.addEventListener('change', (e) => {
     }
 
     bindAllEvents();
+
+        groupedProducts = buildProductGroups(products);
+        window.renderProducts();
+        syncOpenSizeModal();
+        if (!silent && adminProfile && document.getElementById('admin').classList.contains('active')) {
+          renderAdminStockList();
+        }
+      }
+    }
 
     function subscribeProductsRealtime() {
       supabase
@@ -2789,40 +2755,22 @@ ${names}
 
       const previousProducts = [...products];
 
-      // 1) Supabase products 테이블 자동 저장 (brand, category 포함 -> 미존재 컬럼 오류 시 폴백 재시도)
+      // 1) Supabase products 테이블에 먼저 저장 시도 (실패 시 화면에서 사라지는 유령 항목 방지)
       let dbSavedCount = 0;
       let dbErrorMsg = '';
       let insertedNormalized = [];
       try {
-        const dbRowsWithMeta = createdEntries.map((item) => ({
-          brand: item.brand,
-          category: item.category,
+        const dbRows = createdEntries.map((item) => ({
           name: item.name,
           price: item.price,
           size: item.size,
           img: item.img,
           is_sold_out: false
         }));
-        let { data: insertedRows, error: insErr } = await supabase
+        const { data: insertedRows, error: insErr } = await supabase
           .from('products')
-          .insert(dbRowsWithMeta)
+          .insert(dbRows)
           .select('*');
-
-        if (insErr && /column|schema cache/i.test(insErr.message || '')) {
-          const fallbackDbRows = createdEntries.map((item) => ({
-            name: item.name,
-            price: item.price,
-            size: item.size,
-            img: item.img,
-            is_sold_out: false
-          }));
-          const retryRes = await supabase
-            .from('products')
-            .insert(fallbackDbRows)
-            .select('*');
-          insertedRows = retryRes.data;
-          insErr = retryRes.error;
-        }
 
         if (insErr) {
           dbErrorMsg = insErr.message;
@@ -2843,6 +2791,7 @@ ${names}
         products = orderProductsByBrand([...previousProducts, ...insertedNormalized]);
         usingFallbackProducts = false;
       } else {
+        // DB 저장이 안 된 경우 화면에 임시로만 띄워 새로고침/동기화 시 사라지는 혼란을 막기 위해 원복
         products = previousProducts;
       }
 
@@ -2857,7 +2806,7 @@ ${names}
         document.getElementById('adminProdName').value = '';
       }
 
-      // 2) GitHub 설정이 있으면 이미지, brands/<brand>/products.js, index.html 자동 반영 시도
+      // 2) GitHub 설정이 있으면 이미지 & products.js 자동 반영 시도
       let ghSummary = '';
       const ghCfg = getGhConfig();
       if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
@@ -2891,15 +2840,6 @@ ${names}
             commitMessage: `Update ${jsPath} from VintageCore Admin`
           });
           ghMessages.push(`${jsPath} 커밋 완료`);
-
-          if (statusEl) statusEl.innerText = 'index.html 상품 목록 자동 반영 중...';
-          const idxSync = await autoSyncIndexHtmlToGithub(products, `Add ${name}`);
-          if (idxSync.synced) {
-            ghMessages.push('index.html 동기화 완료');
-          } else {
-            ghMessages.push(`index.html 보류(${idxSync.reason})`);
-          }
-
           if (statusEl) statusEl.innerText = `자동 반영 완료: ${ghMessages.join(' / ')}`;
           ghSummary = `GitHub: ${ghMessages.join(', ')}`;
         } catch (ghErr) {
@@ -3023,78 +2963,6 @@ ${names}
       }
     }
 
-    function buildUpdatedIndexHtmlSnapshot(productList) {
-      const cleanItems = (Array.isArray(productList) ? productList : []).map((p, idx) => ({
-        id: Number.isFinite(Number(p.id)) ? Number(p.id) : (idx + 1),
-        brand: resolveBrand(p),
-        category: resolveItemSubtype(p),
-        name: String(p.name || ''),
-        price: Number(p.price || 0),
-        size: String(p.size || 'FREE'),
-        img: String(p.img || ''),
-        is_sold_out: Boolean(p.is_sold_out)
-      }));
-      const serialized = JSON.stringify(cleanItems, null, 2).replace(/<\/script>/gi, '<\\/script>');
-      const tagStart = '<script id="vcEmbeddedCatalogData">';
-      const tagEnd = '</script>';
-      const sIdx = document.documentElement.outerHTML.indexOf(tagStart);
-      if (sIdx === -1) return null;
-      const bodyStart = sIdx + tagStart.length;
-      const eIdx = document.documentElement.outerHTML.indexOf(tagEnd, bodyStart);
-      if (eIdx === -1) return null;
-      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const hStart = fullHtml.indexOf(tagStart);
-      const hBodyStart = hStart + tagStart.length;
-      const hEnd = fullHtml.indexOf(tagEnd, hBodyStart);
-      if (hStart === -1 || hEnd === -1) return null;
-      return fullHtml.slice(0, hBodyStart) + `\nwindow.VINTAGECORE_EMBEDDED_PRODUCTS = ${serialized};\n` + fullHtml.slice(hEnd);
-    }
-
-    async function autoSyncIndexHtmlToGithub(productList, reasonLabel = 'Update catalog in index.html') {
-      window.VINTAGECORE_EMBEDDED_PRODUCTS = (Array.isArray(productList) ? productList : []).map((p, idx) => ({
-        id: Number.isFinite(Number(p.id)) ? Number(p.id) : (idx + 1),
-        brand: resolveBrand(p),
-        category: resolveItemSubtype(p),
-        name: String(p.name || ''),
-        price: Number(p.price || 0),
-        size: String(p.size || 'FREE'),
-        img: String(p.img || ''),
-        is_sold_out: Boolean(p.is_sold_out)
-      }));
-
-      const ghCfg = getGhConfig();
-      if (!ghCfg.owner || !ghCfg.repo || !ghCfg.token) {
-        return { synced: false, reason: 'GitHub 설정 미입력' };
-      }
-      const updatedHtml = buildUpdatedIndexHtmlSnapshot(window.VINTAGECORE_EMBEDDED_PRODUCTS);
-      if (!updatedHtml) {
-        return { synced: false, reason: 'index.html 스냅샷 생성 실패' };
-      }
-
-      for (let attempt = 0; attempt < 2; attempt++) {
-        try {
-          await upsertGithubFile({
-            owner: ghCfg.owner,
-            repo: ghCfg.repo,
-            branch: ghCfg.branch,
-            token: ghCfg.token,
-            filePath: 'index.html',
-            base64Content: utf8ToBase64(updatedHtml),
-            commitMessage: `${reasonLabel} from VintageCore Admin`
-          });
-          return { synced: true, reason: 'index.html 자동 커밋 완료' };
-        } catch (err) {
-          const msg = err && err.message ? err.message : String(err);
-          if (attempt === 0 && /does not match|409|conflict|sha/i.test(msg)) {
-            await new Promise(r => setTimeout(r, 350));
-            continue;
-          }
-          return { synced: false, reason: msg };
-        }
-      }
-      return { synced: false, reason: '재시도 한도 초과' };
-    }
-
     async function upsertGithubFile({ owner, repo, branch, token, filePath, base64Content, commitMessage }) {
       const cleanOwner = String(owner || '').trim();
       const cleanRepo = String(repo || '').trim();
@@ -3126,29 +2994,12 @@ ${names}
       };
       if (sha) body.sha = sha;
 
-      let putRes = await safeGhFetch(apiBase, {
+      const putRes = await safeGhFetch(apiBase, {
         method: 'PUT',
         headers,
         body: JSON.stringify(body)
       }, 'PUT 파일 업로드');
-      let resJson = await putRes.json().catch(() => ({}));
-      if (!putRes.ok && /does not match|409|conflict|sha/i.test(String(resJson.message || ''))) {
-        const retryGet = await safeGhFetch(`${apiBase}?ref=${encodeURIComponent(cleanBranch)}`, { headers }, 'GET 최신 SHA 재조회');
-        if (retryGet.ok) {
-          const latestExisting = await retryGet.json().catch(() => ({}));
-          if (latestExisting && latestExisting.sha) {
-            body.sha = latestExisting.sha;
-          } else {
-            delete body.sha;
-          }
-          putRes = await safeGhFetch(apiBase, {
-            method: 'PUT',
-            headers,
-            body: JSON.stringify(body)
-          }, 'PUT 파일 재업로드');
-          resJson = await putRes.json().catch(() => ({}));
-        }
-      }
+      const resJson = await putRes.json().catch(() => ({}));
       if (!putRes.ok) {
         throw new Error(resJson.message || `GitHub API 오류 (${putRes.status})`);
       }
@@ -3231,18 +3082,9 @@ ${names}
         : '';
 
       syncBrandJsPreview(document.getElementById('adminProdBrand')?.value);
-      container.innerHTML = noticeHtml + groupedProducts.map((grp, gIdx) => `
+      container.innerHTML = noticeHtml + groupedProducts.map(grp => `
         <div class="stock-group-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.5rem; flex-wrap:wrap;">
-            <div style="font-weight:bold;">[${escapeHtml(grp.brand)} · ${escapeHtml(grp.subtype)}] ${escapeHtml(grp.name)} (${Number(grp.price).toLocaleString()}원)</div>
-            <button
-              type="button"
-              class="btn btn-sm btn-danger delete-group-btn"
-              data-group-key="${escapeHtml(grp.groupKey)}"
-            >
-              상품 전체 삭제
-            </button>
-          </div>
+          <div style="font-weight:bold; margin-bottom:0.5rem;">[${escapeHtml(grp.brand)}] ${escapeHtml(grp.name)} (${Number(grp.price).toLocaleString()}원)</div>
           ${getSafeVariants(grp).map(v => {
             const safeVid = escapeHtml(String(v.id)).replace(/'/g, '&#39;');
             return `
@@ -3253,23 +3095,13 @@ ${names}
                   ${v.is_sold_out ? '품절' : '판매중'}
                 </span>
               </div>
-              <div style="display:flex; gap:0.4rem; align-items:center;">
-                <button
-                  type="button"
-                  class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'} toggle-soldout-btn"
-                  data-product-id="${safeVid}"
-                  data-next-soldout="${!v.is_sold_out}"
-                >
-                  ${v.is_sold_out ? '판매중으로 변경' : '품절 처리'}
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-outline delete-size-btn"
-                  data-product-id="${safeVid}"
-                >
-                  삭제
-                </button>
-              </div>
+              <button
+                type="button"
+                class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'}"
+                class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'} toggle-soldout-btn" data-product-id="${safeVid}" data-next-soldout="${!v.is_sold_out}"
+              >
+                ${v.is_sold_out ? '판매중으로 변경' : '품절 처리'}
+              </button>
             </div>
           `;
           }).join('')}
@@ -3289,8 +3121,7 @@ ${names}
         window.renderProducts();
         syncOpenSizeModal();
         renderAdminStockList();
-        const syncRes = await autoSyncIndexHtmlToGithub(products, `Toggle sold-out id=${productId}`);
-        alert(`목록에서 변경되었습니다.${syncRes.synced ? ' (index.html 자동 커밋 완료)' : ''}`);
+        alert('목록에서 변경되었습니다. DB 영구 저장을 위해 Supabase products 테이블에 상품을 등록해 주세요.');
         return;
       }
 
@@ -3308,62 +3139,7 @@ ${names}
       }
 
       await loadProducts({ forceGroupRebuild: true });
-      const syncRes = await autoSyncIndexHtmlToGithub(products, `Toggle sold-out id=${productId}`);
-      alert(
-        (targetSoldOut ? '품절 상태가 DB에 저장되었습니다.' : '판매중 상태가 DB에 저장되었습니다.') +
-        (syncRes.synced ? '\n- index.html 자동 반영 완료' : '')
-      );
-    };
-
-    window.deleteProductVariant = async function(productId) {
-      await syncAuthState();
-      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-      if (!confirm('선택한 사이즈 항목을 삭제하시겠습니까?')) return;
-
-      if (!usingFallbackProducts) {
-        const { error } = await supabase.from('products').delete().eq('id', productId);
-        if (error) {
-          return alert(`DB 삭제 실패: ${error.message}`);
-        }
-      }
-
-      products = products.filter(p => String(p.id) !== String(productId));
-      lastProductsFingerprint = getProductsFingerprint(products);
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
-      renderAdminStockList();
-      const syncRes = await autoSyncIndexHtmlToGithub(products, `Delete variant id=${productId}`);
-      alert(`삭제가 완료되었습니다.${syncRes.synced ? '\n- index.html 자동 반영 완료' : ''}`);
-    };
-
-    window.deleteProductGroup = async function(groupKey) {
-      await syncAuthState();
-      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-      const grp = groupedProducts.find(g => g.groupKey === groupKey);
-      if (!grp) return;
-      if (!confirm(`[${grp.name}] 상품의 모든 사이즈 항목을 삭제하시겠습니까?`)) return;
-
-      const variantIds = getSafeVariants(grp).map(v => v.id).filter(id => id !== undefined && id !== null);
-      if (!usingFallbackProducts && variantIds.length > 0) {
-        const numericIds = variantIds.map(Number).filter(n => Number.isFinite(n));
-        if (numericIds.length > 0) {
-          const { error } = await supabase.from('products').delete().in('id', numericIds);
-          if (error) {
-            return alert(`DB 상품 삭제 실패: ${error.message}`);
-          }
-        }
-      }
-
-      const idSet = new Set(variantIds.map(String));
-      products = products.filter(p => !idSet.has(String(p.id)) && !(String(p.name) === String(grp.name) && Number(p.price) === Number(grp.price)));
-      lastProductsFingerprint = getProductsFingerprint(products);
-      groupedProducts = buildProductGroups(products);
-      window.renderProducts();
-      syncOpenSizeModal();
-      renderAdminStockList();
-      const syncRes = await autoSyncIndexHtmlToGithub(products, `Delete product ${grp.name}`);
-      alert(`${grp.name} 상품이 삭제되었습니다.${syncRes.synced ? '\n- index.html 자동 반영 완료' : ''}`);
+      alert(targetSoldOut ? '품절 상태가 DB에 저장되었습니다. 다른 사용자도 이용할 수 없습니다.' : '판매중 상태가 DB에 저장되었습니다.');
     };
 
     window.refreshAdminAll = async function() {
