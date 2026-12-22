@@ -1282,6 +1282,7 @@
       <button id="openNoticeNavBtn" type="button">공지보기</button>
       <button id="cartNavBtn" type="button">장바구니 (<span id="cartCount">0</span>)</button>
       <button id="myOrdersNavBtn" type="button" style="display:none;">내 주문</button>
+      <button id="accountNavBtn" type="button" style="display:none;">계정 설정</button>
       <button id="authBtn" type="button">회원가입</button>
       <button id="loginOpenBtn" type="button">로그인</button>
       <button id="adminNavBtn" type="button" style="display:none;">어드민</button>
@@ -1427,6 +1428,45 @@
     <section id="myOrders" class="section">
       <h2>내 주문 내역</h2>
       <div id="myOrdersList">불러오는 중...</div>
+    </section>
+
+    <!-- 6-2. 계정 설정 (프로필 및 통관고유번호 수정) -->
+    <section id="accountSettings" class="section">
+      <h2>계정 설정</h2>
+      <div class="admin-panel-box" style="max-width:560px; margin:0 auto;">
+        <p style="font-size:0.78rem; color:#555555; margin-bottom:1.1rem;">
+          회원 정보와 개인통관고유부호를 수정하면 Supabase <code>profiles</code> 테이블과 계정 메타데이터에 반영되며, 주문 시 기본 정보로 사용됩니다.
+        </p>
+        <form id="accountSettingsForm" method="post">
+          <div class="form-group">
+            <label for="accEmail">이메일 (로그인 계정)</label>
+            <input type="email" id="accEmail" readonly style="background:#f3f3f3; color:#555555;">
+          </div>
+          <div class="form-group">
+            <label for="accName">이름</label>
+            <input type="text" id="accName" autocomplete="name" required placeholder="홍길동">
+          </div>
+          <div class="form-group">
+            <label for="accPhone">전화번호</label>
+            <input type="tel" id="accPhone" autocomplete="tel" required placeholder="010-0000-0000">
+          </div>
+          <div class="form-group">
+            <label for="accAddress">집주소 (배송지)</label>
+            <input type="text" id="accAddress" autocomplete="street-address" required placeholder="시/구/동 아파트 상세주소">
+          </div>
+          <div class="form-group">
+            <label for="accRefundAccount">환불계좌</label>
+            <input type="text" id="accRefundAccount" autocomplete="off" required placeholder="예: 카카오뱅크 3333-00-0000000">
+          </div>
+          <div class="form-group">
+            <label for="accCustomsId">통관고유번호 (개인통관고유부호)</label>
+            <input type="text" id="accCustomsId" autocomplete="off" required maxlength="13" placeholder="예: P123456789012">
+          </div>
+          <button type="submit" id="saveAccountSettingsBtn" class="btn">프로필 저장</button>
+          <button type="button" id="cancelAccountSettingsBtn" class="btn btn-outline">홈으로 돌아가기</button>
+        </form>
+        <p id="accountSettingsStatusMsg" style="font-size:0.76rem; color:#444444; margin-top:0.85rem;"></p>
+      </div>
     </section>
 
     <!-- 7. 어드민 주문 및 품절 관리 (등록된 관리자 전용) -->
@@ -2302,6 +2342,102 @@
       }
     }
 
+    let currentUserProfile = null;
+
+    function getEffectiveUserProfile(user = currentUser) {
+      const m = user?.user_metadata || {};
+      const p = currentUserProfile && String(currentUserProfile.user_id) === String(user?.id || '')
+        ? currentUserProfile
+        : {};
+      const name = String(p.name || m.name || '').trim();
+      const phone = String(p.phone || m.phone || '').trim();
+      const address = String(p.address || m.address || '').trim();
+      const refundAccount = String(p.refund_account || m.refundAccount || m.refund_account || '').trim();
+      const customsId = String(p.customs_id || m.customsId || m.customs_id || '').trim().toUpperCase();
+      return {
+        email: String(p.email || user?.email || '').trim(),
+        name,
+        phone,
+        address,
+        refundAccount,
+        customsId
+      };
+    }
+
+    async function loadUserProfileFromSupabase(user = currentUser) {
+      if (!user || !user.id) {
+        currentUserProfile = null;
+        return null;
+      }
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('user_id, email, name, phone, address, refund_account, customs_id, updated_at')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        if (!error && data) {
+          currentUserProfile = data;
+          return data;
+        }
+      } catch (e) {
+        safeConsoleError('PROFILE_FETCH', e);
+      }
+      return currentUserProfile;
+    }
+
+    async function syncProfileToSupabase(user, overrideMeta = null) {
+      if (!user || !user.id) return;
+      const m = overrideMeta || user.user_metadata || {};
+      const cleanCustoms = String(m.customsId || m.customs_id || '').trim().toUpperCase().slice(0, 30);
+      const row = {
+        user_id: user.id,
+        email: user.email || '',
+        name: String(m.name || '').trim(),
+        phone: String(m.phone || '').trim(),
+        address: String(m.address || '').trim(),
+        refund_account: String(m.refundAccount || m.refund_account || '').trim(),
+        updated_at: new Date().toISOString()
+      };
+      if (cleanCustoms) {
+        row.customs_id = cleanCustoms;
+      }
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .upsert(row, { onConflict: 'user_id' })
+          .select('*')
+          .maybeSingle();
+        if (!error && data) {
+          currentUserProfile = data;
+        }
+      } catch (e) {
+        safeConsoleError('PROFILE_SYNC', e);
+      }
+    }
+
+    async function fetchCustomsIdMapByUserIds(userIds) {
+      const map = new Map();
+      const ids = Array.from(new Set((Array.isArray(userIds) ? userIds : []).filter(Boolean)));
+      if (ids.length === 0) return map;
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('user_id, customs_id')
+          .in('user_id', ids);
+        if (!error && Array.isArray(data)) {
+          data.forEach((row) => {
+            const val = String(row?.customs_id || '').trim().toUpperCase();
+            if (row?.user_id && val) {
+              map.set(String(row.user_id), val);
+            }
+          });
+        }
+      } catch (e) {
+        safeConsoleError('PROFILE_CUSTOMS_FETCH', e);
+      }
+      return map;
+    }
+
     async function syncAuthState() {
       if (isSyncingAuth) return;
       isSyncingAuth = true;
@@ -2318,6 +2454,12 @@
           return;
         }
         currentUser = session?.user ?? null;
+        if (currentUser) {
+          await loadUserProfileFromSupabase(currentUser);
+          await syncProfileToSupabase(currentUser);
+        } else {
+          currentUserProfile = null;
+        }
         adminProfile = currentUser ? await checkAdmin(currentUser.id) : null;
       } catch (err) {
         safeConsoleError('SESSION_FETCH_TIMEOUT', err);
@@ -2333,18 +2475,21 @@
       const authBtn = document.getElementById('authBtn');
       const loginOpenBtn = document.getElementById('loginOpenBtn');
       const myOrdersNavBtn = document.getElementById('myOrdersNavBtn');
+      const accountNavBtn = document.getElementById('accountNavBtn');
       const adminNavBtn = document.getElementById('adminNavBtn');
       const logoutBtn = document.getElementById('logoutBtn');
 
       if (currentUser) {
         if (!adminProfile) teardownAdminPanel();
-        const baseName = currentUser.user_metadata?.name || currentUser.email;
+        const eff = getEffectiveUserProfile(currentUser);
+        const baseName = eff.name || currentUser.user_metadata?.name || currentUser.email;
         status.innerText = adminProfile
           ? `어드민: ${adminProfile.admin_name}`
           : (adminCheckError ? `${baseName} (어드민 확인오류: ${adminCheckError})` : baseName);
         authBtn.style.display = 'none';
         loginOpenBtn.style.display = 'none';
         myOrdersNavBtn.style.display = 'inline-block';
+        if (accountNavBtn) accountNavBtn.style.display = 'inline-block';
         adminNavBtn.style.display = adminProfile ? 'inline-block' : 'none';
         logoutBtn.style.display = 'inline-block';
       } else {
@@ -2353,6 +2498,7 @@
         loginOpenBtn.style.display = 'inline-block';
         teardownAdminPanel();
         myOrdersNavBtn.style.display = 'none';
+        if (accountNavBtn) accountNavBtn.style.display = 'none';
         adminNavBtn.style.display = 'none';
         logoutBtn.style.display = 'none';
       }
@@ -2384,6 +2530,11 @@
         }
       } else if (id === 'myOrders' && currentUser) {
         await window.loadMyOrders();
+      } else if (id === 'accountSettings') {
+        if (!currentUser) {
+          return await window.showSection('login');
+        }
+        await window.loadAccountSettings();
       } else if (id === 'admin') {
         if (!mountAdminPanelMarkup()) return;
         await refreshAdminAll();
@@ -2624,8 +2775,11 @@
         customsId: rawCustoms,
         termsAgreed: true
       };
-      const { error } = await supabase.auth.signUp({ email, password, options: { data: meta } });
+      const { data: signUpData, error } = await supabase.auth.signUp({ email, password, options: { data: meta } });
       if (error) return alert(`회원가입 실패: ${error.message}`);
+      if (signUpData?.user) {
+        await syncProfileToSupabase(signUpData.user, meta);
+      }
       alert('회원가입이 완료되었습니다. 이메일 인증 후 로그인해 주세요.');
       await window.showSection('login');
     });
@@ -2650,6 +2804,7 @@
         } catch (_) {}
       }
       currentUser = null;
+      currentUserProfile = null;
       adminProfile = null;
       teardownAdminPanel();
       adminCheckError = null;
@@ -2681,15 +2836,16 @@
 ${names}
 장바구니에서 삭제해 주세요.`);
       }
-      const m = currentUser.user_metadata || {};
+      await loadUserProfileFromSupabase(currentUser);
+      const eff = getEffectiveUserProfile(currentUser);
       const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
       document.getElementById('orderSummary').innerHTML = `
-        <p><strong>주문자:</strong> ${escapeHtml(m.name || '-')} (${escapeHtml(m.phone || '-')})</p>
-        <p><strong>배송지:</strong> ${escapeHtml(m.address || '-')}</p>
-        <p><strong>환불계좌:</strong> ${escapeHtml(m.refundAccount || '-')}</p>
+        <p><strong>주문자:</strong> ${escapeHtml(eff.name || '-')} (${escapeHtml(eff.phone || '-')})</p>
+        <p><strong>배송지:</strong> ${escapeHtml(eff.address || '-')}</p>
+        <p><strong>환불계좌:</strong> ${escapeHtml(eff.refundAccount || '-')}</p>
         <p><strong>결제금액:</strong> ${total.toLocaleString()}원</p>
       `;
-      document.getElementById('depositorName').value = m.name || '';
+      document.getElementById('depositorName').value = eff.name || '';
       await loadShopBankInfo();
       await window.showSection('checkout');
     };
@@ -2710,7 +2866,8 @@ ${names}
 장바구니에서 해당 상품을 제거해 주세요.`);
       }
 
-      const m = currentUser.user_metadata || {};
+      await loadUserProfileFromSupabase(currentUser);
+      const eff = getEffectiveUserProfile(currentUser);
       const orderNumber = generateOrderNumber();
       let authoritativeItems = cart;
       if (!usingFallbackProducts) {
@@ -2727,14 +2884,16 @@ ${names}
       }
       const totalAmount = authoritativeItems.reduce((sum, item) => sum + Math.max(0, Number(item.price || 0)), 0);
 
+      const customsIdVal = String(eff.customsId || '').trim().toUpperCase().slice(0, 30);
       const { error: rpcError } = await supabase.rpc('create_verified_order', {
         p_order_number: orderNumber,
-        p_customer_name: String(m.name || depositor).slice(0, 80),
-        p_customer_phone: String(m.phone || '').slice(0, 40),
-        p_customer_address: String(m.address || '').slice(0, 240),
-        p_refund_account: String(m.refundAccount || '').slice(0, 100),
+        p_customer_name: String(eff.name || depositor).slice(0, 80),
+        p_customer_phone: String(eff.phone || '').slice(0, 40),
+        p_customer_address: String(eff.address || '').slice(0, 240),
+        p_refund_account: String(eff.refundAccount || '').slice(0, 100),
         p_depositor_name: depositor.slice(0, 80),
-        p_items: authoritativeItems
+        p_items: authoritativeItems,
+        p_customs_id: customsIdVal
       });
 
       let error = null;
@@ -2742,17 +2901,31 @@ ${names}
         if (!usingFallbackProducts) {
           return alert(`주문 검증 처리에 실패했습니다: ${rpcError.message}`);
         }
-        const insRes = await supabase.from('orders').insert({
+        let insRes = await supabase.from('orders').insert({
           order_number: orderNumber,
           user_id: currentUser.id,
-          customer_name: String(m.name || depositor).slice(0, 80),
-          customer_phone: String(m.phone || '').slice(0, 40),
-          customer_address: String(m.address || '').slice(0, 240),
-          refund_account: String(m.refundAccount || '').slice(0, 100),
+          customer_name: String(eff.name || depositor).slice(0, 80),
+          customer_phone: String(eff.phone || '').slice(0, 40),
+          customer_address: String(eff.address || '').slice(0, 240),
+          refund_account: String(eff.refundAccount || '').slice(0, 100),
+          customs_id: customsIdVal,
           depositor_name: depositor.slice(0, 80),
           total_amount: totalAmount,
           items: authoritativeItems
         });
+        if (insRes.error && /column|schema cache|customs_id/i.test(insRes.error.message || '')) {
+          insRes = await supabase.from('orders').insert({
+            order_number: orderNumber,
+            user_id: currentUser.id,
+            customer_name: String(eff.name || depositor).slice(0, 80),
+            customer_phone: String(eff.phone || '').slice(0, 40),
+            customer_address: String(eff.address || '').slice(0, 240),
+            refund_account: String(eff.refundAccount || '').slice(0, 100),
+            depositor_name: depositor.slice(0, 80),
+            total_amount: totalAmount,
+            items: authoritativeItems
+          });
+        }
         error = insRes.error;
       }
 
@@ -2772,6 +2945,36 @@ ${names}
       await window.showSection('myOrders');
     };
 
+    window.openAccountSettings = async function() {
+      if (!currentUser) return window.showSection('login');
+      await window.showSection('accountSettings');
+    };
+
+    window.loadAccountSettings = async function() {
+      if (!currentUser) return;
+      await loadUserProfileFromSupabase(currentUser);
+      const eff = getEffectiveUserProfile(currentUser);
+      const emailEl = document.getElementById('accEmail');
+      const nameEl = document.getElementById('accName');
+      const phoneEl = document.getElementById('accPhone');
+      const addrEl = document.getElementById('accAddress');
+      const refundEl = document.getElementById('accRefundAccount');
+      const customsEl = document.getElementById('accCustomsId');
+      const statusEl = document.getElementById('accountSettingsStatusMsg');
+
+      if (emailEl) emailEl.value = eff.email || currentUser.email || '';
+      if (nameEl) nameEl.value = eff.name || '';
+      if (phoneEl) phoneEl.value = eff.phone || '';
+      if (addrEl) addrEl.value = eff.address || '';
+      if (refundEl) refundEl.value = eff.refundAccount || '';
+      if (customsEl) customsEl.value = eff.customsId || '';
+      if (statusEl) {
+        statusEl.innerText = eff.customsId
+          ? `현재 등록된 통관고유번호: ${eff.customsId}`
+          : '등록된 통관고유번호가 아직 없습니다. 입력 후 저장해 주세요.';
+      }
+    };
+
     window.loadMyOrders = async function() {
       if (!currentUser) return;
       const { data, error } = await supabase
@@ -2784,14 +2987,20 @@ ${names}
       if (error) return container.innerHTML = `조회 오류: ${error.message}`;
       if (!data || data.length === 0) return container.innerHTML = '주문 내역이 없습니다.';
 
-      container.innerHTML = data.map(o => `
+      const customsMap = await fetchCustomsIdMapByUserIds([currentUser.id]);
+      const profileCustoms = customsMap.get(String(currentUser.id)) || '';
+
+      container.innerHTML = data.map(o => {
+        const displayCustoms = o.customs_id || o.customsId || profileCustoms || currentUser?.user_metadata?.customsId || '-';
+        return `
         <div class="order-card">
           <div class="order-num">주문번호: ${escapeHtml(o.order_number)}</div>
-          <div>통관고유번호: <strong>${escapeHtml(o.customs_id || o.customsId || currentUser?.user_metadata?.customsId || '-')}</strong></div>
+          <div>통관고유번호: <strong>${escapeHtml(displayCustoms)}</strong></div>
           ${renderItemsListHtml(o.items)}
           <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${escapeHtml(o.status)}</strong></div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     };
 
     /* Admin Product Creation, Brand JS Output & GitHub Sync */
@@ -3815,16 +4024,19 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       if (error) return container.innerHTML = `조회 오류: ${error.message}`;
       if (!data || data.length === 0) return container.innerHTML = '접수된 주문이 없습니다.';
 
+      const customsMap = await fetchCustomsIdMapByUserIds(data.map(o => o.user_id));
       const allowedStatuses = ['입금대기', '입금확인', '배송중', '완료', '취소'];
       container.innerHTML = data.map(o => {
         const safeOrderId = escapeHtml(String(o.id)).replace(/'/g, '&#39;');
         const safeStatus = allowedStatuses.includes(o.status) ? o.status : '입금대기';
+        const profileCustoms = o.user_id ? (customsMap.get(String(o.user_id)) || '') : '';
+        const displayCustoms = o.customs_id || o.customsId || profileCustoms || (o.user_id && currentUser && o.user_id === currentUser.id ? currentUser?.user_metadata?.customsId : '') || '-';
         return `
         <div class="order-card">
           <div class="order-num">주문번호: ${escapeHtml(o.order_number)}</div>
           <div>주문자: ${escapeHtml(o.customer_name)} / 연락처: ${escapeHtml(o.customer_phone)} / 입금자: ${escapeHtml(o.depositor_name)}</div>
           <div>주소: ${escapeHtml(o.customer_address)}</div>
-          <div>통관고유번호: <strong>${escapeHtml(o.customs_id || o.customsId || o.user_metadata?.customsId || '-')}</strong></div>
+          <div>통관고유번호: <strong>${escapeHtml(displayCustoms)}</strong></div>
           ${renderItemsListHtml(o.items)}
           <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${escapeHtml(safeStatus)}</strong></div>
           <div style="margin-top:0.5rem;">
@@ -4258,6 +4470,90 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       if (cartNavBtn) cartNavBtn.addEventListener('click', () => window.showSection('cart'));
       const myOrdersNavBtn = document.getElementById('myOrdersNavBtn');
       if (myOrdersNavBtn) myOrdersNavBtn.addEventListener('click', window.openMyOrders);
+      const accountNavBtn = document.getElementById('accountNavBtn');
+      if (accountNavBtn) accountNavBtn.addEventListener('click', window.openAccountSettings);
+
+      const accountForm = document.getElementById('accountSettingsForm');
+      if (accountForm) {
+        accountForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          await syncAuthState();
+          if (!currentUser) return alert('로그인이 필요합니다.');
+
+          const nextName = (document.getElementById('accName')?.value || '').trim();
+          const nextPhone = (document.getElementById('accPhone')?.value || '').trim();
+          const nextAddress = (document.getElementById('accAddress')?.value || '').trim();
+          const nextRefund = (document.getElementById('accRefundAccount')?.value || '').trim();
+          const nextCustoms = (document.getElementById('accCustomsId')?.value || '').trim().toUpperCase().slice(0, 30);
+          const statusEl = document.getElementById('accountSettingsStatusMsg');
+
+          if (!nextName) return alert('이름을 입력해 주세요.');
+          if (!nextCustoms) return alert('통관고유번호를 입력해 주세요.');
+
+          const nextMeta = {
+            ...(currentUser.user_metadata || {}),
+            name: nextName,
+            phone: nextPhone,
+            address: nextAddress,
+            refundAccount: nextRefund,
+            customsId: nextCustoms
+          };
+
+          const { data: authUpd, error: authErr } = await supabase.auth.updateUser({
+            data: nextMeta
+          });
+          if (authErr) {
+            safeConsoleError('AUTH_METADATA_UPDATE', authErr);
+          } else if (authUpd?.user) {
+            currentUser = authUpd.user;
+          }
+
+          const { data: profData, error: profErr } = await supabase
+            .from('profiles')
+            .upsert({
+              user_id: currentUser.id,
+              email: currentUser.email || '',
+              name: nextName,
+              phone: nextPhone,
+              address: nextAddress,
+              refund_account: nextRefund,
+              customs_id: nextCustoms,
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'user_id' })
+            .select('*')
+            .maybeSingle();
+
+          if (profErr) {
+            if (statusEl) statusEl.innerText = `저장 실패: ${profErr.message}`;
+            return alert(`프로필 저장 실패: ${profErr.message}`);
+          }
+
+          if (profData) {
+            currentUserProfile = profData;
+          } else {
+            currentUserProfile = {
+              user_id: currentUser.id,
+              email: currentUser.email || '',
+              name: nextName,
+              phone: nextPhone,
+              address: nextAddress,
+              refund_account: nextRefund,
+              customs_id: nextCustoms
+            };
+          }
+
+          updateUserUI();
+          if (statusEl) {
+            statusEl.innerText = `저장 완료 — 통관고유번호: ${nextCustoms}`;
+          }
+          alert('프로필 및 개인통관고유부호가 저장되었습니다.');
+        });
+      }
+
+      const cancelAccountBtn = document.getElementById('cancelAccountSettingsBtn');
+      if (cancelAccountBtn) {
+        cancelAccountBtn.addEventListener('click', () => window.goHome());
+      }
       const authBtn = document.getElementById('authBtn');
       if (authBtn) authBtn.addEventListener('click', () => window.showSection('signup'));
       const openSignupTermsBtn = document.getElementById('openSignupTermsBtn');
