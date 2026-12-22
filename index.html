@@ -55,7 +55,6 @@
   </script>
 
   <style>
-    /* Reset & Base */
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Helvetica Neue', Helvetica, Arial, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
@@ -68,7 +67,6 @@
       flex-direction: column;
     }
 
-    /* Top Bar: Left Product Category Trigger / Center Brand / Right Account & Bag */
     header {
       position: sticky;
       top: 0;
@@ -117,7 +115,6 @@
       width: 100%;
     }
 
-    /* Right-side shadow overlay when left category tab is open */
     .drawer-backdrop {
       display: none;
       position: fixed;
@@ -133,7 +130,6 @@
       display: block;
     }
 
-    /* Left Slide/Drawer Tab + Subtype Flyout */
     .category-drawer {
       display: none;
       position: fixed;
@@ -196,7 +192,6 @@
       gap: 0.35rem;
       position: relative;
     }
-
     .drawer-sub-toggle {
       background: transparent;
       border: none;
@@ -311,7 +306,6 @@
       white-space: nowrap;
     }
 
-    /* Container & Sections */
     .container {
       width: 100%;
       max-width: 100%;
@@ -330,7 +324,6 @@
     }
     .section.active { display: block; }
 
-    /* Shop Section: Full-Bleed Hero Slider First, Best Sellers & Collection Below */
     #shop {
       max-width: 100%;
       padding: 0;
@@ -396,7 +389,6 @@
     .hero-prev { left: 1.8rem; }
     .hero-next { right: 1.8rem; }
 
-    /* Best Sellers Section */
     .bestseller-section {
       max-width: 1380px;
       margin: 0 auto 4.5rem;
@@ -443,7 +435,6 @@
       margin-bottom: 0.45rem;
     }
 
-    /* Collection Header & Toolbar */
     .collection-header {
       max-width: 1380px;
       margin: 0 auto;
@@ -473,7 +464,6 @@
       color: #222222;
     }
 
-    /* Minimal Underline Sort Dropdown */
     .sort-dropdown {
       position: relative;
       display: inline-block;
@@ -563,7 +553,6 @@
       padding: 0;
     }
 
-    /* Section Headings with Center Underline (Non-shop sections) */
     h2 {
       position: relative;
       font-size: 1rem;
@@ -595,7 +584,6 @@
       border-bottom: 1px solid #e5e5e5;
     }
 
-    /* 4-Column Product Grid */
     .product-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -707,7 +695,6 @@
       margin-top: 0.2rem;
     }
 
-    /* Buttons */
     .btn {
       background: #000000;
       color: #ffffff;
@@ -759,7 +746,6 @@
       border-color: #991b1b;
     }
 
-    /* Forms */
     #signup form, #login form, #checkout > div, #checkout .form-group {
       max-width: 480px;
       margin-left: auto;
@@ -796,7 +782,6 @@
       border-color: #000000;
     }
 
-    /* Cart & Bank Box (Editorial Cart Layout) */
     #cart {
       max-width: 1380px;
       padding-top: 2.2rem;
@@ -1062,7 +1047,6 @@
       }
     }
 
-    /* Slide-over Cart Drawer (1st & 3rd Reference Images) */
     .cart-drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -1328,25 +1312,6 @@
       margin: 0.75rem 0;
     }
 
-    
-
-    .bank-box {
-      background: #f7f7f7;
-      border: 1px solid #000000;
-      padding: 2rem;
-      margin: 1.5rem auto;
-      text-align: center;
-      font-size: 0.85rem;
-    }
-    .bank-number {
-      font-size: 1.25rem;
-      font-weight: 900;
-      letter-spacing: 0.05em;
-      color: #000000;
-      margin: 0.75rem 0;
-    }
-
-/* Admin Panels, Orders & Stock */
     .admin-panel-box {
       border: 1px solid #000000;
       background: #fafafa;
@@ -1483,7 +1448,6 @@
       color: #000000;
     }
 
-    /* Modals */
     body.modal-open { overflow: hidden; }
     .notice-overlay, .size-overlay {
       position: fixed;
@@ -1546,7 +1510,6 @@
       text-align: center;
     }
 
-    /* Size Modal Details */
     .size-modal-header {
       display: flex;
       gap: 1.2rem;
@@ -1615,259 +1578,6 @@
       text-decoration: line-through;
     }
 
-    /* Slide-over Cart Drawer (1st & 3rd Reference Images) */
-    .cart-drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.48);
-      z-index: 9970;
-      opacity: 1;
-      transition: opacity 0.22s ease;
-    }
-    .cart-drawer-backdrop.hidden {
-      display: none;
-    }
-    .cart-drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      width: 520px;
-      max-width: 100vw;
-      height: 100vh;
-      background: #ffffff;
-      color: #000000;
-      z-index: 9980;
-      display: flex;
-      flex-direction: column;
-      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.22);
-      transform: translateX(0);
-      transition: transform 0.25s ease;
-    }
-    .cart-drawer.hidden {
-      display: none;
-    }
-    .cart-drawer-header {
-      display: grid;
-      grid-template-columns: 44px 1fr auto;
-      align-items: center;
-      padding: 1.05rem 1.35rem;
-      border-bottom: 1px solid #e5e5e5;
-      flex-shrink: 0;
-    }
-    .cart-drawer-close {
-      width: 32px;
-      height: 32px;
-      background: transparent;
-      border: none;
-      color: #000000;
-      font-size: 1.15rem;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      justify-self: start;
-    }
-    .cart-drawer-close:hover {
-      opacity: 0.6;
-    }
-    .cart-drawer-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-align: center;
-      color: #000000;
-    }
-    .cart-drawer-count {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #000000;
-      white-space: nowrap;
-      justify-self: end;
-    }
-    .cart-drawer-body {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-    }
-    .cart-drawer-empty {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3rem 1.5rem;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #000000;
-      text-align: center;
-    }
-    .cart-drawer-item {
-      position: relative;
-      display: grid;
-      grid-template-columns: 96px 1fr auto;
-      align-items: center;
-      gap: 0.9rem 1.1rem;
-      padding: 1.25rem 1.35rem;
-      border-bottom: 1px solid #e5e5e5;
-    }
-    .cart-drawer-thumb {
-      width: 96px;
-      aspect-ratio: 1 / 1;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      font-size: 0.65rem;
-      color: #888888;
-    }
-    .cart-drawer-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-    .cart-drawer-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 0.22rem;
-      padding-right: 1.2rem;
-      text-align: left;
-    }
-    .cart-drawer-item-title {
-      font-size: 0.76rem;
-      font-weight: 700;
-      color: #000000;
-      line-height: 1.4;
-      text-transform: uppercase;
-    }
-    .cart-drawer-item-sub {
-      font-size: 0.74rem;
-      font-weight: 500;
-      color: #222222;
-      line-height: 1.35;
-    }
-    .cart-drawer-item-price {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: #000000;
-      margin-top: 0.08rem;
-    }
-    .cart-drawer-remove {
-      position: absolute;
-      top: 1.05rem;
-      right: 1.35rem;
-      width: 22px;
-      height: 22px;
-      background: transparent;
-      border: none;
-      color: #111111;
-      font-size: 0.85rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .cart-drawer-remove:hover {
-      opacity: 0.55;
-    }
-    .cart-drawer-qty {
-      display: inline-flex;
-      align-items: center;
-      border: 1px solid #d4d4d4;
-      background: #ffffff;
-      height: 36px;
-      justify-self: end;
-      align-self: center;
-      margin-top: 0.75rem;
-    }
-    .cart-drawer-qty-btn {
-      width: 34px;
-      height: 100%;
-      background: #ffffff;
-      border: none;
-      color: #000000;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .cart-drawer-qty-btn:hover {
-      background: #f5f5f5;
-    }
-    .cart-drawer-qty-val {
-      min-width: 36px;
-      text-align: center;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #000000;
-    }
-    .cart-drawer-footer {
-      padding: 1.15rem 1.35rem 1.4rem;
-      border-top: 1px solid #e5e5e5;
-      background: #ffffff;
-      flex-shrink: 0;
-    }
-    .cart-drawer-rows {
-      padding-bottom: 0.85rem;
-      margin-bottom: 0.85rem;
-      border-bottom: 1px solid #e5e5e5;
-    }
-    .cart-drawer-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #000000;
-      padding: 0.25rem 0;
-    }
-    .cart-drawer-row .muted-val {
-      font-weight: 500;
-      color: #333333;
-    }
-    .cart-drawer-total {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #000000;
-      margin-bottom: 1rem;
-    }
-    .cart-drawer-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-    .cart-drawer-btn {
-      width: 100%;
-      height: 44px;
-      background: #000000;
-      color: #ffffff;
-      border: 1px solid #000000;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      transition: background 0.2s ease;
-    }
-    .cart-drawer-btn:hover:not(:disabled) {
-      background: #222222;
-      border-color: #222222;
-    }
-    .cart-drawer-btn:disabled {
-      background: #d4d4d4;
-      border-color: #d4d4d4;
-      color: #777777;
-      cursor: not-allowed;
-    }
-    
-
-    /* Site Footer */
     .site-footer {
       background: #000000;
       color: #ffffff;
@@ -1935,7 +1645,6 @@
       }
     }
 
-    /* Policy Modal */
     .policy-overlay {
       position: fixed;
       inset: 0;
@@ -1974,7 +1683,6 @@
     .policy-content p + p { margin-top: 0.55rem; }
   </style>
 
-  <!-- 브랜드 폴더별 products.js 로드 + 루트 products.js 폴백 로드 -->
   <script src="brands/stone-island/products.js" onerror="void(0)"></script>
   <script src="brands/bape/products.js" onerror="void(0)"></script>
   <script src="brands/polo-ralph-lauren/products.js" onerror="void(0)"></script>
@@ -1986,7 +1694,6 @@
 </head>
 <body class="modal-open">
 
-  <!-- 공지 모달 -->
   <div id="noticeOverlay" class="notice-overlay">
     <div class="notice-box" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
       <h2 id="noticeTitle">📢 VINTAGECORE 이용 공지</h2>
@@ -2011,7 +1718,6 @@
     </div>
   </div>
 
-  <!-- 사이즈 선택 모달 -->
   <div id="sizeModalOverlay" class="size-overlay hidden">
     <div class="size-box" role="dialog" aria-modal="true" aria-labelledby="sizeModalTitle">
       <div class="size-modal-header">
@@ -2028,7 +1734,6 @@
     </div>
   </div>
 
-  <!-- 왼쪽 카테고리 탭 오픈 시 오른쪽 사이트 영역 음영 오버레이 -->
   <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
 
   <header>
@@ -2060,7 +1765,6 @@
   </header>
 
   <div class="container">
-    <!-- 1. 상품 목록 -->
     <section id="shop" class="section active">
       <div class="hero-slider">
         <button type="button" id="heroPrevBtn" class="hero-arrow hero-prev" aria-label="이전 배너">‹</button>
@@ -2072,7 +1776,6 @@
         <button type="button" id="heroNextBtn" class="hero-arrow hero-next" aria-label="다음 배너">›</button>
       </div>
 
-      <!-- 베스트셀러 섹션 -->
       <div class="bestseller-section" id="bestsellerSection">
         <div class="bestseller-header">
           <div class="bestseller-title">BEST SELLERS</div>
@@ -2108,7 +1811,6 @@
       <div class="product-grid" id="productList"></div>
     </section>
 
-    <!-- 2. 회원가입 -->
     <section id="signup" class="section">
       <h2>회원가입</h2>
       <form id="signupForm" method="post" action="javascript:void(0);">
@@ -2156,7 +1858,6 @@
       </form>
     </section>
 
-    <!-- 3. 로그인 -->
     <section id="login" class="section">
       <h2>로그인</h2>
       <form id="loginForm" method="post" action="javascript:void(0);">
@@ -2172,7 +1873,6 @@
       </form>
     </section>
 
-    <!-- 4. 장바구니 -->
     <section id="cart" class="section">
       <div class="cart-top-bar">
         <button type="button" class="cart-continue-btn" onclick="goHome()">‹ 계속 쇼핑하기</button>
@@ -2201,7 +1901,6 @@
       </div>
     </section>
 
-    <!-- 5. 결제 -->
     <section id="checkout" class="section">
       <h2>무통장입금 안내</h2>
       <div id="orderSummary"></div>
@@ -2218,13 +1917,11 @@
       <button id="backToCartBtn" type="button" class="btn btn-outline">장바구니로 돌아가기</button>
     </section>
 
-    <!-- 6. 내 주문 조회 -->
     <section id="myOrders" class="section">
       <h2>내 주문 내역</h2>
       <div id="myOrdersList">불러오는 중...</div>
     </section>
 
-    <!-- 6-2. 계정 설정 (프로필 및 통관고유번호 수정) -->
     <section id="accountSettings" class="section">
       <h2>계정 설정</h2>
       <div class="admin-panel-box" style="max-width:560px; margin:0 auto;">
@@ -2263,11 +1960,9 @@
       </div>
     </section>
 
-    <!-- 7. 어드민 주문 및 품절 관리 (등록된 관리자 전용) -->
     <section id="admin" class="section" data-admin-only="true" aria-hidden="true"></section>
   </div>
 
-  <!-- 슬라이드오버 카트 드로어 -->
   <div id="cartDrawerBackdrop" class="cart-drawer-backdrop hidden" onclick="closeCartDrawer()"></div>
   <aside id="cartDrawer" class="cart-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
     <div class="cart-drawer-header">
@@ -2298,7 +1993,6 @@
     </div>
   </aside>
 
-  <!-- 정책 안내 모달 -->
   <div id="policyModalOverlay" class="policy-overlay hidden">
     <div class="policy-box" role="dialog" aria-modal="true" aria-labelledby="policyModalTitle">
       <h2 id="policyModalTitle">안내</h2>
@@ -2307,7 +2001,6 @@
     </div>
   </div>
 
-  <!-- 사이트 하단 푸터 -->
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-top">
@@ -2329,6 +2022,7 @@
 
     const SUPABASE_URL = "https://cehbxsxbjjsvkanahmpm.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_NLlPfHGMkZz5SbwQpK1TnA_RG4wVrog";
+    const PRODUCT_IMAGE_BUCKET = "product-images";
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const DEFAULT_BRAND_ORDER = [
@@ -2523,10 +2217,14 @@
         .replace(/'/g, '&#39;');
     }
 
+    // data: 스킴을 차단하여 미업로드 로컬 미리보기가 저장·렌더링되는 것을 방지
     function sanitizeUrl(url) {
       const raw = String(url ?? '').trim();
       if (!raw) return '';
-      if (/^(https?:\/\/|\/|\.\/|\.\.\/|[a-zA-Z0-9_-]+\/[a-zA-Z0-9_./-]*$)/i.test(raw) && !/^\s*javascript:/i.test(raw)) {
+      if (/^\s*data:/i.test(raw) || /^\s*javascript:/i.test(raw)) {
+        return '';
+      }
+      if (/^(https?:\/\/|\/|\.\/|\.\.\/|[a-zA-Z0-9_-]+\/[a-zA-Z0-9_./-]*$)/i.test(raw)) {
         return raw;
       }
       return '';
@@ -2714,10 +2412,6 @@
       }
     }
 
-    function getTotalCartQuantity() {
-      return cart.reduce((sum, item) => sum + Math.max(1, Number(item.qty || 1)), 0);
-    }
-
     function getTotalCartAmount() {
       return cart.reduce((sum, item) => sum + (Number(item.price || 0) * Math.max(1, Number(item.qty || 1))), 0);
     }
@@ -2739,6 +2433,7 @@
     let isSyncingAuth = false;
     let editingGroupKey = null;
     let editingVariantId = null;
+    let pendingSelectedImageFile = null;
     let pendingUploadedImageDataUrl = '';
     let pendingUploadedFileName = '';
 
@@ -3053,7 +2748,7 @@
       const category = row?.category
         ? normalizeSubtype(row.category)
         : (matched ? resolveItemSubtype(matched) : resolveItemSubtype(row));
-      const img = row?.img || matched?.img || '';
+      const img = sanitizeUrl(row?.img) || sanitizeUrl(matched?.img) || '';
       return {
         ...row,
         brand,
@@ -3547,13 +3242,11 @@
           price: selectedSizeOption.price,
           size: selectedSizeOption.size,
           qty: 1,
-          img: selectedSizeOption.img
+          img: sanitizeUrl(selectedSizeOption.img)
         });
       }
       localStorage.setItem('vc_cart', JSON.stringify(cart));
       renderCart();
-      const addedName = selectedSizeOption.name;
-      const addedSize = selectedSizeOption.size;
       window.closeSizeModal();
       window.openCartDrawer();
     };
@@ -3569,39 +3262,6 @@
         window.closeSizeModal();
       }
     };
-
-    window.openCartDrawer = function() {
-      window.closeCategoryDrawer();
-      renderCart();
-      const backdrop = document.getElementById('cartDrawerBackdrop');
-      const drawer = document.getElementById('cartDrawer');
-      if (backdrop) backdrop.classList.add('open');
-      if (drawer) drawer.classList.add('open');
-      document.body.classList.add('modal-open');
-    };
-
-    window.closeCartDrawer = function() {
-      const backdrop = document.getElementById('cartDrawerBackdrop');
-      const drawer = document.getElementById('cartDrawer');
-      if (backdrop) backdrop.classList.remove('open');
-      if (drawer) drawer.classList.remove('open');
-      const noticeHidden = document.getElementById('noticeOverlay')?.classList.contains('hidden');
-      const sizeHidden = document.getElementById('sizeModalOverlay')?.classList.contains('hidden');
-      const policyHidden = document.getElementById('policyModalOverlay')?.classList.contains('hidden');
-      if (noticeHidden && sizeHidden && policyHidden) {
-        document.body.classList.remove('modal-open');
-      }
-    };
-
-    window.changeCartQty = function(index, delta) {
-      const item = cart[index];
-      if (!item) return;
-      const nextQty = Math.max(1, Number(item.qty || 1) + Number(delta || 0));
-      item.qty = nextQty;
-      localStorage.setItem('vc_cart', JSON.stringify(cart));
-      renderCart();
-    };
-
 
     window.openFullCartPage = async function() {
       window.closeCartDrawer();
@@ -4046,14 +3706,50 @@
           name: String(p.name || ''),
           price: Number(p.price || 0),
           size: String(p.size || 'FREE'),
-          img: String(p.img || ''),
+          img: sanitizeUrl(p.img) || String(p.img || ''),
           is_sold_out: Boolean(p.is_sold_out)
         }));
       textarea.value = formatBrandProductsJs(targetBrand, items);
     }
 
+    // Supabase Storage에 이미지를 업로드하고 publicUrl을 반환
+    async function uploadImageToSupabaseStorage(file, brand, customPath = '') {
+      if (!file) return { url: '', error: '' };
+      const safeFileName = (file.name || 'product.jpg').replace(/[^a-zA-Z0-9._-]/g, '-');
+      const objectPath = sanitizeUrl(customPath) && !String(customPath).startsWith('http')
+        ? String(customPath).replace(/^\/+/, '')
+        : `${brandToFolderSlug(brand)}/${Date.now()}-${safeFileName}`;
+
+      try {
+        const { error: upErr } = await supabase.storage
+          .from(PRODUCT_IMAGE_BUCKET)
+          .upload(objectPath, file, {
+            cacheControl: '3600',
+            upsert: true,
+            contentType: file.type || 'image/jpeg'
+          });
+
+        if (upErr) {
+          return { url: '', error: upErr.message };
+        }
+
+        const { data: pubData } = supabase.storage
+          .from(PRODUCT_IMAGE_BUCKET)
+          .getPublicUrl(objectPath);
+
+        const publicUrl = sanitizeUrl(pubData?.publicUrl || '');
+        if (!publicUrl) {
+          return { url: '', error: '공개 URL을 가져오지 못했습니다.' };
+        }
+        return { url: publicUrl, error: '' };
+      } catch (err) {
+        return { url: '', error: err?.message || String(err) };
+      }
+    }
+
     const handleAdminImageFileChange = function(event) {
-      const file = event.target?.files?.[0];
+      const file = event.target?.files?.[0] || null;
+      pendingSelectedImageFile = file;
       const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
       const pathInput = document.getElementById('adminProdImagePath');
       const previewEl = document.getElementById('adminImgPreview');
@@ -4062,7 +3758,11 @@
       const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
       const autoPath = `brands/${brandToFolderSlug(brand)}/${safeFileName}`;
       pendingUploadedFileName = safeFileName;
-      if (pathInput) pathInput.value = autoPath;
+      if (pathInput && !pathInput.value.trim()) {
+        pathInput.value = autoPath;
+      } else if (pathInput) {
+        pathInput.value = autoPath;
+      }
 
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -4088,21 +3788,34 @@
       const sizes = rawSizes.length > 0 ? rawSizes : ['FREE'];
 
       const pathInput = document.getElementById('adminProdImagePath');
-      let imgPath = (pathInput?.value || '').trim();
-      if (!imgPath && pendingUploadedImageDataUrl) {
-        imgPath = `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`;
-        if (pathInput) pathInput.value = imgPath;
-      }
-      if (!imgPath && pendingUploadedImageDataUrl) {
-        imgPath = pendingUploadedImageDataUrl;
+      let rawImgInput = (pathInput?.value || '').trim();
+      if (!rawImgInput && pendingSelectedImageFile) {
+        rawImgInput = `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`;
+        if (pathInput) pathInput.value = rawImgInput;
       }
 
       if (!name) return alert('상품명을 입력해 주세요.');
+
+      // 1) 파일이 선택된 경우 Supabase Storage 업로드를 먼저 시도해 공개 URL 확보
+      let resolvedImgPath = sanitizeUrl(rawImgInput);
+      let storageStatusMsg = '';
+
+      if (pendingSelectedImageFile) {
+        const upResult = await uploadImageToSupabaseStorage(pendingSelectedImageFile, brand, rawImgInput);
+        if (upResult.url) {
+          resolvedImgPath = upResult.url;
+          if (pathInput) pathInput.value = resolvedImgPath;
+          storageStatusMsg = `Storage(${PRODUCT_IMAGE_BUCKET}) 업로드 완료`;
+        } else {
+          storageStatusMsg = `Storage 업로드 실패(${upResult.error})`;
+        }
+      }
 
       const numericIds = products.map(p => Number(p.id)).filter(n => Number.isFinite(n));
       let nextId = numericIds.length > 0 ? Math.max(...numericIds) + 1 : 101;
       const category = normalizeSubtype(document.getElementById('adminProdCategory')?.value || 'HOODIES');
 
+      // createdEntries에 img 필드를 반드시 포함
       const createdEntries = sizes.map((sz) => ({
         id: nextId++,
         brand,
@@ -4110,7 +3823,7 @@
         name,
         price,
         size: sz,
-        img: imgPath,
+        img: resolvedImgPath,
         is_sold_out: false
       }));
 
@@ -4163,7 +3876,6 @@
       await loadProducts({ forceGroupRebuild: true });
       renderAdminStockList();
       syncBrandJsPreview(brand);
-      document.getElementById('adminProdName').value = '';
 
       let ghSummary = '';
       const ghCfg = getGhConfig();
@@ -4171,18 +3883,22 @@
         const statusEl = document.getElementById('ghStatusMsg');
         const ghMessages = [];
         try {
-          if (pendingUploadedImageDataUrl && pendingUploadedImageDataUrl.includes(',') && imgPath && !imgPath.startsWith('data:')) {
-            if (statusEl) statusEl.innerText = `${imgPath} 이미지 자동 업로드 중...`;
+          const repoImgPath = rawImgInput && !/^https?:\/\//i.test(rawImgInput)
+            ? rawImgInput
+            : `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`;
+
+          if (pendingUploadedImageDataUrl && pendingUploadedImageDataUrl.includes(',') && repoImgPath) {
+            if (statusEl) statusEl.innerText = `${repoImgPath} 이미지 자동 업로드 중...`;
             await upsertGithubFile({
               owner: ghCfg.owner,
               repo: ghCfg.repo,
               branch: ghCfg.branch,
               token: ghCfg.token,
-              filePath: imgPath,
+              filePath: repoImgPath,
               base64Content: pendingUploadedImageDataUrl.split(',')[1],
-              commitMessage: `Add product image ${imgPath} from VintageCore Admin`
+              commitMessage: `Add product image ${repoImgPath} from VintageCore Admin`
             });
-            ghMessages.push(`이미지(${imgPath}) 업로드 완료`);
+            ghMessages.push(`이미지(${repoImgPath}) 업로드 완료`);
           }
 
           const jsPath = `brands/${brandToFolderSlug(brand)}/products.js`;
@@ -4209,11 +3925,16 @@
         ghSummary = 'GitHub: 토큰/저장소 미입력(파일 다운로드/수동 커밋 가능)';
       }
 
-      const dbSummary = dbSavedCount > 0
-        ? `DB(${dbSavedCount}건) 즉시 반영됨`
-        : `DB 미반영${dbErrorMsg ? `(${dbErrorMsg})` : ''}`;
+      document.getElementById('adminProdName').value = '';
+      pendingSelectedImageFile = null;
+      const fileInputEl = document.getElementById('adminProdImageFile');
+      if (fileInputEl) fileInputEl.value = '';
 
-      alert(`${name} (${sizes.join(', ')}) ${createdEntries.length}개 추가 완료\n- ${dbSummary}\n- ${ghSummary}`);
+      const imgSummary = storageStatusMsg
+        ? storageStatusMsg
+        : (resolvedImgPath ? `이미지 경로: ${resolvedImgPath}` : '이미지 미지정');
+
+      alert(`${name} (${sizes.join(', ')}) ${createdEntries.length}개 추가 완료\n- DB(${dbSavedCount}건) 즉시 반영됨\n- ${imgSummary}\n- ${ghSummary}`);
     };
 
     const copyBrandJsCode = async function() {
@@ -4406,7 +4127,10 @@
 
       const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
       const pathInput = document.getElementById('adminProdImagePath');
-      const filePath = (pathInput?.value || `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`).trim();
+      const rawPath = (pathInput?.value || `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`).trim();
+      const filePath = /^https?:\/\//i.test(rawPath)
+        ? `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`
+        : rawPath;
       const base64Data = pendingUploadedImageDataUrl.split(',')[1];
       const statusEl = document.getElementById('ghStatusMsg');
       if (statusEl) statusEl.innerText = `${filePath} 이미지 업로드 중...`;
@@ -4704,8 +4428,8 @@
               </div>
             </div>
             <div style="margin-top:0.6rem;">
-              <label>이미지 경로</label>
-              <input type="text" class="edit-grp-img" value="${escapeHtml(grp.img || '')}" placeholder="예: brands/bape/item.jpg">
+              <label>이미지 경로 또는 URL</label>
+              <input type="text" class="edit-grp-img" value="${escapeHtml(grp.img || '')}" placeholder="예: brands/bape/item.jpg 또는 https://...">
             </div>
             <div class="admin-action-row" style="margin-top:0.75rem;">
               <button type="button" class="btn btn-sm save-group-edit-btn" data-group-idx="${gIdx}">Supabase 저장</button>
@@ -4840,12 +4564,11 @@
       const nextSubtype = normalizeSubtype(box.querySelector('.edit-grp-subtype')?.value || grp.subtype || 'HOODIES');
       const nextName = (box.querySelector('.edit-grp-name')?.value || '').trim();
       const nextPrice = Math.max(0, Number(box.querySelector('.edit-grp-price')?.value ?? grp.price ?? 0));
-      const nextImg = (box.querySelector('.edit-grp-img')?.value || '').trim();
+      const nextImg = sanitizeUrl(box.querySelector('.edit-grp-img')?.value || '');
 
       if (!nextName) return alert('상품명을 입력해 주세요.');
 
       const targetIds = new Set(getSafeVariants(grp).map(v => String(v.id)));
-
       const numericIds = Array.from(targetIds).map(id => Number(id)).filter(n => Number.isFinite(n));
       if (numericIds.length > 0) {
         let updRes = await supabase
@@ -4879,7 +4602,7 @@
       await loadProducts({ forceGroupRebuild: true });
       renderAdminStockList();
       syncBrandJsPreview(nextBrand);
-      alert('Supabase에 제품 이름, 가격 및 정보가 수정되었습니다.');
+      alert('Supabase에 제품 이름, 가격 및 이미지 정보가 수정되었습니다.');
     };
 
     const saveVariantEdit = async function(productId) {
@@ -4951,7 +4674,6 @@
       if (!confirm(`[${grp.brand}] ${grp.name} 상품(${variants.length}개 사이즈 항목)을 완전히 삭제하시겠습니까?`)) return;
 
       const targetIds = new Set(variants.map(v => String(v.id)));
-
       const numericIds = Array.from(targetIds).map(id => Number(id)).filter(n => Number.isFinite(n));
       if (numericIds.length > 0) {
         const { error } = await supabase
@@ -5220,13 +4942,13 @@
         </div>
         <div class="admin-grid-2">
           <div class="form-group">
-            <label for="adminProdImageFile">이미지 파일 선택 (자동 적용)</label>
+            <label for="adminProdImageFile">이미지 파일 선택 (Storage/GitHub 자동 적용)</label>
             <input type="file" id="adminProdImageFile" accept="image/*">
             <div class="admin-img-preview" id="adminImgPreview">미리보기</div>
           </div>
           <div class="form-group">
-            <label for="adminProdImagePath">이미지 경로 (자동 채움 또는 직접 입력)</label>
-            <input type="text" id="adminProdImagePath" placeholder="예: brands/bape/bape-green.jpg">
+            <label for="adminProdImagePath">이미지 경로 또는 공개 URL</label>
+            <input type="text" id="adminProdImagePath" placeholder="예: brands/bape/bape-green.jpg 또는 https://...">
           </div>
         </div>
         <button type="button" id="addAdminProductBtn" class="btn">상품 및 사이즈별 항목 추가</button>
@@ -5474,17 +5196,8 @@
       if (openNoticeNavBtn) openNoticeNavBtn.addEventListener('click', window.openNotice);
       const cartNavBtn = document.getElementById('cartNavBtn');
       if (cartNavBtn) cartNavBtn.addEventListener('click', () => window.openCartDrawer());
-      const closeCartDrawerBtn = document.getElementById('closeCartDrawerBtn');
-      if (closeCartDrawerBtn) closeCartDrawerBtn.addEventListener('click', () => window.closeCartDrawer());
       const cartDrawerBackdrop = document.getElementById('cartDrawerBackdrop');
       if (cartDrawerBackdrop) cartDrawerBackdrop.addEventListener('click', () => window.closeCartDrawer());
-      const drawerBuyNowBtn = document.getElementById('drawerBuyNowBtn');
-      if (drawerBuyNowBtn) {
-        drawerBuyNowBtn.addEventListener('click', async () => {
-          window.closeCartDrawer();
-          await window.goToCheckout();
-        });
-      }
       const myOrdersNavBtn = document.getElementById('myOrdersNavBtn');
       if (myOrdersNavBtn) myOrdersNavBtn.addEventListener('click', window.openMyOrders);
       const accountNavBtn = document.getElementById('accountNavBtn');
@@ -5615,8 +5328,6 @@
       const bestsellerMoreBtn = document.getElementById('bestsellerMoreBtn');
       if (bestsellerMoreBtn) bestsellerMoreBtn.addEventListener('click', () => window.selectBrandCategory('ALL'));
 
-      const goToCheckoutBtn = document.getElementById('goToCheckoutBtn');
-      if (goToCheckoutBtn) goToCheckoutBtn.addEventListener('click', window.goToCheckout);
       const completeOrderBtn = document.getElementById('completeOrderBtn');
       if (completeOrderBtn) completeOrderBtn.addEventListener('click', window.completeOrder);
       const backToCartBtn = document.getElementById('backToCartBtn');
@@ -5638,16 +5349,6 @@
         const card = e.target.closest('.product-card[data-group-idx]');
         if (card) {
           window.openSizeModal(Number(card.dataset.groupIdx));
-          return;
-        }
-        const qtyBtn = e.target.closest('.cart-qty-btn[data-qty-idx][data-qty-delta]');
-        if (qtyBtn) {
-          window.changeCartQty(Number(qtyBtn.dataset.qtyIdx), Number(qtyBtn.dataset.qtyDelta));
-          return;
-        }
-        const delCartBtn = e.target.closest('.remove-cart-btn[data-cart-idx]');
-        if (delCartBtn) {
-          window.removeFromCart(Number(delCartBtn.dataset.cartIdx));
           return;
         }
         const soldoutBtn = e.target.closest('.toggle-soldout-btn[data-product-id]');
@@ -5738,7 +5439,6 @@
     subscribeProductsRealtime();
     syncAuthState();
 
-    // 배너 무한 슬라이드 (10초 간격)
     (function initHeroSlider() {
       const track = document.getElementById('heroTrack');
       if (!track || track.children.length === 0) return;
