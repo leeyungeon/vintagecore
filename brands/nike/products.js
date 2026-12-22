@@ -2,7 +2,7 @@
 window.VINTAGECORE_BRAND_PRODUCTS = window.VINTAGECORE_BRAND_PRODUCTS || {};
 window.VINTAGECORE_BRAND_PRODUCTS["NIKE"] = [
   {
-    "id": 668,
+    "id": 672,
     "category": "HOODIES",
     "name": "Nike x Central Cee NSW Tech Fleece Full Zip Hoodie Black Metallic Red Bronze",
     "price": 53900,
@@ -11,7 +11,7 @@ window.VINTAGECORE_BRAND_PRODUCTS["NIKE"] = [
     "is_sold_out": false
   },
   {
-    "id": 669,
+    "id": 673,
     "category": "HOODIES",
     "name": "Nike x Central Cee NSW Tech Fleece Full Zip Hoodie Black Metallic Red Bronze",
     "price": 53900,
@@ -20,7 +20,7 @@ window.VINTAGECORE_BRAND_PRODUCTS["NIKE"] = [
     "is_sold_out": false
   },
   {
-    "id": 670,
+    "id": 674,
     "category": "HOODIES",
     "name": "Nike x Central Cee NSW Tech Fleece Full Zip Hoodie Black Metallic Red Bronze",
     "price": 53900,
@@ -29,11 +29,20 @@ window.VINTAGECORE_BRAND_PRODUCTS["NIKE"] = [
     "is_sold_out": false
   },
   {
-    "id": 671,
+    "id": 675,
     "category": "HOODIES",
     "name": "Nike x Central Cee NSW Tech Fleece Full Zip Hoodie Black Metallic Red Bronze",
     "price": 53900,
     "size": "XL",
+    "img": "brands/nike/a_78de82d5d1624d97917dbeec77027b9d.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 676,
+    "category": "HOODIES",
+    "name": "Nike x Central Cee NSW Tech Fleece Full Zip Hoodie Black Metallic Red Bronze",
+    "price": 53900,
+    "size": "2XL",
     "img": "brands/nike/a_78de82d5d1624d97917dbeec77027b9d.jpg",
     "is_sold_out": false
   }
