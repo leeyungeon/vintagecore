@@ -1420,138 +1420,7 @@
     </section>
 
     <!-- 7. 어드민 주문 및 품절 관리 (등록된 관리자 전용) -->
-    <section id="admin" class="section">
-      <h2>어드민 관리 (등록된 관리자 전용)</h2>
-      <p id="adminInfo" style="margin-bottom:1rem; color:#555;"></p>
-      <button id="refreshAdminBtn" type="button" class="btn btn-outline btn-sm" style="margin-bottom:1rem;">전체 새로고침</button>
-
-      <div class="admin-panel-box" id="adminBrandManager">
-        <h3 class="sub-heading" style="margin-top:0;">브랜드 및 카테고리 항목 추가 / index.html 자동 반영</h3>
-        <div class="admin-grid-2">
-          <div class="form-group">
-            <label for="adminNewBrandInput">새 브랜드 이름</label>
-            <input type="text" id="adminNewBrandInput" placeholder="예: BALENCIAGA 또는 RICK OWENS">
-          </div>
-          <div class="form-group">
-            <label for="adminNewCategoryInput">새 상품 유형 (CATEGORY, 선택)</label>
-            <input type="text" id="adminNewCategoryInput" placeholder="예: JACKETS, PANTS 또는 비워두기">
-          </div>
-        </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
-          <button type="button" id="addBrandAndSyncIndexBtn" class="btn btn-sm">브랜드/유형 추가 및 index.html 자동 반영</button>
-          <button type="button" id="downloadUpdatedIndexBtn" class="btn btn-outline btn-sm">수정된 index.html 다운로드</button>
-        </div>
-        <div id="adminBrandListBadges" style="margin-bottom:0.5rem;"></div>
-        <p id="indexSyncStatusMsg" style="font-size:0.75rem; color:#555555;"></p>
-      </div>
-        <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid #e5e5e5;">
-          <h4 style="font-size:0.78rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.45rem;">보안 응답 헤더 (vercel.json)</h4>
-          <p style="font-size:0.74rem; color:#555555; margin-bottom:0.55rem;">CSP·클릭재킹·MIME 스니핑·Referrer 정책을 HTTP 응답 헤더로 적용하려면 저장소 루트에 <code>vercel.json</code>을 추가하세요.</p>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" id="downloadVercelJsonBtn" class="btn btn-outline btn-sm">vercel.json 다운로드</button>
-            <button type="button" id="pushVercelJsonGithubBtn" class="btn btn-sm">GitHub에 vercel.json 커밋</button>
-          </div>
-          <p id="vercelJsonStatusMsg" style="font-size:0.74rem; color:#555555; margin-top:0.45rem;"></p>
-        </div>
-      </div>
-
-      <div class="admin-panel-box" id="adminProductCreator">
-        <h3 class="sub-heading" style="margin-top:0;">상품 및 사이즈 등록 / 이미지 자동 적용</h3>
-        <div class="admin-grid-2">
-          <div class="form-group">
-            <label for="adminProdBrand">브랜드</label>
-            <select id="adminProdBrand">
-              <option value="STONE ISLAND">STONE ISLAND</option>
-              <option value="BAPE" selected>BAPE</option>
-              <option value="POLO RALPH LAUREN">POLO RALPH LAUREN</option>
-              <option value="CHROME HEARTS">CHROME HEARTS</option>
-              <option value="C.P COMPANY">C.P COMPANY</option>
-              <option value="SUPREME">SUPREME</option>
-              <option value="THOM BROWNE">THOM BROWNE</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="adminProdPrice">가격 (원)</label>
-            <input type="number" id="adminProdPrice" min="0" step="1000" placeholder="150000">
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="adminProdName">상품명</label>
-          <input type="text" id="adminProdName" placeholder="예: BAPE ABC Camo Reversible Shark Full Zip Hoodie Green">
-        </div>
-        <div class="admin-grid-2">
-          <div class="form-group">
-            <label for="adminProdCategory">상품 유형 (CATEGORY)</label>
-            <select id="adminProdCategory">
-              <option value="ACCESSORIES">ACCESSORIES</option>
-              <option value="HOODIES" selected>HOODIES</option>
-              <option value="T-SHIRTS">T-SHIRTS</option>
-              <option value="LONGSLEEVES">LONGSLEEVES</option>
-              <option value="SHORTS">SHORTS</option>
-              <option value="SOCKS">SOCKS</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="adminProdSizes">사이즈 목록 (쉼표로 구분, 예: S, M, L, XL)</label>
-            <input type="text" id="adminProdSizes" value="S, M, L, XL">
-          </div>
-        </div>
-        <div class="admin-grid-2">
-          <div class="form-group">
-            <label for="adminProdImageFile">이미지 파일 선택 (자동 적용)</label>
-            <input type="file" id="adminProdImageFile" accept="image/*">
-            <div class="admin-img-preview" id="adminImgPreview">미리보기</div>
-          </div>
-          <div class="form-group">
-            <label for="adminProdImagePath">이미지 경로 (자동 채움 또는 직접 입력)</label>
-            <input type="text" id="adminProdImagePath" placeholder="예: brands/bape/bape-green.jpg">
-          </div>
-        </div>
-        <button type="button" id="addAdminProductBtn" class="btn">상품 및 사이즈별 항목 추가</button>
-
-        <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid #e5e5e5;">
-          <h4 style="font-size:0.8rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.65rem;">GitHub 저장소 바로 반영 (brands/&lt;brand&gt;/products.js &amp; 이미지)</h4>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="ghOwner">GitHub Owner (유저/조직)</label>
-              <input type="text" id="ghOwner" value="leeyungeon" placeholder="예: leeyungeon">
-            </div>
-            <div class="form-group">
-              <label for="ghRepo">GitHub Repository</label>
-              <input type="text" id="ghRepo" value="vintagecore" placeholder="예: vintagecore">
-            </div>
-          </div>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="ghBranch">Branch</label>
-              <input type="text" id="ghBranch" value="main" placeholder="main">
-            </div>
-            <div class="form-group">
-              <label for="ghToken">GitHub Personal Access Token (Contents RW)</label>
-              <input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_... 또는 ghp_... (브라우저에만 임시 저장)">
-            </div>
-          </div>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
-            <button type="button" id="pushBrandJsGithubBtn" class="btn btn-sm">GitHub에 products.js 커밋</button>
-            <button type="button" id="pushImageGithubBtn" class="btn btn-outline btn-sm">선택 이미지 GitHub 업로드</button>
-          </div>
-          <p id="ghStatusMsg" style="font-size:0.75rem; color:#555555; margin-bottom:0.75rem;"></p>
-
-          <label for="adminBrandJsOutput" style="display:block; font-size:0.74rem; font-weight:700; text-transform:uppercase; margin-bottom:0.35rem;">브랜드 products.js 출력 (복사/다운로드)</label>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" id="copyBrandJsBtn" class="btn btn-outline btn-sm">products.js 복사</button>
-            <button type="button" id="downloadBrandJsBtn" class="btn btn-outline btn-sm">products.js 다운로드</button>
-          </div>
-          <textarea id="adminBrandJsOutput" class="admin-code-box" readonly></textarea>
-        </div>
-      </div>
-
-      <h3 class="sub-heading">상품 및 사이즈별 품절 관리</h3>
-      <div id="adminStockList">불러오는 중...</div>
-
-      <h3 class="sub-heading">주문 내역 관리</h3>
-      <div id="adminOrdersList">불러오는 중...</div>
-    </section>
+    <section id="admin" class="section" data-admin-only="true" aria-hidden="true"></section>
   </div>
 
   <!-- 정책 안내 모달 -->
@@ -2458,6 +2327,7 @@
       const logoutBtn = document.getElementById('logoutBtn');
 
       if (currentUser) {
+        if (!adminProfile) teardownAdminPanel();
         const baseName = currentUser.user_metadata?.name || currentUser.email;
         status.innerText = adminProfile
           ? `어드민: ${adminProfile.admin_name}`
@@ -2471,6 +2341,7 @@
         status.innerText = '';
         authBtn.style.display = 'inline-block';
         loginOpenBtn.style.display = 'inline-block';
+        teardownAdminPanel();
         myOrdersNavBtn.style.display = 'none';
         adminNavBtn.style.display = 'none';
         logoutBtn.style.display = 'none';
@@ -2503,8 +2374,9 @@
         }
       } else if (id === 'myOrders' && currentUser) {
         await window.loadMyOrders();
-      } else if (id === 'admin' && adminProfile) {
-        await window.refreshAdminAll();
+      } else if (id === 'admin') {
+        if (!mountAdminPanelMarkup()) return;
+        await refreshAdminAll();
       }
     };
 
@@ -2759,6 +2631,7 @@
       }
       currentUser = null;
       adminProfile = null;
+      teardownAdminPanel();
       adminCheckError = null;
       isSyncingAuth = false;
       cart = [];
@@ -2936,7 +2809,7 @@ window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized}
       textarea.value = formatBrandProductsJs(targetBrand, items);
     }
 
-    window.handleAdminImageFileChange = function(event) {
+    const handleAdminImageFileChange = function(event) {
       const file = event.target?.files?.[0];
       const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
       const pathInput = document.getElementById('adminProdImagePath');
@@ -2958,7 +2831,7 @@ window.VINTAGECORE_BRAND_PRODUCTS[${JSON.stringify(upperBrand)}] = ${serialized}
       reader.readAsDataURL(file);
     };
 
-    window.addAdminProductEntries = async function() {
+    const addAdminProductEntries = async function() {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
 
@@ -3104,7 +2977,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
 - ${ghSummary}`);
     };
 
-    window.copyBrandJsCode = async function() {
+    const copyBrandJsCode = async function() {
       const textarea = document.getElementById('adminBrandJsOutput');
       if (!textarea || !textarea.value) return;
       try {
@@ -3117,7 +2990,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       }
     };
 
-    window.downloadBrandJsCode = function() {
+    const downloadBrandJsCode = function() {
       const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
       syncBrandJsPreview(brand);
       const textarea = document.getElementById('adminBrandJsOutput');
@@ -3252,7 +3125,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       return resJson;
     }
 
-    window.pushBrandJsToGithub = async function() {
+    const pushBrandJsToGithub = async function() {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
       const { owner, repo, branch, token } = getGhConfig();
@@ -3283,7 +3156,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       }
     };
 
-    window.pushSelectedImageToGithub = async function() {
+    const pushSelectedImageToGithub = async function() {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
       const { owner, repo, branch, token } = getGhConfig();
@@ -3321,6 +3194,13 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
 
     function buildUpdatedIndexHtmlSnapshot() {
       const clone = document.documentElement.cloneNode(true);
+      const adminClone = clone.querySelector('#admin');
+      if (adminClone) {
+        adminClone.innerHTML = '';
+        adminClone.classList.remove('active');
+        adminClone.removeAttribute('data-mounted');
+        adminClone.setAttribute('aria-hidden', 'true');
+      }
       clone.classList.remove('modal-open');
       if (clone.querySelector('body')) {
         clone.querySelector('body').classList.remove('modal-open', 'drawer-open');
@@ -3363,7 +3243,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       ]
     }, null, 2) + "\n";
 
-    window.downloadVercelJsonFile = function() {
+    const downloadVercelJsonFile = function() {
       const blob = new Blob([VERCEL_SECURITY_CONFIG_JSON], { type: "application/json;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -3373,7 +3253,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       URL.revokeObjectURL(url);
     };
 
-    window.pushVercelJsonToGithub = async function() {
+    const pushVercelJsonToGithub = async function() {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert("관리자 권한이 없습니다.");
       const { owner, repo, branch, token } = getGhConfig();
@@ -3398,7 +3278,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       }
     };
 
-    window.downloadUpdatedIndexHtml = function() {
+    const downloadUpdatedIndexHtml = function() {
       const htmlContent = buildUpdatedIndexHtmlSnapshot();
       const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
@@ -3409,7 +3289,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       URL.revokeObjectURL(url);
     };
 
-    window.addBrandAndSyncIndex = async function() {
+    const addBrandAndSyncIndex = async function() {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
 
@@ -3474,7 +3354,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       alert(`브랜드/유형 항목이 사이트 메뉴 및 등록 폼에 반영되었습니다.\n- ${ghMsg}`);
     };
 
-    window.deleteBrandAndSyncIndex = async function(brandName) {
+    const deleteBrandAndSyncIndex = async function(brandName) {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
 
@@ -3689,7 +3569,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       }).join('');
     }
 
-    window.startGroupEdit = function(groupIndex) {
+    const startGroupEdit = function(groupIndex) {
       const grp = groupedProducts[groupIndex];
       if (!grp) return;
       editingVariantId = null;
@@ -3697,19 +3577,19 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       renderAdminStockList();
     };
 
-    window.startVariantEdit = function(productId) {
+    const startVariantEdit = function(productId) {
       editingGroupKey = null;
       editingVariantId = String(editingVariantId) === String(productId) ? null : String(productId);
       renderAdminStockList();
     };
 
-    window.cancelAdminEdit = function() {
+    const cancelAdminEdit = function() {
       editingGroupKey = null;
       editingVariantId = null;
       renderAdminStockList();
     };
 
-    window.saveGroupEdit = async function(groupIndex) {
+    const saveGroupEdit = async function(groupIndex) {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
 
@@ -3763,7 +3643,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       alert('Supabase에 제품 이름, 가격 및 정보가 수정되었습니다.');
     };
 
-    window.saveVariantEdit = async function(productId) {
+    const saveVariantEdit = async function(productId) {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
 
@@ -3799,7 +3679,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       alert('Supabase에 항목 정보가 수정되었습니다.');
     };
 
-    window.deleteVariantProduct = async function(productId, productName = '', sizeLabel = '') {
+    const deleteVariantProduct = async function(productId, productName = '', sizeLabel = '') {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
 
@@ -3821,7 +3701,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       alert(`${label} 항목이 삭제되었습니다.`);
     };
 
-    window.deleteGroupProduct = async function(groupIndex) {
+    const deleteGroupProduct = async function(groupIndex) {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
 
@@ -3852,7 +3732,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       alert(`${grp.name} 상품이 삭제되었습니다.`);
     };
 
-    window.toggleSizeSoldOut = async function(productId, nextSoldOut) {
+    const toggleSizeSoldOut = async function(productId, nextSoldOut) {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
       const targetSoldOut = Boolean(nextSoldOut);
@@ -3885,24 +3765,22 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       alert(targetSoldOut ? '품절 상태가 DB에 저장되었습니다. 다른 사용자도 이용할 수 없습니다.' : '판매중 상태가 DB에 저장되었습니다.');
     };
 
-    window.refreshAdminAll = async function() {
+    const refreshAdminAll = async function() {
       await loadProducts({ forceGroupRebuild: true });
       renderAdminStockList();
-      await window.loadAdminOrders();
+      await loadAdminOrders();
     };
 
     window.openAdminPanel = async function() {
       await syncAuthState();
-      if (!adminProfile) {
-        const detail = adminCheckError ? `
-오류: ${adminCheckError}` : `
-현재 UID: ${currentUser?.id || '없음'}`;
+      if (!ensureAdminGate() || !mountAdminPanelMarkup()) {
+        const detail = adminCheckError ? `\n오류: ${adminCheckError}` : `\n현재 UID: ${currentUser?.id || '없음'}`;
         return alert(`등록된 관리자 계정이 아닙니다.${detail}`);
       }
       await window.showSection('admin');
     };
 
-    window.loadAdminOrders = async function() {
+    const loadAdminOrders = async function() {
       if (!adminProfile) return;
       document.getElementById('adminInfo').innerText =
         `등록 관리자: ${adminProfile.admin_name} (${adminProfile.phone})`;
@@ -3939,7 +3817,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       }).join('');
     };
 
-    window.updateOrderStatus = async function(orderId, status) {
+    const updateOrderStatus = async function(orderId, status) {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
       const allowedStatuses = ['입금대기', '입금확인', '배송중', '완료', '취소'];
@@ -3948,10 +3826,10 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       }
       const { error } = await supabase.from('orders').update({ status }).eq('id', orderId);
       if (error) {
-        await window.loadAdminOrders();
+        await loadAdminOrders();
         return alert(`상태 변경 실패: ${error.message}`);
       }
-      await window.loadAdminOrders();
+      await loadAdminOrders();
       alert(`주문 상태가 '${status}'(으)로 적용되었습니다.`);
     };
 
@@ -4022,6 +3900,209 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
         document.body.classList.remove('modal-open');
       }
     };
+
+
+    const ADMIN_PANEL_MARKUP = `
+      <h2>어드민 관리 (등록된 관리자 전용)</h2>
+      <p id="adminInfo" style="margin-bottom:1rem; color:#555;"></p>
+      <button id="refreshAdminBtn" type="button" class="btn btn-outline btn-sm" style="margin-bottom:1rem;">전체 새로고침</button>
+
+      <div class="admin-panel-box" id="adminBrandManager">
+        <h3 class="sub-heading" style="margin-top:0;">브랜드 및 카테고리 항목 추가 / index.html 자동 반영</h3>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label for="adminNewBrandInput">새 브랜드 이름</label>
+            <input type="text" id="adminNewBrandInput" placeholder="예: BALENCIAGA 또는 RICK OWENS">
+          </div>
+          <div class="form-group">
+            <label for="adminNewCategoryInput">새 상품 유형 (CATEGORY, 선택)</label>
+            <input type="text" id="adminNewCategoryInput" placeholder="예: JACKETS, PANTS 또는 비워두기">
+          </div>
+        </div>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+          <button type="button" id="addBrandAndSyncIndexBtn" class="btn btn-sm">브랜드/유형 추가 및 index.html 자동 반영</button>
+          <button type="button" id="downloadUpdatedIndexBtn" class="btn btn-outline btn-sm">수정된 index.html 다운로드</button>
+        </div>
+        <div id="adminBrandListBadges" style="margin-bottom:0.5rem;"></div>
+        <p id="indexSyncStatusMsg" style="font-size:0.75rem; color:#555555;"></p>
+      </div>
+        <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid #e5e5e5;">
+          <h4 style="font-size:0.78rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.45rem;">보안 응답 헤더 (vercel.json)</h4>
+          <p style="font-size:0.74rem; color:#555555; margin-bottom:0.55rem;">CSP·클릭재킹·MIME 스니핑·Referrer 정책을 HTTP 응답 헤더로 적용하려면 저장소 루트에 <code>vercel.json</code>을 추가하세요.</p>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" id="downloadVercelJsonBtn" class="btn btn-outline btn-sm">vercel.json 다운로드</button>
+            <button type="button" id="pushVercelJsonGithubBtn" class="btn btn-sm">GitHub에 vercel.json 커밋</button>
+          </div>
+          <p id="vercelJsonStatusMsg" style="font-size:0.74rem; color:#555555; margin-top:0.45rem;"></p>
+        </div>
+      </div>
+
+      <div class="admin-panel-box" id="adminProductCreator">
+        <h3 class="sub-heading" style="margin-top:0;">상품 및 사이즈 등록 / 이미지 자동 적용</h3>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label for="adminProdBrand">브랜드</label>
+            <select id="adminProdBrand">
+              <option value="STONE ISLAND">STONE ISLAND</option>
+              <option value="BAPE" selected>BAPE</option>
+              <option value="POLO RALPH LAUREN">POLO RALPH LAUREN</option>
+              <option value="CHROME HEARTS">CHROME HEARTS</option>
+              <option value="C.P COMPANY">C.P COMPANY</option>
+              <option value="SUPREME">SUPREME</option>
+              <option value="THOM BROWNE">THOM BROWNE</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="adminProdPrice">가격 (원)</label>
+            <input type="number" id="adminProdPrice" min="0" step="1000" placeholder="150000">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="adminProdName">상품명</label>
+          <input type="text" id="adminProdName" placeholder="예: BAPE ABC Camo Reversible Shark Full Zip Hoodie Green">
+        </div>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label for="adminProdCategory">상품 유형 (CATEGORY)</label>
+            <select id="adminProdCategory">
+              <option value="ACCESSORIES">ACCESSORIES</option>
+              <option value="HOODIES" selected>HOODIES</option>
+              <option value="T-SHIRTS">T-SHIRTS</option>
+              <option value="LONGSLEEVES">LONGSLEEVES</option>
+              <option value="SHORTS">SHORTS</option>
+              <option value="SOCKS">SOCKS</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="adminProdSizes">사이즈 목록 (쉼표로 구분, 예: S, M, L, XL)</label>
+            <input type="text" id="adminProdSizes" value="S, M, L, XL">
+          </div>
+        </div>
+        <div class="admin-grid-2">
+          <div class="form-group">
+            <label for="adminProdImageFile">이미지 파일 선택 (자동 적용)</label>
+            <input type="file" id="adminProdImageFile" accept="image/*">
+            <div class="admin-img-preview" id="adminImgPreview">미리보기</div>
+          </div>
+          <div class="form-group">
+            <label for="adminProdImagePath">이미지 경로 (자동 채움 또는 직접 입력)</label>
+            <input type="text" id="adminProdImagePath" placeholder="예: brands/bape/bape-green.jpg">
+          </div>
+        </div>
+        <button type="button" id="addAdminProductBtn" class="btn">상품 및 사이즈별 항목 추가</button>
+
+        <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid #e5e5e5;">
+          <h4 style="font-size:0.8rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.65rem;">GitHub 저장소 바로 반영 (brands/&lt;brand&gt;/products.js &amp; 이미지)</h4>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="ghOwner">GitHub Owner (유저/조직)</label>
+              <input type="text" id="ghOwner" value="leeyungeon" placeholder="예: leeyungeon">
+            </div>
+            <div class="form-group">
+              <label for="ghRepo">GitHub Repository</label>
+              <input type="text" id="ghRepo" value="vintagecore" placeholder="예: vintagecore">
+            </div>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="ghBranch">Branch</label>
+              <input type="text" id="ghBranch" value="main" placeholder="main">
+            </div>
+            <div class="form-group">
+              <label for="ghToken">GitHub Personal Access Token (Contents RW)</label>
+              <input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_... 또는 ghp_... (브라우저에만 임시 저장)">
+            </div>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+            <button type="button" id="pushBrandJsGithubBtn" class="btn btn-sm">GitHub에 products.js 커밋</button>
+            <button type="button" id="pushImageGithubBtn" class="btn btn-outline btn-sm">선택 이미지 GitHub 업로드</button>
+          </div>
+          <p id="ghStatusMsg" style="font-size:0.75rem; color:#555555; margin-bottom:0.75rem;"></p>
+
+          <label for="adminBrandJsOutput" style="display:block; font-size:0.74rem; font-weight:700; text-transform:uppercase; margin-bottom:0.35rem;">브랜드 products.js 출력 (복사/다운로드)</label>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <button type="button" id="copyBrandJsBtn" class="btn btn-outline btn-sm">products.js 복사</button>
+            <button type="button" id="downloadBrandJsBtn" class="btn btn-outline btn-sm">products.js 다운로드</button>
+          </div>
+          <textarea id="adminBrandJsOutput" class="admin-code-box" readonly></textarea>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">상품 및 사이즈별 품절 관리</h3>
+      <div id="adminStockList">불러오는 중...</div>
+
+      <h3 class="sub-heading">주문 내역 관리</h3>
+      <div id="adminOrdersList">불러오는 중...</div>
+    `;
+
+    function teardownAdminPanel() {
+      const adminSec = document.getElementById('admin');
+      if (adminSec) {
+        adminSec.innerHTML = '';
+        adminSec.classList.remove('active');
+        adminSec.dataset.mounted = 'false';
+        adminSec.setAttribute('aria-hidden', 'true');
+      }
+      editingGroupKey = null;
+      editingVariantId = null;
+    }
+
+    function ensureAdminGate() {
+      if (!currentUser || !adminProfile) {
+        teardownAdminPanel();
+        const adminNavBtn = document.getElementById('adminNavBtn');
+        if (adminNavBtn) adminNavBtn.style.display = 'none';
+        return false;
+      }
+      return true;
+    }
+
+    function bindAdminPanelControls() {
+      const adminProdImgFile = document.getElementById('adminProdImageFile');
+      if (adminProdImgFile) adminProdImgFile.addEventListener('change', handleAdminImageFileChange);
+
+      const addAdminProdBtn = document.getElementById('addAdminProductBtn');
+      if (addAdminProdBtn) addAdminProdBtn.addEventListener('click', addAdminProductEntries);
+      const copyBrandJsBtn = document.getElementById('copyBrandJsBtn');
+      if (copyBrandJsBtn) copyBrandJsBtn.addEventListener('click', copyBrandJsCode);
+      const downloadBrandJsBtn = document.getElementById('downloadBrandJsBtn');
+      if (downloadBrandJsBtn) downloadBrandJsBtn.addEventListener('click', downloadBrandJsCode);
+      const pushBrandJsGithubBtn = document.getElementById('pushBrandJsGithubBtn');
+      if (pushBrandJsGithubBtn) pushBrandJsGithubBtn.addEventListener('click', pushBrandJsToGithub);
+      const pushImageGithubBtn = document.getElementById('pushImageGithubBtn');
+      if (pushImageGithubBtn) pushImageGithubBtn.addEventListener('click', pushSelectedImageToGithub);
+      const addBrandSyncBtn = document.getElementById('addBrandAndSyncIndexBtn');
+      if (addBrandSyncBtn) addBrandSyncBtn.addEventListener('click', addBrandAndSyncIndex);
+
+      const dlVercelJsonBtn = document.getElementById("downloadVercelJsonBtn");
+      if (dlVercelJsonBtn) dlVercelJsonBtn.addEventListener("click", downloadVercelJsonFile);
+      const pushVercelJsonBtn = document.getElementById("pushVercelJsonGithubBtn");
+      if (pushVercelJsonBtn) pushVercelJsonBtn.addEventListener("click", pushVercelJsonToGithub);
+
+      const dlIndexBtn = document.getElementById('downloadUpdatedIndexBtn');
+      if (dlIndexBtn) dlIndexBtn.addEventListener('click', downloadUpdatedIndexHtml);
+      const refreshAdminBtn = document.getElementById('refreshAdminBtn');
+      if (refreshAdminBtn) refreshAdminBtn.addEventListener('click', refreshAdminAll);
+
+      loadGhConfig();
+      renderBrandAndSubtypeControls();
+      syncBrandJsPreview(document.getElementById('adminProdBrand')?.value);
+    }
+
+    function mountAdminPanelMarkup() {
+      if (!ensureAdminGate()) return false;
+      const adminSec = document.getElementById('admin');
+      if (!adminSec) return false;
+      if (adminSec.dataset.mounted === 'true') {
+        adminSec.setAttribute('aria-hidden', 'false');
+        return true;
+      }
+      adminSec.innerHTML = ADMIN_PANEL_MARKUP;
+      adminSec.dataset.mounted = 'true';
+      adminSec.setAttribute('aria-hidden', 'false');
+      bindAdminPanelControls();
+      return true;
+    }
 
     function bindAllEvents() {
       const noticeOverlayEl = document.getElementById('noticeOverlay');
@@ -4178,36 +4259,10 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       const backToCartBtn = document.getElementById('backToCartBtn');
       if (backToCartBtn) backToCartBtn.addEventListener('click', () => window.showSection('cart'));
 
-      const adminProdImgFile = document.getElementById('adminProdImageFile');
-      if (adminProdImgFile) adminProdImgFile.addEventListener('change', window.handleAdminImageFileChange);
-      const adminProdBrandSel = document.getElementById('adminProdBrand');
-      if (adminProdBrandSel) adminProdBrandSel.addEventListener('change', (e) => {
-        syncBrandJsPreview(e.target.value);
-        const pathEl = document.getElementById('adminProdImagePath');
-        if (pathEl && pendingUploadedFileName) {
-          pathEl.value = `brands/${brandToFolderSlug(e.target.value)}/${pendingUploadedFileName}`;
-        }
-      });
-      const addAdminProdBtn = document.getElementById('addAdminProductBtn');
-      if (addAdminProdBtn) addAdminProdBtn.addEventListener('click', window.addAdminProductEntries);
-      const copyBrandJsBtn = document.getElementById('copyBrandJsBtn');
-      if (copyBrandJsBtn) copyBrandJsBtn.addEventListener('click', window.copyBrandJsCode);
-      const downloadBrandJsBtn = document.getElementById('downloadBrandJsBtn');
-      if (downloadBrandJsBtn) downloadBrandJsBtn.addEventListener('click', window.downloadBrandJsCode);
-      const pushBrandJsGithubBtn = document.getElementById('pushBrandJsGithubBtn');
-      if (pushBrandJsGithubBtn) pushBrandJsGithubBtn.addEventListener('click', window.pushBrandJsToGithub);
-      const pushImageGithubBtn = document.getElementById('pushImageGithubBtn');
-      if (pushImageGithubBtn) pushImageGithubBtn.addEventListener('click', window.pushSelectedImageToGithub);
-      const addBrandSyncBtn = document.getElementById('addBrandAndSyncIndexBtn');
-      if (addBrandSyncBtn) addBrandSyncBtn.addEventListener('click', window.addBrandAndSyncIndex);
 
-      const dlVercelJsonBtn = document.getElementById("downloadVercelJsonBtn");
-      if (dlVercelJsonBtn) dlVercelJsonBtn.addEventListener("click", window.downloadVercelJsonFile);
-      const pushVercelJsonBtn = document.getElementById("pushVercelJsonGithubBtn");
-      if (pushVercelJsonBtn) pushVercelJsonBtn.addEventListener("click", window.pushVercelJsonToGithub);
 
-      const dlIndexBtn = document.getElementById('downloadUpdatedIndexBtn');
-      if (dlIndexBtn) dlIndexBtn.addEventListener('click', window.downloadUpdatedIndexHtml);
+
+
       const closePolicyBtn = document.getElementById('closePolicyModalBtn');
       if (closePolicyBtn) closePolicyBtn.addEventListener('click', window.closePolicyModal);
       const policyOverlay = document.getElementById('policyModalOverlay');
@@ -4219,8 +4274,6 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       document.querySelectorAll('[data-policy]').forEach(btn => {
         btn.addEventListener('click', () => window.openPolicyModal(btn.dataset.policy));
       });
-      const refreshAdminBtn = document.getElementById('refreshAdminBtn');
-      if (refreshAdminBtn) refreshAdminBtn.addEventListener('click', window.refreshAdminAll);
 
       document.addEventListener('click', (e) => {
         const card = e.target.closest('.product-card[data-group-idx]');
@@ -4235,38 +4288,39 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
         }
         const soldoutBtn = e.target.closest('.toggle-soldout-btn[data-product-id]');
         if (soldoutBtn) {
+          if (!ensureAdminGate()) return;
           const nextVal = soldoutBtn.dataset.nextSoldout === 'true';
-          window.toggleSizeSoldOut(soldoutBtn.dataset.productId, nextVal);
+          toggleSizeSoldOut(soldoutBtn.dataset.productId, nextVal);
           return;
         }
         const editGroupBtn = e.target.closest('.edit-group-btn[data-group-idx]');
         if (editGroupBtn) {
-          window.startGroupEdit(Number(editGroupBtn.dataset.groupIdx));
+          if (!ensureAdminGate()) return; startGroupEdit(Number(editGroupBtn.dataset.groupIdx));
           return;
         }
         const saveGroupBtn = e.target.closest('.save-group-edit-btn[data-group-idx]');
         if (saveGroupBtn) {
-          window.saveGroupEdit(Number(saveGroupBtn.dataset.groupIdx));
+          if (!ensureAdminGate()) return; saveGroupEdit(Number(saveGroupBtn.dataset.groupIdx));
           return;
         }
         const deleteGroupBtn = e.target.closest('.delete-group-btn[data-group-idx]');
         if (deleteGroupBtn) {
-          window.deleteGroupProduct(Number(deleteGroupBtn.dataset.groupIdx));
+          if (!ensureAdminGate()) return; deleteGroupProduct(Number(deleteGroupBtn.dataset.groupIdx));
           return;
         }
         const editVarBtn = e.target.closest('.edit-variant-btn[data-product-id]');
         if (editVarBtn) {
-          window.startVariantEdit(editVarBtn.dataset.productId);
+          if (!ensureAdminGate()) return; startVariantEdit(editVarBtn.dataset.productId);
           return;
         }
         const saveVarBtn = e.target.closest('.save-variant-edit-btn[data-product-id]');
         if (saveVarBtn) {
-          window.saveVariantEdit(saveVarBtn.dataset.productId);
+          if (!ensureAdminGate()) return; saveVariantEdit(saveVarBtn.dataset.productId);
           return;
         }
         const deleteVarBtn = e.target.closest('.delete-variant-btn[data-product-id]');
         if (deleteVarBtn) {
-          window.deleteVariantProduct(
+          if (!ensureAdminGate()) return; deleteVariantProduct(
             deleteVarBtn.dataset.productId,
             deleteVarBtn.dataset.productName || '',
             deleteVarBtn.dataset.productSize || ''
@@ -4275,12 +4329,12 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
         }
         const delBrandBtn = e.target.closest('.delete-brand-btn[data-brand-name]');
         if (delBrandBtn) {
-          window.deleteBrandAndSyncIndex(delBrandBtn.dataset.brandName);
+          if (!ensureAdminGate()) return; deleteBrandAndSyncIndex(delBrandBtn.dataset.brandName);
           return;
         }
         const cancelEditBtn = e.target.closest('.cancel-edit-btn');
         if (cancelEditBtn) {
-          window.cancelAdminEdit();
+          if (!ensureAdminGate()) return; cancelAdminEdit();
         }
       });
 
@@ -4295,7 +4349,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       document.addEventListener('change', (e) => {
         const sel = e.target.closest('.admin-order-status-select[data-order-id]');
         if (sel) {
-          window.updateOrderStatus(sel.dataset.orderId, sel.value);
+          if (!ensureAdminGate()) return; updateOrderStatus(sel.dataset.orderId, sel.value);
         }
       });
     }
