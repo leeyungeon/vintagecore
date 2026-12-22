@@ -63,6 +63,9 @@
       color: #000000;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
     /* Top Bar: Left Product Category Trigger / Center Brand / Right Account & Bag */
@@ -310,9 +313,11 @@
 
     /* Container & Sections */
     .container {
+      width: 100%;
       max-width: 100%;
       margin: 0 auto;
       padding: 0 0 4.5rem;
+      flex: 1 0 auto;
     }
     .section {
       display: none;
@@ -1104,7 +1109,8 @@
       background: #000000;
       color: #ffffff;
       padding: 3.5rem 2rem 3rem;
-      margin-top: 2rem;
+      margin-top: auto;
+      flex-shrink: 0;
     }
     .footer-inner {
       max-width: 1380px;
