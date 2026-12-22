@@ -4504,33 +4504,46 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
           });
           if (authErr) {
             safeConsoleError('AUTH_METADATA_UPDATE', authErr);
-          } else if (authUpd?.user) {
+            if (statusEl) statusEl.innerText = `저장 실패: ${authErr.message}`;
+            return alert(`계정 메타데이터 저장 실패: ${authErr.message}`);
+          }
+          if (authUpd?.user) {
             currentUser = authUpd.user;
           }
 
-          const { data: profData, error: profErr } = await supabase
-            .from('profiles')
-            .upsert({
-              user_id: currentUser.id,
-              email: currentUser.email || '',
-              name: nextName,
-              phone: nextPhone,
-              address: nextAddress,
-              refund_account: nextRefund,
-              customs_id: nextCustoms,
-              updated_at: new Date().toISOString()
-            }, { onConflict: 'user_id' })
-            .select('*')
-            .maybeSingle();
+          let profSaved = false;
+          let profErrMsg = '';
+          try {
+            const { data: profData, error: profErr } = await supabase
+              .from('profiles')
+              .upsert({
+                user_id: currentUser.id,
+                email: currentUser.email || '',
+                name: nextName,
+                phone: nextPhone,
+                address: nextAddress,
+                refund_account: nextRefund,
+                customs_id: nextCustoms,
+                updated_at: new Date().toISOString()
+              }, { onConflict: 'user_id' })
+              .select('*')
+              .maybeSingle();
 
-          if (profErr) {
-            if (statusEl) statusEl.innerText = `저장 실패: ${profErr.message}`;
-            return alert(`프로필 저장 실패: ${profErr.message}`);
+            if (!profErr) {
+              profSaved = true;
+              if (profData) {
+                currentUserProfile = profData;
+              }
+            } else {
+              profErrMsg = profErr.message;
+              safeConsoleError('PROFILE_UPSERT_DENIED', profErr);
+            }
+          } catch (eProf) {
+            profErrMsg = eProf?.message || String(eProf);
+            safeConsoleError('PROFILE_UPSERT_EXCEPTION', eProf);
           }
 
-          if (profData) {
-            currentUserProfile = profData;
-          } else {
+          if (!profSaved) {
             currentUserProfile = {
               user_id: currentUser.id,
               email: currentUser.email || '',
@@ -4543,10 +4556,17 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
           }
 
           updateUserUI();
-          if (statusEl) {
-            statusEl.innerText = `저장 완료 — 통관고유번호: ${nextCustoms}`;
+          if (profSaved) {
+            if (statusEl) {
+              statusEl.innerText = `저장 완료 (계정 + profiles 반영) — 통관고유번호: ${nextCustoms}`;
+            }
+            alert('프로필 및 개인통관고유부호가 저장되었습니다.');
+          } else {
+            if (statusEl) {
+              statusEl.innerText = `계정 메타데이터 저장 완료 (profiles 테이블 권한 대기: ${profErrMsg || 'permission denied'}) — 통관고유번호: ${nextCustoms}`;
+            }
+            alert(`계정 정보에 저장되었습니다. (참고: Supabase profiles 테이블 RLS 권한이 없어 DB 테이블 직접 기록은 건너뛰었습니다 — 통관고유번호: ${nextCustoms})`);
           }
-          alert('프로필 및 개인통관고유부호가 저장되었습니다.');
         });
       }
 
