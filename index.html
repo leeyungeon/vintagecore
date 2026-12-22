@@ -668,28 +668,521 @@
       border-color: #000000;
     }
 
-    /* Cart & Bank Box */
-    .cart-item {
-      display: flex;
-      justify-content: space-between;
+    /* Cart & Bank Box (Editorial Cart Layout) */
+    #cart {
+      max-width: 1380px;
+      padding-top: 2.2rem;
+    }
+    .cart-top-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      padding: 1rem 0;
+      margin-bottom: 2.2rem;
+      gap: 0.75rem;
+    }
+    .cart-continue-btn {
+      grid-column: 1;
+      justify-self: start;
+      background: transparent;
+      border: none;
+      color: #111111;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      padding: 0.25rem 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: opacity 0.2s ease;
+    }
+    .cart-continue-btn:hover {
+      opacity: 0.65;
+    }
+    .cart-page-title {
+      grid-column: 2;
+      justify-self: center;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #000000;
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+    .cart-page-title::after {
+      display: none;
+    }
+    .cart-item-count {
+      grid-column: 3;
+      justify-self: end;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #111111;
+      white-space: nowrap;
+    }
+    .cart-items-wrap {
+      border-top: 1px solid #e5e5e5;
+    }
+    .cart-empty-box {
+      text-align: center;
+      padding: 4.5rem 1rem;
+      border-bottom: 1px solid #e5e5e5;
+      color: #555555;
+      font-size: 0.85rem;
+    }
+    .cart-item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 140px minmax(200px, 1.4fr) auto minmax(110px, 0.8fr);
+      align-items: center;
+      gap: 1.6rem;
+      padding: 1.6rem 2rem 1.6rem 0;
       border-bottom: 1px solid #e5e5e5;
       font-size: 0.84rem;
     }
-    .cart-item button {
+    .cart-item-thumb {
+      width: 140px;
+      aspect-ratio: 1 / 1;
       background: #ffffff;
-      border: 1px solid #000000;
-      color: #000000;
-      padding: 0.3rem 0.7rem !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
       font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      border-radius: 0;
+      color: #888888;
+      letter-spacing: 0.08em;
     }
-    .cart-item button:hover {
+    .cart-item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .cart-item-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+      text-align: left;
+    }
+    .cart-item-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+    .cart-item-sub {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #222222;
+      line-height: 1.35;
+    }
+    .cart-item-unit-price {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #000000;
+      margin-top: 0.1rem;
+    }
+    .cart-qty-control {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      height: 36px;
+      justify-self: center;
+    }
+    .cart-qty-btn {
+      width: 34px;
+      height: 100%;
+      background: #ffffff !important;
+      color: #000000 !important;
+      border: none !important;
+      padding: 0 !important;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+    .cart-qty-btn:hover {
+      background: #f5f5f5 !important;
+      color: #000000 !important;
+    }
+    .cart-qty-val {
+      min-width: 36px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #000000;
+      user-select: none;
+    }
+    .cart-item-line-total {
+      justify-self: end;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #000000;
+      white-space: nowrap;
+    }
+    .cart-remove-btn {
+      position: absolute;
+      top: 1.35rem;
+      right: 0;
+      width: 24px;
+      height: 24px;
+      background: transparent !important;
+      border: none !important;
+      color: #222222 !important;
+      padding: 0 !important;
+      font-size: 0.85rem;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s ease;
+    }
+    .cart-remove-btn:hover {
+      opacity: 0.55;
+      background: transparent !important;
+      color: #000000 !important;
+    }
+    .cart-summary-area {
+      max-width: 720px;
+      margin-top: 2.2rem;
+    }
+    .cart-summary-rows {
+      border-bottom: 1px solid #d9d9d9;
+      padding-bottom: 1.1rem;
+      margin-bottom: 1.1rem;
+    }
+    .cart-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #000000;
+      padding: 0.35rem 0;
+    }
+    .cart-summary-row .muted-val {
+      font-weight: 500;
+      color: #333333;
+    }
+    .cart-summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #000000;
+      margin-bottom: 1.35rem;
+    }
+    .cart-checkout-btn {
+      width: 100%;
+      height: 46px;
       background: #000000;
       color: #ffffff;
+      border: 1px solid #000000;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      margin-top: 0;
+    }
+    .cart-checkout-btn:hover:not(:disabled) {
+      background: #222222;
+      border-color: #222222;
+    }
+    .cart-checkout-btn:disabled {
+      background: #d4d4d4;
+      border-color: #d4d4d4;
+      color: #777777;
+      cursor: not-allowed;
+    }
+    @media (max-width: 720px) {
+      .cart-top-bar {
+        margin-bottom: 1.4rem;
+      }
+      .cart-item {
+        grid-template-columns: 88px 1fr;
+        gap: 0.75rem 1rem;
+        padding: 1.2rem 1.6rem 1.2rem 0;
+      }
+      .cart-item-thumb {
+        width: 88px;
+        grid-row: span 2;
+        align-self: start;
+      }
+      .cart-qty-control {
+        justify-self: start;
+        height: 32px;
+      }
+      .cart-qty-btn {
+        width: 30px;
+      }
+      .cart-item-line-total {
+        justify-self: end;
+        align-self: center;
+      }
+      .cart-summary-area {
+        max-width: 100%;
+      }
+    }
+
+    /* Slide-over Cart Drawer (1st & 3rd Reference Images) */
+    .cart-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      z-index: 9970;
+      opacity: 1;
+      transition: opacity 0.22s ease;
+    }
+    .cart-drawer-backdrop.hidden {
+      display: none;
+    }
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 520px;
+      max-width: 100vw;
+      height: 100vh;
+      background: #ffffff;
+      color: #000000;
+      z-index: 9980;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.22);
+      transform: translateX(0);
+      transition: transform 0.25s ease;
+    }
+    .cart-drawer.hidden {
+      display: none;
+    }
+    .cart-drawer-header {
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      align-items: center;
+      padding: 1.05rem 1.35rem;
+      border-bottom: 1px solid #e5e5e5;
+      flex-shrink: 0;
+    }
+    .cart-drawer-close {
+      width: 32px;
+      height: 32px;
+      background: transparent;
+      border: none;
+      color: #000000;
+      font-size: 1.15rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      justify-self: start;
+    }
+    .cart-drawer-close:hover {
+      opacity: 0.6;
+    }
+    .cart-drawer-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-align: center;
+      color: #000000;
+    }
+    .cart-drawer-count {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #000000;
+      white-space: nowrap;
+      justify-self: end;
+    }
+    .cart-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .cart-drawer-empty {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1.5rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #000000;
+      text-align: center;
+    }
+    .cart-drawer-item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 96px 1fr auto;
+      align-items: center;
+      gap: 0.9rem 1.1rem;
+      padding: 1.25rem 1.35rem;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .cart-drawer-thumb {
+      width: 96px;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-size: 0.65rem;
+      color: #888888;
+    }
+    .cart-drawer-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .cart-drawer-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      padding-right: 1.2rem;
+      text-align: left;
+    }
+    .cart-drawer-item-title {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+    .cart-drawer-item-sub {
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: #222222;
+      line-height: 1.35;
+    }
+    .cart-drawer-item-price {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #000000;
+      margin-top: 0.08rem;
+    }
+    .cart-drawer-remove {
+      position: absolute;
+      top: 1.05rem;
+      right: 1.35rem;
+      width: 22px;
+      height: 22px;
+      background: transparent;
+      border: none;
+      color: #111111;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cart-drawer-remove:hover {
+      opacity: 0.55;
+    }
+    .cart-drawer-qty {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      height: 36px;
+      justify-self: end;
+      align-self: center;
+      margin-top: 0.75rem;
+    }
+    .cart-drawer-qty-btn {
+      width: 34px;
+      height: 100%;
+      background: #ffffff;
+      border: none;
+      color: #000000;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cart-drawer-qty-btn:hover {
+      background: #f5f5f5;
+    }
+    .cart-drawer-qty-val {
+      min-width: 36px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #000000;
+    }
+    .cart-drawer-footer {
+      padding: 1.15rem 1.35rem 1.4rem;
+      border-top: 1px solid #e5e5e5;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .cart-drawer-rows {
+      padding-bottom: 0.85rem;
+      margin-bottom: 0.85rem;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .cart-drawer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #000000;
+      padding: 0.25rem 0;
+    }
+    .cart-drawer-row .muted-val {
+      font-weight: 500;
+      color: #333333;
+    }
+    .cart-drawer-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #000000;
+      margin-bottom: 1rem;
+    }
+    .cart-drawer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .cart-drawer-btn {
+      width: 100%;
+      height: 44px;
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid #000000;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .cart-drawer-btn:hover:not(:disabled) {
+      background: #222222;
+      border-color: #222222;
+    }
+    .cart-drawer-btn:disabled {
+      background: #d4d4d4;
+      border-color: #d4d4d4;
+      color: #777777;
+      cursor: not-allowed;
     }
     .bank-box {
       background: #f7f7f7;
@@ -979,6 +1472,37 @@
     </div>
   </div>
 
+  <!-- 슬라이드오버 카트 드로어 -->
+  <div id="cartDrawerBackdrop" class="cart-drawer-backdrop hidden" onclick="closeCartDrawer()"></div>
+  <aside id="cartDrawer" class="cart-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
+    <div class="cart-drawer-header">
+      <button type="button" class="cart-drawer-close" onclick="closeCartDrawer()" aria-label="카트 닫기">✕</button>
+      <div id="cartDrawerTitle" class="cart-drawer-title">카트</div>
+      <span id="cartDrawerCount" class="cart-drawer-count">품목(들)</span>
+    </div>
+    <div id="cartDrawerBody" class="cart-drawer-body"></div>
+    <div id="cartDrawerFooter" class="cart-drawer-footer" style="display:none;">
+      <div class="cart-drawer-rows">
+        <div class="cart-drawer-row">
+          <span>소계</span>
+          <span id="cartDrawerSubtotal">₩0</span>
+        </div>
+        <div class="cart-drawer-row">
+          <span>배송</span>
+          <span class="muted-val">결제 시 계산됨</span>
+        </div>
+      </div>
+      <div class="cart-drawer-total">
+        <span>총</span>
+        <span id="cartDrawerTotal">₩0</span>
+      </div>
+      <div class="cart-drawer-actions">
+        <button type="button" class="cart-drawer-btn" onclick="openFullCartPage()">장바구니보기</button>
+        <button type="button" class="cart-drawer-btn" onclick="checkoutFromDrawer()">구매하기</button>
+      </div>
+    </div>
+  </aside>
+
   <!-- 왼쪽 카테고리 탭 오픈 시 오른쪽 사이트 영역 음영 오버레이 -->
   <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
 
@@ -1008,7 +1532,7 @@
     <nav>
       <span id="userStatus" class="user-badge"></span>
       <button onclick="openNotice()">공지보기</button>
-      <button onclick="showSection('cart')">장바구니 (<span id="cartCount">0</span>)</button>
+      <button type="button" onclick="openCartDrawer()">카트 (<span id="cartCount">0</span>)</button>
       <button id="myOrdersNavBtn" style="display:none;" onclick="openMyOrders()">내 주문</button>
       <button id="authBtn" onclick="showSection('signup')">회원가입</button>
       <button id="loginOpenBtn" onclick="showSection('login')">로그인</button>
@@ -1116,12 +1640,31 @@
 
     <!-- 4. 장바구니 -->
     <section id="cart" class="section">
-      <h2>장바구니</h2>
-      <div id="cartItems">장바구니가 비어 있습니다.</div>
-      <div style="text-align: right; margin-top: 1.5rem; font-size: 1.2rem; font-weight: bold;">
-        총 결제금액: <span id="cartTotal">0</span>원
+      <div class="cart-top-bar">
+        <button type="button" class="cart-continue-btn" onclick="goHome()">‹ 계속 쇼핑하기</button>
+        <h1 class="cart-page-title">카트</h1>
+        <span class="cart-item-count" id="cartPageCount">0 품목(들)</span>
       </div>
-      <button class="btn" onclick="goToCheckout()">무통장입금 결제하기</button>
+      <div id="cartItems" class="cart-items-wrap">
+        <div class="cart-empty-box">장바구니가 비어 있습니다.</div>
+      </div>
+      <div class="cart-summary-area">
+        <div class="cart-summary-rows">
+          <div class="cart-summary-row">
+            <span>소계</span>
+            <span id="cartSubtotal">₩0</span>
+          </div>
+          <div class="cart-summary-row">
+            <span>배송</span>
+            <span class="muted-val">결제 시 계산됨</span>
+          </div>
+        </div>
+        <div class="cart-summary-total">
+          <span>총</span>
+          <span id="cartTotal">₩0</span>
+        </div>
+        <button type="button" id="cartCheckoutBtn" class="cart-checkout-btn" onclick="goToCheckout()">구매하기</button>
+      </div>
     </section>
 
     <!-- 5. 결제 -->
@@ -1902,19 +2445,27 @@
         syncOpenSizeModal();
         return alert('해당 사이즈는 품절되어 선택할 수 없습니다.');
       }
-      cart.push({
-        id: selectedSizeOption.id,
-        name: selectedSizeOption.name,
-        price: selectedSizeOption.price,
-        size: selectedSizeOption.size,
-        img: selectedSizeOption.img
-      });
+      const existingIdx = cart.findIndex(
+        c => String(c.id) === String(selectedSizeOption.id) && String(c.size) === String(selectedSizeOption.size)
+      );
+      if (existingIdx >= 0) {
+        cart[existingIdx].qty = Math.max(1, Number(cart[existingIdx].qty || 1)) + 1;
+      } else {
+        cart.push({
+          id: selectedSizeOption.id,
+          name: selectedSizeOption.name,
+          price: Number(selectedSizeOption.price || 0),
+          size: selectedSizeOption.size,
+          img: selectedSizeOption.img,
+          qty: 1
+        });
+      }
       localStorage.setItem('vc_cart', JSON.stringify(cart));
       renderCart();
       const addedName = selectedSizeOption.name;
       const addedSize = selectedSizeOption.size;
       window.closeSizeModal();
-      alert(`${addedName} (${addedSize})이(가) 장바구니에 담겼습니다.`);
+      window.openCartDrawer();
     };
 
     window.closeSizeModal = function() {
@@ -1929,28 +2480,163 @@
       }
     };
 
+    window.updateCartQty = function(index, delta) {
+      if (!cart[index]) return;
+      const currentQty = Math.max(1, Number(cart[index].qty || 1));
+      const nextQty = currentQty + delta;
+      if (nextQty <= 0) {
+        cart.splice(index, 1);
+      } else {
+        cart[index].qty = nextQty;
+      }
+      localStorage.setItem('vc_cart', JSON.stringify(cart));
+      renderCart();
+    };
+
     window.removeFromCart = function(index) {
       cart.splice(index, 1);
       localStorage.setItem('vc_cart', JSON.stringify(cart));
       renderCart();
     };
 
+    function getCartItemCount() {
+      return cart.reduce((sum, item) => sum + Math.max(1, Number(item.qty || 1)), 0);
+    }
+
+    function getCartSubtotal() {
+      return cart.reduce((sum, item) => sum + (Number(item.price || 0) * Math.max(1, Number(item.qty || 1))), 0);
+    }
+
+    window.openCartDrawer = function() {
+      window.closeCategoryDrawer();
+      renderCart();
+      const drawer = document.getElementById('cartDrawer');
+      const backdrop = document.getElementById('cartDrawerBackdrop');
+      if (drawer) drawer.classList.remove('hidden');
+      if (backdrop) backdrop.classList.remove('hidden');
+    };
+
+    window.closeCartDrawer = function() {
+      const drawer = document.getElementById('cartDrawer');
+      const backdrop = document.getElementById('cartDrawerBackdrop');
+      if (drawer) drawer.classList.add('hidden');
+      if (backdrop) backdrop.classList.add('hidden');
+    };
+
+    window.openFullCartPage = async function() {
+      window.closeCartDrawer();
+      await window.showSection('cart');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.checkoutFromDrawer = async function() {
+      window.closeCartDrawer();
+      await window.goToCheckout();
+    };
+
     function renderCart() {
-      document.getElementById('cartCount').innerText = cart.length;
+      const totalCount = getCartItemCount();
+      const subtotal = getCartSubtotal();
+      const formattedTotal = `₩${subtotal.toLocaleString()}`;
+
+      document.getElementById('cartCount').innerText = totalCount;
+      const pageCountEl = document.getElementById('cartPageCount');
+      if (pageCountEl) pageCountEl.innerText = `${totalCount} 품목(들)`;
+
+      const drawerCountEl = document.getElementById('cartDrawerCount');
+      if (drawerCountEl) {
+        drawerCountEl.innerText = totalCount > 0 ? `${totalCount} 품목(들)` : '품목(들)';
+      }
+
       const container = document.getElementById('cartItems');
+      const subtotalEl = document.getElementById('cartSubtotal');
+      const totalEl = document.getElementById('cartTotal');
+      const checkoutBtn = document.getElementById('cartCheckoutBtn');
+
+      const drawerBody = document.getElementById('cartDrawerBody');
+      const drawerFooter = document.getElementById('cartDrawerFooter');
+      const drawerSubtotalEl = document.getElementById('cartDrawerSubtotal');
+      const drawerTotalEl = document.getElementById('cartDrawerTotal');
+
       if (cart.length === 0) {
-        container.innerHTML = '장바구니가 비어 있습니다.';
-        document.getElementById('cartTotal').innerText = '0';
+        container.innerHTML = '<div class="cart-empty-box">현재 장바구니가 비어 있습니다.</div>';
+        if (subtotalEl) subtotalEl.innerText = '₩0';
+        totalEl.innerText = '₩0';
+        if (checkoutBtn) checkoutBtn.disabled = true;
+
+        if (drawerBody) {
+          drawerBody.innerHTML = '<div class="cart-drawer-empty">현재 장바구니가 비어 있습니다.</div>';
+        }
+        if (drawerFooter) {
+          drawerFooter.style.display = 'none';
+        }
         return;
       }
-      const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
-      container.innerHTML = cart.map((item, idx) => `
-        <div class="cart-item">
-          <span>${escapeHtml(item.name)} (${escapeHtml(item.size)}) - ${Number(item.price).toLocaleString()}원</span>
-          <button onclick="removeFromCart(${idx})" style="padding:0.2rem 0.5rem; cursor:pointer;">삭제</button>
-        </div>
-      `).join('');
-      document.getElementById('cartTotal').innerText = total.toLocaleString();
+
+      if (checkoutBtn) checkoutBtn.disabled = false;
+
+      container.innerHTML = cart.map((item, idx) => {
+        const qty = Math.max(1, Number(item.qty || 1));
+        const unitPrice = Number(item.price || 0);
+        const lineTotal = unitPrice * qty;
+        const safeImg = sanitizeUrl(item.img);
+        const safeName = escapeHtml(item.name);
+        return `
+          <div class="cart-item">
+            <div class="cart-item-thumb">
+              ${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" decoding="async">` : 'VINTAGECORE'}
+            </div>
+            <div class="cart-item-meta">
+              <div class="cart-item-title">${safeName}</div>
+              <div class="cart-item-sub">Size: ${escapeHtml(item.size)}</div>
+              <div class="cart-item-unit-price">₩${unitPrice.toLocaleString()}</div>
+            </div>
+            <div class="cart-qty-control" aria-label="수량 조절">
+              <button type="button" class="cart-qty-btn" onclick="updateCartQty(${idx}, -1)" aria-label="수량 감소">-</button>
+              <span class="cart-qty-val">${qty}</span>
+              <button type="button" class="cart-qty-btn" onclick="updateCartQty(${idx}, 1)" aria-label="수량 증가">+</button>
+            </div>
+            <div class="cart-item-line-total">₩${lineTotal.toLocaleString()}</div>
+            <button type="button" class="cart-remove-btn" onclick="removeFromCart(${idx})" aria-label="상품 삭제">✕</button>
+          </div>
+        `;
+      }).join('');
+
+      if (subtotalEl) subtotalEl.innerText = formattedTotal;
+      totalEl.innerText = formattedTotal;
+
+      if (drawerBody) {
+        drawerBody.innerHTML = cart.map((item, idx) => {
+          const qty = Math.max(1, Number(item.qty || 1));
+          const unitPrice = Number(item.price || 0);
+          const safeImg = sanitizeUrl(item.img);
+          const safeName = escapeHtml(item.name);
+          return `
+            <div class="cart-drawer-item">
+              <div class="cart-drawer-thumb">
+                ${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" decoding="async">` : 'VINTAGECORE'}
+              </div>
+              <div class="cart-drawer-meta">
+                <div class="cart-drawer-item-title">${safeName}</div>
+                <div class="cart-drawer-item-sub">Size: ${escapeHtml(item.size)}</div>
+                <div class="cart-drawer-item-price">₩${unitPrice.toLocaleString()}</div>
+              </div>
+              <button type="button" class="cart-drawer-remove" onclick="removeFromCart(${idx})" aria-label="상품 삭제">✕</button>
+              <div class="cart-drawer-qty" aria-label="수량 조절">
+                <button type="button" class="cart-drawer-qty-btn" onclick="updateCartQty(${idx}, -1)" aria-label="수량 감소">-</button>
+                <span class="cart-drawer-qty-val">${qty}</span>
+                <button type="button" class="cart-drawer-qty-btn" onclick="updateCartQty(${idx}, 1)" aria-label="수량 증가">+</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (drawerFooter) {
+        drawerFooter.style.display = 'block';
+      }
+      if (drawerSubtotalEl) drawerSubtotalEl.innerText = formattedTotal;
+      if (drawerTotalEl) drawerTotalEl.innerText = formattedTotal;
     }
 
     document.getElementById('signupForm').addEventListener('submit', async (e) => {
@@ -2003,7 +2689,7 @@ ${names}
 장바구니에서 삭제해 주세요.`);
       }
       const m = currentUser.user_metadata || {};
-      const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
+      const total = getCartSubtotal();
       document.getElementById('orderSummary').innerHTML = `
         <p><strong>주문자:</strong> ${escapeHtml(m.name || '-')} (${escapeHtml(m.phone || '-')})</p>
         <p><strong>배송지:</strong> ${escapeHtml(m.address || '-')}</p>
@@ -2034,16 +2720,27 @@ ${names}
       let authoritativeItems = cart;
       if (!usingFallbackProducts) {
         const productById = new Map(products.map(p => [String(p.id), p]));
-        authoritativeItems = cart.map(item => {
+        authoritativeItems = cart.flatMap(item => {
           const dbProd = productById.get(String(item.id));
-          return {
+          const unitPrice = dbProd ? Number(dbProd.price) : Number(item.price);
+          const qty = Math.max(1, Number(item.qty || 1));
+          return Array.from({ length: qty }, () => ({
             ...item,
             name: dbProd?.name ?? item.name,
-            price: dbProd ? Number(dbProd.price) : Number(item.price),
+            price: unitPrice,
             size: dbProd?.size ?? item.size
-          };
+          }));
         });
       }
+      authoritativeItems = authoritativeItems.flatMap(item => {
+        const qty = Math.max(1, Number(item.qty || 1));
+        const unitPrice = Math.max(0, Number(item.price || 0));
+        return Array.from({ length: qty }, () => {
+          const copy = { ...item, price: unitPrice };
+          delete copy.qty;
+          return copy;
+        });
+      });
       const totalAmount = authoritativeItems.reduce((sum, item) => sum + Math.max(0, Number(item.price || 0)), 0);
 
       const { data: rpcOrderNo, error: rpcError } = await supabase.rpc('create_verified_order', {
