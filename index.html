@@ -1483,6 +1483,317 @@
       color: #000000;
     }
 
+
+    /* Product Detail Page (PDP) - Reference Image 1 Style */
+    #productDetail {
+      max-width: 1380px;
+      padding: 2rem 2rem 4rem;
+    }
+    .pdp-layout {
+      display: grid;
+      grid-template-columns: 76px minmax(0, 1.35fr) minmax(320px, 0.9fr);
+      gap: 2.2rem 2.6rem;
+      align-items: start;
+      margin-top: 1rem;
+    }
+    .pdp-thumbs {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .pdp-thumb-btn {
+      width: 76px;
+      height: 76px;
+      padding: 4px;
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .pdp-thumb-btn.active,
+    .pdp-thumb-btn:hover {
+      border-color: #000000;
+    }
+    .pdp-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .pdp-main-gallery {
+      position: relative;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 460px;
+      padding: 1rem;
+    }
+    .pdp-main-img-wrap {
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .pdp-main-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .pdp-nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      background: transparent;
+      border: none;
+      color: #111111;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.7;
+      transition: opacity 0.15s ease;
+    }
+    .pdp-nav-arrow:hover { opacity: 1; }
+    .pdp-nav-prev { left: 0.25rem; }
+    .pdp-nav-next { right: 0.25rem; }
+
+    .pdp-info {
+      text-align: left;
+      padding-top: 0.5rem;
+    }
+    .pdp-brand {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #000000;
+      margin-bottom: 0.45rem;
+    }
+    .pdp-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #000000;
+      margin-bottom: 0.65rem;
+      letter-spacing: -0.01em;
+    }
+    .pdp-price {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: #000000;
+      margin-bottom: 1.6rem;
+    }
+    .pdp-label-row {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #000000;
+      margin-bottom: 0.55rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .pdp-label-row span {
+      font-weight: 500;
+      color: #333333;
+      margin-left: 0.25rem;
+    }
+    .pdp-size-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .pdp-size-btn {
+      min-width: 50px;
+      height: 44px;
+      padding: 0 0.75rem;
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #d4d4d4;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+    .pdp-size-btn:hover:not(:disabled) {
+      border-color: #000000;
+    }
+    .pdp-size-btn.selected {
+      background: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+    .pdp-size-btn.sold-out,
+    .pdp-size-btn:disabled {
+      background: #f5f5f5;
+      color: #999999;
+      border-color: #e5e5e5;
+      cursor: not-allowed;
+      background-image: linear-gradient(to top right, transparent calc(50% - 0.8px), #bcbcbc, transparent calc(50% + 0.8px)),
+                        linear-gradient(to bottom right, transparent calc(50% - 0.8px), #bcbcbc, transparent calc(50% + 0.8px));
+    }
+    .pdp-size-btn.sold-out.selected {
+      background-color: #666666;
+      color: #ffffff;
+      border-color: #666666;
+    }
+
+    .pdp-qty-row {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .pdp-qty-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #000000;
+    }
+    .pdp-qty-control {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #d4d4d4;
+      height: 36px;
+      background: #ffffff;
+    }
+    .pdp-qty-btn {
+      width: 34px;
+      height: 100%;
+      background: #ffffff;
+      border: none;
+      color: #000000;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pdp-qty-btn:hover { background: #f5f5f5; }
+    .pdp-qty-val {
+      min-width: 38px;
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #000000;
+    }
+
+    .pdp-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin: 1.25rem 0 1.8rem;
+    }
+    .pdp-action-btn {
+      width: 100%;
+      height: 46px;
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid #000000;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 0.2s ease, opacity 0.2s ease;
+    }
+    .pdp-action-btn:hover:not(:disabled) {
+      background: #222222;
+      border-color: #222222;
+    }
+    .pdp-action-btn:disabled {
+      background: #1f1f1f;
+      border-color: #1f1f1f;
+      color: #bbbbbb;
+      cursor: not-allowed;
+      opacity: 0.85;
+    }
+
+    .pdp-meta-info {
+      border-top: 1px solid #eeeeee;
+      padding-top: 1.2rem;
+      font-size: 0.75rem;
+      color: #333333;
+      line-height: 1.85;
+    }
+
+    .pdp-related {
+      margin-top: 4.5rem;
+      padding-top: 2rem;
+    }
+    .pdp-related-title {
+      position: relative;
+      font-size: 1rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 2.2rem;
+      padding-bottom: 0.65rem;
+      color: #000000;
+    }
+    .pdp-related-title::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 2px;
+      background: #000000;
+    }
+    .pdp-back-btn {
+      background: transparent;
+      border: none;
+      color: #111111;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0.25rem 0;
+      margin-bottom: 0.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .pdp-back-btn:hover { opacity: 0.65; }
+
+    @media (max-width: 960px) {
+      .pdp-layout {
+        grid-template-columns: 1fr;
+        gap: 1.4rem;
+      }
+      .pdp-thumbs {
+        flex-direction: row;
+        order: 2;
+        overflow-x: auto;
+      }
+      .pdp-main-gallery {
+        order: 1;
+        min-height: 300px;
+      }
+      .pdp-info {
+        order: 3;
+      }
+    }
+    @media (max-width: 720px) {
+      #productDetail {
+        padding: 1.25rem 1rem 3rem;
+      }
+      .pdp-thumb-btn {
+        width: 60px;
+        height: 60px;
+      }
+    }
+
     /* Modals */
     body.modal-open { overflow: hidden; }
     .notice-overlay, .size-overlay {
@@ -2108,6 +2419,52 @@
       <div class="product-grid" id="productList"></div>
     </section>
 
+    <!-- 1-2. 상품 상세 페이지 (PDP) -->
+    <section id="productDetail" class="section">
+      <button type="button" class="pdp-back-btn" onclick="goHome()">‹ 목록으로 돌아가기</button>
+      <div class="pdp-layout">
+        <div class="pdp-thumbs" id="pdpThumbs"></div>
+        <div class="pdp-main-gallery">
+          <button type="button" class="pdp-nav-arrow pdp-nav-prev" id="pdpPrevImgBtn" aria-label="이전 이미지">‹</button>
+          <div class="pdp-main-img-wrap" id="pdpMainImgWrap">VINTAGECORE</div>
+          <button type="button" class="pdp-nav-arrow pdp-nav-next" id="pdpNextImgBtn" aria-label="다음 이미지">›</button>
+        </div>
+        <div class="pdp-info">
+          <div class="pdp-brand" id="pdpBrand">BRAND</div>
+          <h2 class="pdp-title" id="pdpTitle" style="text-align:left; border:none; padding:0; margin-bottom:0.65rem; letter-spacing:0;">상품명</h2>
+          <div class="pdp-price" id="pdpPrice">₩0</div>
+
+          <div class="pdp-label-row">SIZE: <span id="pdpSelectedSizeLabel">선택하세요</span></div>
+          <div class="pdp-size-grid" id="pdpSizeOptions"></div>
+
+          <div class="pdp-qty-row">
+            <span class="pdp-qty-label">수량</span>
+            <div class="pdp-qty-control" aria-label="수량 조절">
+              <button type="button" class="pdp-qty-btn" id="pdpQtyMinusBtn" aria-label="수량 감소">-</button>
+              <span class="pdp-qty-val" id="pdpQtyVal">1</span>
+              <button type="button" class="pdp-qty-btn" id="pdpQtyPlusBtn" aria-label="수량 증가">+</button>
+            </div>
+          </div>
+
+          <div class="pdp-actions">
+            <button type="button" class="pdp-action-btn" id="pdpAddToCartBtn" disabled>사이즈를 선택해 주세요</button>
+            <button type="button" class="pdp-action-btn" id="pdpBuyNowBtn" disabled>지금 구매</button>
+          </div>
+
+          <div class="pdp-meta-info" id="pdpMetaInfo">
+            <div>품번 : <span id="pdpCode">-</span></div>
+            <div>브랜드 : <span id="pdpMetaBrand">-</span></div>
+            <div>배송 : 직구대행 (최대 2달 이내)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pdp-related">
+        <div class="pdp-related-title">You may also like</div>
+        <div class="product-grid" id="pdpRelatedList"></div>
+      </div>
+    </section>
+
     <!-- 2. 회원가입 -->
     <section id="signup" class="section">
       <h2>회원가입</h2>
@@ -2408,8 +2765,38 @@
       } catch (e) {}
     }
 
+    function loadDeletedSubtypes() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('vc_deleted_subtypes') || '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw.map(s => String(s || '').trim().toUpperCase()).filter(Boolean);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDeletedSubtypes(list) {
+      try {
+        localStorage.setItem('vc_deleted_subtypes', JSON.stringify(Array.from(new Set(list))));
+      } catch (e) {}
+    }
+
+    function parseImageList(raw) {
+      if (Array.isArray(raw)) {
+        return raw.map(u => String(u || '').trim()).filter(Boolean);
+      }
+      const str = String(raw || '').trim();
+      if (!str) return [];
+      return str.split(/\s*[\n,|]+\s*/).map(u => u.trim()).filter(Boolean);
+    }
+
+    function getPrimaryImage(raw) {
+      const list = parseImageList(raw);
+      return list[0] || '';
+    }
+
     let BRAND_ORDER = [...DEFAULT_BRAND_ORDER, ...loadCustomBrands()].filter(b => !loadDeletedBrands().includes(b));
-    let SUBTYPE_LIST = [...DEFAULT_SUBTYPE_LIST, ...loadCustomSubtypes()];
+    let SUBTYPE_LIST = [...DEFAULT_SUBTYPE_LIST, ...loadCustomSubtypes()].filter(s => !loadDeletedSubtypes().includes(s));
 
     function refreshBrandAndSubtypeLists(fromProductsList = []) {
       const deletedSet = new Set(loadDeletedBrands());
@@ -2431,11 +2818,12 @@
       });
       BRAND_ORDER = mergedBrands;
 
+      const deletedSubSet = new Set(loadDeletedSubtypes());
       const subSet = new Set();
       const mergedSubs = [];
       [...DEFAULT_SUBTYPE_LIST, ...loadCustomSubtypes()].forEach(rawS => {
         const s = String(rawS || '').trim().toUpperCase();
-        if (s && s !== 'ALL' && !subSet.has(s)) {
+        if (s && s !== 'ALL' && !deletedSubSet.has(s) && !subSet.has(s)) {
           subSet.add(s);
           mergedSubs.push(s);
         }
@@ -2443,7 +2831,7 @@
       (Array.isArray(fromProductsList) ? fromProductsList : []).forEach(p => {
         const rawCat = p?.category || p?.subtype || p?.type || '';
         const c = String(rawCat).trim().toUpperCase();
-        if (c && c !== 'ALL' && !subSet.has(c)) {
+        if (c && c !== 'ALL' && !deletedSubSet.has(c) && !subSet.has(c)) {
           subSet.add(c);
           mergedSubs.push(c);
         }
@@ -2457,12 +2845,19 @@
 
       const brandDrawerList = document.getElementById('drawerBrandList');
       if (brandDrawerList) {
+        const allProds = Array.isArray(products) ? products : [];
         brandDrawerList.innerHTML = BRAND_ORDER.map((brand) => {
           const safeBrand = escapeHtml(brand);
-          const uniqueSubs = Array.from(new Set(SUBTYPE_LIST));
+          const brandProds = allProds.filter(p => resolveBrand(p) === brand);
+          const activeSubSet = new Set(
+            brandProds
+              .map(p => resolveItemSubtype(p))
+              .filter(s => s && s !== 'ALL' && s !== 'OTHER')
+          );
+          const availableSubs = Array.from(new Set(SUBTYPE_LIST)).filter(st => activeSubSet.has(st));
           const subItemsHtml = [
             `<li><button type="button" class="drawer-subtype-btn" data-brand="${safeBrand}" data-subtype="ALL">ALL</button></li>`,
-            ...uniqueSubs.map(st =>
+            ...availableSubs.map(st =>
               `<li><button type="button" class="drawer-subtype-btn" data-brand="${safeBrand}" data-subtype="${escapeHtml(st)}">${escapeHtml(st)}</button></li>`
             )
           ].join('');
@@ -2502,6 +2897,15 @@
           const safeB = escapeHtml(b);
           const safeAttr = safeB.replace(/"/g, '&quot;');
           return `<span style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.5rem; border:1px solid #000000; font-size:0.72rem; font-weight:700; background:#ffffff;">${safeB}<button type="button" class="delete-brand-btn" data-brand-name="${safeAttr}" title="${safeAttr} 브랜드 삭제" style="background:transparent; border:none; color:#b91c1c; font-weight:900; cursor:pointer; padding:0 0.15rem; line-height:1;">×</button></span>`;
+        }).join(' ');
+      }
+
+      const customSubtypeBadges = document.getElementById('adminSubtypeListBadges');
+      if (customSubtypeBadges) {
+        customSubtypeBadges.innerHTML = SUBTYPE_LIST.map(st => {
+          const safeS = escapeHtml(st);
+          const safeAttr = safeS.replace(/"/g, '&quot;');
+          return `<span style="display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.5rem; border:1px solid #555555; font-size:0.72rem; font-weight:700; background:#f8f8f8;">${safeS}<button type="button" class="delete-subtype-btn" data-subtype-name="${safeAttr}" title="${safeAttr} 유형 삭제" style="background:transparent; border:none; color:#b91c1c; font-weight:900; cursor:pointer; padding:0 0.15rem; line-height:1;">×</button></span>`;
         }).join(' ');
       }
     }
@@ -2741,6 +3145,7 @@
     let editingVariantId = null;
     let pendingUploadedImageDataUrl = '';
     let pendingUploadedFileName = '';
+    let pendingUploadedImages = [];
 
     (function initSortDropdown() {
       const dropdown = document.getElementById('sortDropdown');
@@ -2955,10 +3360,12 @@
       (Array.isArray(list) ? list : []).forEach((p, idx) => {
         const name = p?.name || `상품 ${idx + 1}`;
         const price = Number(p?.price || 0);
-        const img = p?.img || '';
+        const rawImg = p?.img || '';
+        const images = parseImageList(rawImg);
+        const img = images[0] || '';
         const brand = resolveBrand(p);
         const subtype = resolveItemSubtype(p);
-        const key = `${brand}__${subtype}__${name}__${price}__${img}`;
+        const key = `${brand}__${subtype}__${name}__${price}__${rawImg}`;
         if (!map.has(key)) {
           map.set(key, {
             groupKey: key || `grp_${idx}`,
@@ -2968,6 +3375,8 @@
             subtype,
             price,
             img,
+            images,
+            rawImg,
             variants: []
           });
         }
@@ -2999,15 +3408,53 @@
     }
 
     function syncOpenSizeModal() {
+      const pdpSec = document.getElementById('productDetail');
+      const pdpOptionsEl = document.getElementById('pdpSizeOptions');
+      const pdpSizeLabel = document.getElementById('pdpSelectedSizeLabel');
+      const pdpAddBtn = document.getElementById('pdpAddToCartBtn');
+      const pdpBuyBtn = document.getElementById('pdpBuyNowBtn');
+
+      const updatedGrp = groupedProducts.find(g => g.groupKey === activeGroupKey);
+      const variants = getSafeVariants(updatedGrp);
+      const prevSelectedId = selectedSizeOption?.id ?? null;
+
+      if (pdpSec && pdpOptionsEl && pdpSec.classList.contains('active') || activeGroupKey) {
+        let nextSel = null;
+        pdpOptionsEl.innerHTML = variants.map((variant, vIdx) => {
+          const isStillSelected = !variant.is_sold_out && variant.id === prevSelectedId;
+          if (isStillSelected) nextSel = variant;
+          const safeSize = String(variant.size || 'FREE');
+          return `
+            <button
+              type="button"
+              class="pdp-size-btn ${variant.is_sold_out ? 'sold-out' : ''} ${isStillSelected ? 'selected' : ''}"
+              data-vidx="${vIdx}"
+              ${variant.is_sold_out ? 'disabled' : ''}
+            >
+              ${escapeHtml(safeSize)}
+            </button>
+          `;
+        }).join('');
+        selectedSizeOption = nextSel;
+        const hasAvailable = variants.some(v => !v.is_sold_out);
+        if (pdpSizeLabel) {
+          pdpSizeLabel.innerText = selectedSizeOption ? selectedSizeOption.size : (hasAvailable ? '선택하세요' : '매진');
+        }
+        if (pdpAddBtn) {
+          pdpAddBtn.disabled = !selectedSizeOption;
+          pdpAddBtn.innerText = selectedSizeOption ? '장바구니 담기' : (hasAvailable ? '사이즈를 선택해 주세요' : '매진');
+        }
+        if (pdpBuyBtn) {
+          pdpBuyBtn.disabled = !selectedSizeOption;
+          pdpBuyBtn.innerText = '지금 구매';
+        }
+      }
+
       const overlay = document.getElementById('sizeModalOverlay');
       const optionsEl = document.getElementById('sizeOptions');
       const confirmBtn = document.getElementById('confirmSizeAddBtn');
       if (!overlay || !optionsEl || !confirmBtn || overlay.classList.contains('hidden')) return;
 
-      const updatedGrp = groupedProducts.find(g => g.groupKey === activeGroupKey);
-      const variants = getSafeVariants(updatedGrp);
-      const prevSelectedId = selectedSizeOption?.id ?? null;
-      selectedSizeOption = null;
 
       try {
         optionsEl.innerHTML = variants.map((variant, vIdx) => {
@@ -3488,23 +3935,99 @@
       }
     };
 
-    window.openSizeModal = function(groupIndex) {
+    let pdpQty = 1;
+    let pdpImages = [];
+    let pdpImgIndex = 0;
+
+    function updatePdpGalleryUI() {
+      const mainWrap = document.getElementById('pdpMainImgWrap');
+      const thumbsWrap = document.getElementById('pdpThumbs');
+      const currentImg = pdpImages[pdpImgIndex] || '';
+      const grp = groupedProducts.find(g => g.groupKey === activeGroupKey);
+      const safeName = escapeHtml(grp?.name || '상품');
+      const safeImg = sanitizeUrl(currentImg);
+
+      if (mainWrap) {
+        mainWrap.innerHTML = safeImg
+          ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" decoding="async">`
+          : `VINTAGECORE`;
+      }
+      if (thumbsWrap) {
+        thumbsWrap.innerHTML = pdpImages.map((imgUrl, idx) => {
+          const sUrl = sanitizeUrl(imgUrl);
+          return `
+            <button type="button" class="pdp-thumb-btn ${idx === pdpImgIndex ? 'active' : ''}" data-pdp-img-idx="${idx}" aria-label="상품 이미지 ${idx + 1}">
+              ${sUrl ? `<img src="${escapeHtml(sUrl)}" alt="${safeName} ${idx + 1}" decoding="async">` : `<span>IMG</span>`}
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderPdpRelated(currentGrp) {
+      const relatedEl = document.getElementById('pdpRelatedList');
+      if (!relatedEl) return;
+      const candidates = groupedProducts.filter(g => g.groupKey !== currentGrp?.groupKey);
+      const sameBrand = candidates.filter(g => resolveBrand(g) === resolveBrand(currentGrp));
+      const others = candidates.filter(g => resolveBrand(g) !== resolveBrand(currentGrp));
+      const picks = [...sameBrand, ...others].slice(0, 4);
+
+      if (picks.length === 0) {
+        relatedEl.innerHTML = '';
+        return;
+      }
+      relatedEl.innerHTML = picks.map((grp) => {
+        const idx = groupedProducts.indexOf(grp);
+        const allSoldOut = getSafeVariants(grp).every(v => v.is_sold_out);
+        const safeImg = sanitizeUrl(grp.img);
+        const safeName = escapeHtml(grp.name);
+        return `
+          <div class="product-card" role="button" tabindex="0" data-group-idx="${idx}">
+            <div class="product-img">${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" decoding="async">` : `VINTAGECORE`}</div>
+            <h3>${safeName}</h3>
+            <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
+            ${allSoldOut ? `<p class="product-soldout-label">매진</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPdpView(grp) {
+      if (!grp) return;
+      const brandEl = document.getElementById('pdpBrand');
+      const titleEl = document.getElementById('pdpTitle');
+      const priceEl = document.getElementById('pdpPrice');
+      const codeEl = document.getElementById('pdpCode');
+      const metaBrandEl = document.getElementById('pdpMetaBrand');
+      const qtyValEl = document.getElementById('pdpQtyVal');
+
+      if (brandEl) brandEl.innerText = grp.brand || 'VINTAGECORE';
+      if (titleEl) titleEl.innerText = grp.name || '상품명';
+      if (priceEl) priceEl.innerText = `₩${Number(grp.price || 0).toLocaleString()}`;
+      if (codeEl) codeEl.innerText = `VC-${String(grp.variants?.[0]?.id || '001').padStart(4, '0')}`;
+      if (metaBrandEl) metaBrandEl.innerText = grp.brand || '-';
+      if (qtyValEl) qtyValEl.innerText = String(pdpQty);
+
+      pdpImages = (Array.isArray(grp.images) && grp.images.length > 0) ? grp.images : (grp.img ? parseImageList(grp.img) : ['']);
+      pdpImgIndex = 0;
+      updatePdpGalleryUI();
+      syncOpenSizeModal();
+      renderPdpRelated(grp);
+    }
+
+    window.openSizeModal = async function(groupIndex) {
       window.closeCategoryDrawer();
       const grp = groupedProducts[groupIndex];
       if (!grp) return;
 
       activeGroupKey = grp.groupKey;
-      selectedSizeOption = null;
+      const variants = getSafeVariants(grp);
+      selectedSizeOption = variants.find(v => !v.is_sold_out) || null;
+      pdpQty = 1;
 
-      const safeImg = sanitizeUrl(grp.img);
-      document.getElementById('sizeModalTitle').innerText = grp.name;
-      document.getElementById('sizeModalPrice').innerText = `${Number(grp.price).toLocaleString()}원`;
-      document.getElementById('sizeModalThumb').innerHTML = safeImg
-        ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(grp.name)}" decoding="async">`
-        : `VINTAGECORE`;
-
-      document.getElementById('sizeModalOverlay').classList.remove('hidden');
-      syncOpenSizeModal();
+      renderPdpView(grp);
+      await window.showSection('productDetail', { skipLoad: true });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       loadProducts({ silent: true });
     };
 
@@ -3515,17 +4038,32 @@
       if (!variant || variant.is_sold_out) return;
 
       selectedSizeOption = variant;
+      const sizeLabel = document.getElementById('pdpSelectedSizeLabel');
+      if (sizeLabel) sizeLabel.innerText = variant.size;
 
-      document.querySelectorAll('#sizeOptions .size-btn').forEach((btn, idx) => {
+      document.querySelectorAll('#pdpSizeOptions .pdp-size-btn, #sizeOptions .size-btn').forEach((btn, idx) => {
         btn.classList.toggle('selected', idx === variantIndex);
       });
 
+      const addBtn = document.getElementById('pdpAddToCartBtn');
+      const buyBtn = document.getElementById('pdpBuyNowBtn');
+      if (addBtn) {
+        addBtn.disabled = false;
+        addBtn.innerText = '장바구니 담기';
+      }
+      if (buyBtn) {
+        buyBtn.disabled = false;
+        buyBtn.innerText = '지금 구매';
+      }
+
       const confirmBtn = document.getElementById('confirmSizeAddBtn');
-      confirmBtn.disabled = false;
-      confirmBtn.innerText = `${variant.size} 사이즈 장바구니 담기`;
+      if (confirmBtn) {
+        confirmBtn.disabled = false;
+        confirmBtn.innerText = `${variant.size} 사이즈 장바구니 담기`;
+      }
     };
 
-    window.confirmAddSelectedSize = async function() {
+    window.confirmAddSelectedSize = async function(goCheckoutImmediately = false) {
       await loadProducts({ silent: true });
       const latestProduct = !usingFallbackProducts && selectedSizeOption
         ? products.find(p => String(p.id) === String(selectedSizeOption.id))
@@ -3535,33 +4073,35 @@
         syncOpenSizeModal();
         return alert('해당 사이즈는 품절되어 선택할 수 없습니다.');
       }
+      const addQty = Math.max(1, Number(pdpQty || 1));
       const existingIdx = cart.findIndex(
         c => String(c.id) === String(selectedSizeOption.id) && String(c.size) === String(selectedSizeOption.size)
       );
       if (existingIdx >= 0) {
-        cart[existingIdx].qty = Math.max(1, Number(cart[existingIdx].qty || 1)) + 1;
+        cart[existingIdx].qty = Math.max(1, Number(cart[existingIdx].qty || 1)) + addQty;
       } else {
         cart.push({
           id: selectedSizeOption.id,
           name: selectedSizeOption.name,
           price: selectedSizeOption.price,
           size: selectedSizeOption.size,
-          qty: 1,
+          qty: addQty,
           img: selectedSizeOption.img
         });
       }
       localStorage.setItem('vc_cart', JSON.stringify(cart));
       renderCart();
-      const addedName = selectedSizeOption.name;
-      const addedSize = selectedSizeOption.size;
       window.closeSizeModal();
-      window.openCartDrawer();
+      if (goCheckoutImmediately) {
+        await window.goToCheckout();
+      } else {
+        window.openCartDrawer();
+      }
     };
 
     window.closeSizeModal = function() {
-      activeGroupKey = null;
-      selectedSizeOption = null;
-      document.getElementById('sizeModalOverlay').classList.add('hidden');
+      const overlay = document.getElementById('sizeModalOverlay');
+      if (overlay) overlay.classList.add('hidden');
     };
 
     window.handleSizeOverlayClick = function(event) {
@@ -4053,25 +4593,43 @@
     }
 
     const handleAdminImageFileChange = function(event) {
-      const file = event.target?.files?.[0];
+      const files = Array.from(event.target?.files || []);
       const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
       const pathInput = document.getElementById('adminProdImagePath');
       const previewEl = document.getElementById('adminImgPreview');
-      if (!file) return;
+      if (files.length === 0) return;
 
-      const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
-      const autoPath = `brands/${brandToFolderSlug(brand)}/${safeFileName}`;
-      pendingUploadedFileName = safeFileName;
-      if (pathInput) pathInput.value = autoPath;
+      pendingUploadedImages = [];
+      const paths = [];
+      files.forEach((file) => {
+        const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+        const autoPath = `brands/${brandToFolderSlug(brand)}/${safeFileName}`;
+        paths.push(autoPath);
+      });
+      pendingUploadedFileName = paths[0]?.split('/').pop() || '';
+      if (pathInput) pathInput.value = paths.join(', ');
 
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        pendingUploadedImageDataUrl = String(e.target?.result || '');
-        if (previewEl && pendingUploadedImageDataUrl) {
-          previewEl.innerHTML = `<img src="${escapeHtml(pendingUploadedImageDataUrl)}" alt="${escapeHtml(safeFileName)}">`;
-        }
-      };
-      reader.readAsDataURL(file);
+      if (previewEl) previewEl.innerHTML = '';
+      files.forEach((file, idx) => {
+        const autoPath = paths[idx];
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = String(e.target?.result || '');
+          pendingUploadedImages.push({ filePath: autoPath, dataUrl });
+          if (idx === 0) pendingUploadedImageDataUrl = dataUrl;
+          if (previewEl && dataUrl) {
+            const imgTag = document.createElement('img');
+            imgTag.src = dataUrl;
+            imgTag.alt = autoPath;
+            imgTag.style.width = '56px';
+            imgTag.style.height = '56px';
+            imgTag.style.objectFit = 'contain';
+            imgTag.style.border = '1px solid #eee';
+            previewEl.appendChild(imgTag);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
     };
 
     const addAdminProductEntries = async function() {
@@ -4089,12 +4647,12 @@
 
       const pathInput = document.getElementById('adminProdImagePath');
       let imgPath = (pathInput?.value || '').trim();
-      if (!imgPath && pendingUploadedImageDataUrl) {
+      if (!imgPath && pendingUploadedImages.length > 0) {
+        imgPath = pendingUploadedImages.map(u => u.filePath).join(', ');
+        if (pathInput) pathInput.value = imgPath;
+      } else if (!imgPath && pendingUploadedImageDataUrl) {
         imgPath = `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`;
         if (pathInput) pathInput.value = imgPath;
-      }
-      if (!imgPath && pendingUploadedImageDataUrl) {
-        imgPath = pendingUploadedImageDataUrl;
       }
 
       if (!name) return alert('상품명을 입력해 주세요.');
@@ -4171,18 +4729,31 @@
         const statusEl = document.getElementById('ghStatusMsg');
         const ghMessages = [];
         try {
-          if (pendingUploadedImageDataUrl && pendingUploadedImageDataUrl.includes(',') && imgPath && !imgPath.startsWith('data:')) {
-            if (statusEl) statusEl.innerText = `${imgPath} 이미지 자동 업로드 중...`;
+          const pathList = parseImageList(imgPath);
+          const uploads = [];
+          if (pendingUploadedImages.length > 0) {
+            pendingUploadedImages.forEach((u, idx) => {
+              const targetPath = pathList[idx] || u.filePath;
+              if (u.dataUrl && u.dataUrl.includes(',') && targetPath && !targetPath.startsWith('data:')) {
+                uploads.push({ filePath: targetPath, base64: u.dataUrl.split(',')[1] });
+              }
+            });
+          } else if (pendingUploadedImageDataUrl && pendingUploadedImageDataUrl.includes(',') && pathList[0] && !pathList[0].startsWith('data:')) {
+            uploads.push({ filePath: pathList[0], base64: pendingUploadedImageDataUrl.split(',')[1] });
+          }
+
+          for (const up of uploads) {
+            if (statusEl) statusEl.innerText = `${up.filePath} 이미지 자동 업로드 중...`;
             await upsertGithubFile({
               owner: ghCfg.owner,
               repo: ghCfg.repo,
               branch: ghCfg.branch,
               token: ghCfg.token,
-              filePath: imgPath,
-              base64Content: pendingUploadedImageDataUrl.split(',')[1],
-              commitMessage: `Add product image ${imgPath} from VintageCore Admin`
+              filePath: up.filePath,
+              base64Content: up.base64,
+              commitMessage: `Add product image ${up.filePath} from VintageCore Admin`
             });
-            ghMessages.push(`이미지(${imgPath}) 업로드 완료`);
+            ghMessages.push(`이미지(${up.filePath}) 업로드 완료`);
           }
 
           const jsPath = `brands/${brandToFolderSlug(brand)}/products.js`;
@@ -4400,29 +4971,46 @@
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
       const { owner, repo, branch, token } = getGhConfig();
       if (!owner || !repo || !token) return alert('GitHub Owner, Repository, Token을 입력해 주세요.');
-      if (!pendingUploadedImageDataUrl || !pendingUploadedImageDataUrl.includes(',')) {
-        return alert('먼저 업로드할 이미지 파일을 선택해 주세요.');
-      }
 
       const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
       const pathInput = document.getElementById('adminProdImagePath');
-      const filePath = (pathInput?.value || `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`).trim();
-      const base64Data = pendingUploadedImageDataUrl.split(',')[1];
-      const statusEl = document.getElementById('ghStatusMsg');
-      if (statusEl) statusEl.innerText = `${filePath} 이미지 업로드 중...`;
+      const pathList = parseImageList(pathInput?.value || '');
+      const uploads = [];
 
-      try {
-        await upsertGithubFile({
-          owner,
-          repo,
-          branch,
-          token,
-          filePath,
-          base64Content: base64Data,
-          commitMessage: `Add product image ${filePath} from VintageCore Admin`
+      if (pendingUploadedImages.length > 0) {
+        pendingUploadedImages.forEach((u, idx) => {
+          const targetPath = pathList[idx] || u.filePath;
+          if (u.dataUrl && u.dataUrl.includes(',') && targetPath && !targetPath.startsWith('data:')) {
+            uploads.push({ filePath: targetPath, base64: u.dataUrl.split(',')[1] });
+          }
         });
-        if (statusEl) statusEl.innerText = `완료: ${owner}/${repo} (${branch}) -> ${filePath} 업로드됨`;
-        alert(`${filePath} 이미지가 GitHub 저장소에 업로드되었습니다.`);
+      } else if (pendingUploadedImageDataUrl && pendingUploadedImageDataUrl.includes(',')) {
+        const fallbackPath = pathList[0] || `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`;
+        uploads.push({ filePath: fallbackPath, base64: pendingUploadedImageDataUrl.split(',')[1] });
+      }
+
+      if (uploads.length === 0) {
+        return alert('먼저 업로드할 이미지 파일을 선택해 주세요.');
+      }
+
+      const statusEl = document.getElementById('ghStatusMsg');
+      try {
+        const uploadedNames = [];
+        for (const up of uploads) {
+          if (statusEl) statusEl.innerText = `${up.filePath} 이미지 업로드 중...`;
+          await upsertGithubFile({
+            owner,
+            repo,
+            branch,
+            token,
+            filePath: up.filePath,
+            base64Content: up.base64,
+            commitMessage: `Add product image ${up.filePath} from VintageCore Admin`
+          });
+          uploadedNames.push(up.filePath);
+        }
+        if (statusEl) statusEl.innerText = `완료 (${uploadedNames.length}장): ${uploadedNames.join(', ')}`;
+        alert(`총 ${uploadedNames.length}장의 이미지가 GitHub 저장소에 업로드되었습니다:\n${uploadedNames.join('\n')}`);
       } catch (err) {
         if (statusEl) statusEl.innerText = `실패: ${err.message}`;
         alert(`이미지 업로드 실패: ${err.message}`);
@@ -4648,6 +5236,33 @@
       }
 
       alert(`'${targetBrand}' 브랜드가 삭제되었습니다.\n- ${ghMsg}`);
+    };
+
+    const deleteSubtypeAndSyncIndex = async function(subtypeName) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+
+      const targetSub = String(subtypeName || '').trim().toUpperCase();
+      if (!targetSub) return;
+      if (!confirm(`'${targetSub}' 카테고리/유형을 메뉴 및 등록 목록에서 삭제하시겠습니까?`)) return;
+
+      const nextCustom = loadCustomSubtypes().filter(s => s !== targetSub);
+      saveCustomSubtypes(nextCustom);
+
+      const nextDeleted = Array.from(new Set([...loadDeletedSubtypes(), targetSub]));
+      saveDeletedSubtypes(nextDeleted);
+
+      if (currentSubtypeFilter === targetSub) {
+        currentSubtypeFilter = 'ALL';
+      }
+
+      refreshBrandAndSubtypeLists(products);
+      renderBrandAndSubtypeControls();
+      window.renderProducts();
+
+      const statusEl = document.getElementById('indexSyncStatusMsg');
+      if (statusEl) statusEl.innerText = `'${targetSub}' 유형이 삭제되었습니다.`;
+      alert(`'${targetSub}' 카테고리/유형이 삭제되었습니다.`);
     };
 
     function brandOptionsHtml(selectedBrand) {
@@ -5164,7 +5779,10 @@
           <button type="button" id="addBrandAndSyncIndexBtn" class="btn btn-sm">브랜드/유형 추가 및 index.html 자동 반영</button>
           <button type="button" id="downloadUpdatedIndexBtn" class="btn btn-outline btn-sm">수정된 index.html 다운로드</button>
         </div>
-        <div id="adminBrandListBadges" style="margin-bottom:0.5rem;"></div>
+        <div style="font-size:0.72rem; font-weight:700; color:#444; margin-bottom:0.25rem;">등록된 브랜드 (× 클릭 시 삭제)</div>
+        <div id="adminBrandListBadges" style="margin-bottom:0.65rem; display:flex; flex-wrap:wrap; gap:0.35rem;"></div>
+        <div style="font-size:0.72rem; font-weight:700; color:#444; margin-bottom:0.25rem;">등록된 카테고리/유형 (× 클릭 시 삭제)</div>
+        <div id="adminSubtypeListBadges" style="margin-bottom:0.5rem; display:flex; flex-wrap:wrap; gap:0.35rem;"></div>
         <p id="indexSyncStatusMsg" style="font-size:0.75rem; color:#555555;"></p>
         <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid #e5e5e5;">
           <h4 style="font-size:0.78rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.45rem;">보안 응답 헤더 (vercel.json)</h4>
@@ -5220,13 +5838,13 @@
         </div>
         <div class="admin-grid-2">
           <div class="form-group">
-            <label for="adminProdImageFile">이미지 파일 선택 (자동 적용)</label>
-            <input type="file" id="adminProdImageFile" accept="image/*">
-            <div class="admin-img-preview" id="adminImgPreview">미리보기</div>
+            <label for="adminProdImageFile">이미지 파일 선택 (여러 장 가능)</label>
+            <input type="file" id="adminProdImageFile" accept="image/*" multiple>
+            <div class="admin-img-preview" id="adminImgPreview" style="width:auto; min-width:72px; height:auto; min-height:72px; flex-wrap:wrap; gap:0.35rem; padding:0.35rem;">미리보기</div>
           </div>
           <div class="form-group">
-            <label for="adminProdImagePath">이미지 경로 (자동 채움 또는 직접 입력)</label>
-            <input type="text" id="adminProdImagePath" placeholder="예: brands/bape/bape-green.jpg">
+            <label for="adminProdImagePath">이미지 경로 (쉼표 , 로 여러 장 구분)</label>
+            <input type="text" id="adminProdImagePath" placeholder="예: brands/bape/img1.jpg, brands/bape/img2.jpg">
           </div>
         </div>
         <button type="button" id="addAdminProductBtn" class="btn">상품 및 사이즈별 항목 추가</button>
@@ -5366,6 +5984,66 @@
       if (confirmSizeBtn) confirmSizeBtn.addEventListener('click', window.confirmAddSelectedSize);
       const closeSizeBtn = document.getElementById('closeSizeModalBtn');
       if (closeSizeBtn) closeSizeBtn.addEventListener('click', window.closeSizeModal);
+
+
+      // PDP (상품 상세 페이지) 이벤트 바인딩
+      const pdpSizeOpts = document.getElementById('pdpSizeOptions');
+      if (pdpSizeOpts) {
+        pdpSizeOpts.addEventListener('click', (e) => {
+          const btn = e.target.closest('.pdp-size-btn[data-vidx]');
+          if (!btn || btn.disabled) return;
+          window.selectSizeOption(Number(btn.dataset.vidx));
+        });
+      }
+      const pdpThumbs = document.getElementById('pdpThumbs');
+      if (pdpThumbs) {
+        pdpThumbs.addEventListener('click', (e) => {
+          const btn = e.target.closest('.pdp-thumb-btn[data-pdp-img-idx]');
+          if (!btn) return;
+          pdpImgIndex = Number(btn.dataset.pdpImgIdx) || 0;
+          updatePdpGalleryUI();
+        });
+      }
+      const pdpPrevImgBtn = document.getElementById('pdpPrevImgBtn');
+      if (pdpPrevImgBtn) {
+        pdpPrevImgBtn.addEventListener('click', () => {
+          if (pdpImages.length === 0) return;
+          pdpImgIndex = (pdpImgIndex - 1 + pdpImages.length) % pdpImages.length;
+          updatePdpGalleryUI();
+        });
+      }
+      const pdpNextImgBtn = document.getElementById('pdpNextImgBtn');
+      if (pdpNextImgBtn) {
+        pdpNextImgBtn.addEventListener('click', () => {
+          if (pdpImages.length === 0) return;
+          pdpImgIndex = (pdpImgIndex + 1) % pdpImages.length;
+          updatePdpGalleryUI();
+        });
+      }
+      const pdpQtyMinusBtn = document.getElementById('pdpQtyMinusBtn');
+      if (pdpQtyMinusBtn) {
+        pdpQtyMinusBtn.addEventListener('click', () => {
+          pdpQty = Math.max(1, pdpQty - 1);
+          const qv = document.getElementById('pdpQtyVal');
+          if (qv) qv.innerText = String(pdpQty);
+        });
+      }
+      const pdpQtyPlusBtn = document.getElementById('pdpQtyPlusBtn');
+      if (pdpQtyPlusBtn) {
+        pdpQtyPlusBtn.addEventListener('click', () => {
+          pdpQty = Math.min(99, pdpQty + 1);
+          const qv = document.getElementById('pdpQtyVal');
+          if (qv) qv.innerText = String(pdpQty);
+        });
+      }
+      const pdpAddToCartBtn = document.getElementById('pdpAddToCartBtn');
+      if (pdpAddToCartBtn) {
+        pdpAddToCartBtn.addEventListener('click', () => window.confirmAddSelectedSize(false));
+      }
+      const pdpBuyNowBtn = document.getElementById('pdpBuyNowBtn');
+      if (pdpBuyNowBtn) {
+        pdpBuyNowBtn.addEventListener('click', () => window.confirmAddSelectedSize(true));
+      }
 
       const sizeOptionsWrap = document.getElementById('sizeOptions');
       if (sizeOptionsWrap) {
@@ -5694,6 +6372,11 @@
         const delBrandBtn = e.target.closest('.delete-brand-btn[data-brand-name]');
         if (delBrandBtn) {
           if (!ensureAdminGate()) return; deleteBrandAndSyncIndex(delBrandBtn.dataset.brandName);
+          return;
+        }
+        const delSubBtn = e.target.closest('.delete-subtype-btn[data-subtype-name]');
+        if (delSubBtn) {
+          if (!ensureAdminGate()) return; deleteSubtypeAndSyncIndex(delSubBtn.dataset.subtypeName);
           return;
         }
         const cancelEditBtn = e.target.closest('.cancel-edit-btn');
