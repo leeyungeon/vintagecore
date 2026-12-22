@@ -54,5 +54,41 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "3XL",
     "img": "brands/bape/a_0b652144c8c94d7787efa569f2d8f7ee.jpg",
     "is_sold_out": false
+  },
+  {
+    "id": 682,
+    "category": "HOODIES",
+    "name": "Nike x Central Cee NSW Tech Fleece Full Zip Hoodie Black Metallic Red Bronze",
+    "price": 0,
+    "size": "S",
+    "img": "brands/bape/nike.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 683,
+    "category": "HOODIES",
+    "name": "Nike x Central Cee NSW Tech Fleece Full Zip Hoodie Black Metallic Red Bronze",
+    "price": 0,
+    "size": "M",
+    "img": "brands/bape/nike.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 684,
+    "category": "HOODIES",
+    "name": "Nike x Central Cee NSW Tech Fleece Full Zip Hoodie Black Metallic Red Bronze",
+    "price": 0,
+    "size": "L",
+    "img": "brands/bape/nike.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 685,
+    "category": "HOODIES",
+    "name": "Nike x Central Cee NSW Tech Fleece Full Zip Hoodie Black Metallic Red Bronze",
+    "price": 0,
+    "size": "XL",
+    "img": "brands/bape/nike.jpg",
+    "is_sold_out": false
   }
 ];
