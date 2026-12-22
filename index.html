@@ -1366,6 +1366,16 @@
           <label for="userRefundAccount">환불계좌</label>
           <input type="text" id="userRefundAccount" autocomplete="off" required placeholder="예: 카카오뱅크 3333-00-0000000">
         </div>
+        <div class="form-group">
+          <label for="userCustomsId">통관고유번호 (개인통관고유부호)</label>
+          <input type="text" id="userCustomsId" autocomplete="off" required maxlength="13" placeholder="예: P123456789012">
+        </div>
+        <div class="form-group" style="margin-top:0.8rem;">
+          <label style="display:flex; align-items:flex-start; gap:0.55rem; font-weight:600; text-transform:none; letter-spacing:0; cursor:pointer;">
+            <input type="checkbox" id="signupTermsAgree" required style="width:auto; margin-top:3px; accent-color:#000000;">
+            <span>[필수] 서비스 이용약관 및 개인정보 수집·이용에 동의합니다. <button type="button" id="openSignupTermsBtn" style="background:none; border:none; padding:0; text-decoration:underline; font-size:0.74rem; font-weight:700; cursor:pointer; color:#000;">약관보기</button></span>
+          </label>
+        </div>
         <button type="submit" class="btn">가입 완료</button>
       </form>
     </section>
@@ -2596,13 +2606,23 @@
 
     document.getElementById('signupForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const agreed = Boolean(document.getElementById('signupTermsAgree')?.checked);
+      if (!agreed) {
+        return alert('서비스 이용약관에 동의하셔야 회원가입이 가능합니다.');
+      }
       const email = document.getElementById('signupEmail').value.trim();
       const password = document.getElementById('signupPassword').value;
+      const rawCustoms = (document.getElementById('userCustomsId')?.value || '').trim().toUpperCase();
+      if (!rawCustoms) {
+        return alert('통관고유번호를 입력해 주세요.');
+      }
       const meta = {
         name: document.getElementById('userName').value.trim(),
         phone: document.getElementById('userPhone').value.trim(),
         address: document.getElementById('userAddress').value.trim(),
-        refundAccount: document.getElementById('userRefundAccount').value.trim()
+        refundAccount: document.getElementById('userRefundAccount').value.trim(),
+        customsId: rawCustoms,
+        termsAgreed: true
       };
       const { error } = await supabase.auth.signUp({ email, password, options: { data: meta } });
       if (error) return alert(`회원가입 실패: ${error.message}`);
@@ -2756,7 +2776,7 @@ ${names}
       if (!currentUser) return;
       const { data, error } = await supabase
         .from('orders')
-        .select('order_number, total_amount, status, created_at, items')
+        .select('*')
         .eq('user_id', currentUser.id)
         .order('created_at', { ascending: false });
 
@@ -2767,6 +2787,7 @@ ${names}
       container.innerHTML = data.map(o => `
         <div class="order-card">
           <div class="order-num">주문번호: ${escapeHtml(o.order_number)}</div>
+          <div>통관고유번호: <strong>${escapeHtml(o.customs_id || o.customsId || currentUser?.user_metadata?.customsId || '-')}</strong></div>
           ${renderItemsListHtml(o.items)}
           <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${escapeHtml(o.status)}</strong></div>
         </div>
@@ -3803,6 +3824,7 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
           <div class="order-num">주문번호: ${escapeHtml(o.order_number)}</div>
           <div>주문자: ${escapeHtml(o.customer_name)} / 연락처: ${escapeHtml(o.customer_phone)} / 입금자: ${escapeHtml(o.depositor_name)}</div>
           <div>주소: ${escapeHtml(o.customer_address)}</div>
+          <div>통관고유번호: <strong>${escapeHtml(o.customs_id || o.customsId || o.user_metadata?.customsId || '-')}</strong></div>
           ${renderItemsListHtml(o.items)}
           <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${escapeHtml(safeStatus)}</strong></div>
           <div style="margin-top:0.5rem;">
@@ -4238,6 +4260,14 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
       if (myOrdersNavBtn) myOrdersNavBtn.addEventListener('click', window.openMyOrders);
       const authBtn = document.getElementById('authBtn');
       if (authBtn) authBtn.addEventListener('click', () => window.showSection('signup'));
+      const openSignupTermsBtn = document.getElementById('openSignupTermsBtn');
+      if (openSignupTermsBtn) {
+        openSignupTermsBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          window.openPolicyModal('terms');
+        });
+      }
       const loginOpenBtn = document.getElementById('loginOpenBtn');
       if (loginOpenBtn) loginOpenBtn.addEventListener('click', () => window.showSection('login'));
       const adminNavBtn = document.getElementById('adminNavBtn');
