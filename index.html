@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';">
   <title>VINTAGECORE - 레플리카 전문 샵</title>
 
   <script>
@@ -1569,7 +1569,7 @@
     <!-- 2. 회원가입 -->
     <section id="signup" class="section">
       <h2>회원가입</h2>
-      <form id="signupForm" method="post">
+      <form id="signupForm" method="post" action="javascript:void(0);">
         <div class="form-group">
           <label for="signupEmail">이메일 (로그인용)</label>
           <input type="email" id="signupEmail" autocomplete="email" required placeholder="example@email.com">
@@ -1611,7 +1611,7 @@
     <!-- 3. 로그인 -->
     <section id="login" class="section">
       <h2>로그인</h2>
-      <form id="loginForm" method="post">
+      <form id="loginForm" method="post" action="javascript:void(0);">
         <div class="form-group">
           <label for="loginEmail">이메일</label>
           <input type="email" id="loginEmail" autocomplete="email" required>
@@ -1664,7 +1664,7 @@
         <p style="font-size:0.78rem; color:#555555; margin-bottom:1.1rem;">
           회원 정보와 개인통관고유부호를 수정하면 Supabase <code>profiles</code> 테이블과 계정 메타데이터에 반영되며, 주문 시 기본 정보로 사용됩니다.
         </p>
-        <form id="accountSettingsForm" method="post">
+        <form id="accountSettingsForm" method="post" action="javascript:void(0);">
           <div class="form-group">
             <label for="accEmail">이메일 (로그인 계정)</label>
             <input type="email" id="accEmail" readonly style="background:#f3f3f3; color:#555555;">
@@ -3818,9 +3818,10 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
             { key: "X-Content-Type-Options", value: "nosniff" },
             { key: "X-Frame-Options", value: "DENY" },
             { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+            { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
             {
               key: "Content-Security-Policy",
-              value: "default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';"
+              value: "default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
             }
           ]
         }
@@ -5068,6 +5069,12 @@ DB 권한(RLS) 및 테이블 컬럼을 확인해 주세요.`);
           if (!ensureAdminGate()) return; updateOrderStatus(sel.dataset.orderId, sel.value);
         }
       });
+    }
+
+    if (window.location.search && /[?&](password|token|email|customs|phone|account)=/i.test(window.location.search)) {
+      try {
+        window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
+      } catch (_) {}
     }
 
     bindAllEvents();
