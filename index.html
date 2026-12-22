@@ -4728,34 +4728,28 @@
       if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
         const statusEl = document.getElementById('ghStatusMsg');
         const ghMessages = [];
+        const ghErrors = [];
+
         try {
-          const pathList = parseImageList(imgPath);
-          const uploads = [];
-          if (pendingUploadedImages.length > 0) {
-            pendingUploadedImages.forEach((u, idx) => {
-              const targetPath = pathList[idx] || u.filePath;
-              if (u.dataUrl && u.dataUrl.includes(',') && targetPath && !targetPath.startsWith('data:')) {
-                uploads.push({ filePath: targetPath, base64: u.dataUrl.split(',')[1] });
-              }
-            });
-          } else if (pendingUploadedImageDataUrl && pendingUploadedImageDataUrl.includes(',') && pathList[0] && !pathList[0].startsWith('data:')) {
-            uploads.push({ filePath: pathList[0], base64: pendingUploadedImageDataUrl.split(',')[1] });
+          const imgRes = await uploadPendingImagesToGithub({
+            owner: ghCfg.owner,
+            repo: ghCfg.repo,
+            branch: ghCfg.branch,
+            token: ghCfg.token,
+            brand,
+            rawImgPath: imgPath,
+            statusEl
+          });
+          if (imgRes.uploaded.length > 0) {
+            ghMessages.push(`이미지(${imgRes.uploaded.join(', ')}) 업로드 완료`);
+          } else if (imgRes.skippedReason) {
+            ghErrors.push(`이미지 미업로드(${imgRes.skippedReason})`);
           }
+        } catch (imgErr) {
+          ghErrors.push(`이미지 업로드 실패(${imgErr && imgErr.message ? imgErr.message : String(imgErr)})`);
+        }
 
-          for (const up of uploads) {
-            if (statusEl) statusEl.innerText = `${up.filePath} 이미지 자동 업로드 중...`;
-            await upsertGithubFile({
-              owner: ghCfg.owner,
-              repo: ghCfg.repo,
-              branch: ghCfg.branch,
-              token: ghCfg.token,
-              filePath: up.filePath,
-              base64Content: up.base64,
-              commitMessage: `Add product image ${up.filePath} from VintageCore Admin`
-            });
-            ghMessages.push(`이미지(${up.filePath}) 업로드 완료`);
-          }
-
+        try {
           const jsPath = `brands/${brandToFolderSlug(brand)}/products.js`;
           const jsCode = document.getElementById('adminBrandJsOutput')?.value || '';
           if (statusEl) statusEl.innerText = `${jsPath} 자동 커밋 중...`;
@@ -4769,13 +4763,13 @@
             commitMessage: `Update ${jsPath} from VintageCore Admin`
           });
           ghMessages.push(`${jsPath} 커밋 완료`);
-          if (statusEl) statusEl.innerText = `자동 반영 완료: ${ghMessages.join(' / ')}`;
-          ghSummary = `GitHub: ${ghMessages.join(', ')}`;
-        } catch (ghErr) {
-          const gmsg = ghErr && ghErr.message ? ghErr.message : String(ghErr);
-          if (statusEl) statusEl.innerText = `GitHub 자동 반영 실패: ${gmsg}`;
-          ghSummary = `GitHub 실패(${gmsg})`;
+        } catch (jsErr) {
+          ghErrors.push(`products.js 커밋 실패(${jsErr && jsErr.message ? jsErr.message : String(jsErr)})`);
         }
+
+        const combinedStatus = [...ghMessages, ...ghErrors].join(' / ');
+        if (statusEl) statusEl.innerText = combinedStatus;
+        ghSummary = `GitHub: ${combinedStatus}`;
       } else {
         ghSummary = 'GitHub: 토큰/저장소 미입력(파일 다운로드/수동 커밋 가능)';
       }
@@ -4841,13 +4835,59 @@
     }
 
     function buildGhHeaders(token) {
-      const cleanToken = String(token || '').replace(/[^ -~]/g, '').trim();
+      const cleanToken = String(token || '').replace(/\s+/g, '').trim();
       const scheme = cleanToken.startsWith('github_pat_') ? 'Bearer' : 'token';
       return {
         'Authorization': `${scheme} ${cleanToken}`,
         'Accept': 'application/vnd.github+json',
         'Content-Type': 'application/json'
       };
+    }
+
+    async function uploadPendingImagesToGithub({ owner, repo, branch, token, brand, rawImgPath, statusEl }) {
+      const pathList = parseImageList(rawImgPath || '');
+      const uploads = [];
+
+      if (Array.isArray(pendingUploadedImages) && pendingUploadedImages.length > 0) {
+        pendingUploadedImages.forEach((u, idx) => {
+          const targetPath = (pathList[idx] || u.filePath || '').trim();
+          if (u.dataUrl && u.dataUrl.includes(',') && targetPath && !targetPath.startsWith('data:')) {
+            uploads.push({
+              filePath: targetPath,
+              base64: u.dataUrl.split(',')[1]
+            });
+          }
+        });
+      } else if (pendingUploadedImageDataUrl && pendingUploadedImageDataUrl.includes(',')) {
+        const fallbackPath = (pathList[0] || `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`).trim();
+        if (fallbackPath && !fallbackPath.startsWith('data:')) {
+          uploads.push({
+            filePath: fallbackPath,
+            base64: pendingUploadedImageDataUrl.split(',')[1]
+          });
+        }
+      }
+
+      if (uploads.length === 0) {
+        return { uploaded: [], skippedReason: '업로드할 이미지 파일 데이터가 없습니다. 이미지 파일을 다시 선택해 주세요.' };
+      }
+
+      const uploadedNames = [];
+      for (const up of uploads) {
+        if (statusEl) statusEl.innerText = `${up.filePath} 이미지 업로드 중...`;
+        await upsertGithubFile({
+          owner,
+          repo,
+          branch,
+          token,
+          filePath: up.filePath,
+          base64Content: up.base64,
+          commitMessage: `Add product image ${up.filePath} from VintageCore Admin`
+        });
+        uploadedNames.push(up.filePath);
+      }
+
+      return { uploaded: uploadedNames, skippedReason: '' };
     }
 
     function xhrGhRequest(url, options) {
@@ -4974,46 +5014,28 @@
 
       const brand = document.getElementById('adminProdBrand')?.value || 'BAPE';
       const pathInput = document.getElementById('adminProdImagePath');
-      const pathList = parseImageList(pathInput?.value || '');
-      const uploads = [];
-
-      if (pendingUploadedImages.length > 0) {
-        pendingUploadedImages.forEach((u, idx) => {
-          const targetPath = pathList[idx] || u.filePath;
-          if (u.dataUrl && u.dataUrl.includes(',') && targetPath && !targetPath.startsWith('data:')) {
-            uploads.push({ filePath: targetPath, base64: u.dataUrl.split(',')[1] });
-          }
-        });
-      } else if (pendingUploadedImageDataUrl && pendingUploadedImageDataUrl.includes(',')) {
-        const fallbackPath = pathList[0] || `brands/${brandToFolderSlug(brand)}/${pendingUploadedFileName || 'product.jpg'}`;
-        uploads.push({ filePath: fallbackPath, base64: pendingUploadedImageDataUrl.split(',')[1] });
-      }
-
-      if (uploads.length === 0) {
-        return alert('먼저 업로드할 이미지 파일을 선택해 주세요.');
-      }
-
       const statusEl = document.getElementById('ghStatusMsg');
+
       try {
-        const uploadedNames = [];
-        for (const up of uploads) {
-          if (statusEl) statusEl.innerText = `${up.filePath} 이미지 업로드 중...`;
-          await upsertGithubFile({
-            owner,
-            repo,
-            branch,
-            token,
-            filePath: up.filePath,
-            base64Content: up.base64,
-            commitMessage: `Add product image ${up.filePath} from VintageCore Admin`
-          });
-          uploadedNames.push(up.filePath);
+        const result = await uploadPendingImagesToGithub({
+          owner,
+          repo,
+          branch,
+          token,
+          brand,
+          rawImgPath: pathInput?.value || '',
+          statusEl
+        });
+        if (result.uploaded.length === 0) {
+          if (statusEl) statusEl.innerText = result.skippedReason;
+          return alert(result.skippedReason);
         }
-        if (statusEl) statusEl.innerText = `완료 (${uploadedNames.length}장): ${uploadedNames.join(', ')}`;
-        alert(`총 ${uploadedNames.length}장의 이미지가 GitHub 저장소에 업로드되었습니다:\n${uploadedNames.join('\n')}`);
+        if (statusEl) statusEl.innerText = `완료 (${result.uploaded.length}장): ${result.uploaded.join(', ')}`;
+        alert(`총 ${result.uploaded.length}장의 이미지가 GitHub 저장소에 업로드되었습니다:\n${result.uploaded.join('\n')}`);
       } catch (err) {
-        if (statusEl) statusEl.innerText = `실패: ${err.message}`;
-        alert(`이미지 업로드 실패: ${err.message}`);
+        const msg = err && err.message ? err.message : String(err);
+        if (statusEl) statusEl.innerText = `이미지 업로드 실패: ${msg}`;
+        alert(`이미지 업로드 실패: ${msg}`);
       }
     };
 
