@@ -87,10 +87,43 @@
 
 <script>
 (function() {
-  var isResetting = false;
-  var resetTimer = null;
   var homeRequestSeq = 0;
-  var lastHomeExecutedAt = 0;
+
+  function forceShowShopSection() {
+    var sections = document.querySelectorAll("section");
+    for (var i = 0; i < sections.length; i++) {
+      var sec = sections[i];
+      if (sec.id === "shop") {
+        sec.hidden = false;
+        sec.style.display = "";
+        sec.classList.remove("brand-view");
+        sec.classList.add("active");
+      } else {
+        sec.classList.remove("active", "open");
+        sec.hidden = true;
+        sec.style.display = "none";
+      }
+    }
+
+    var heading = document.getElementById("shopSectionHeading");
+    if (heading) heading.textContent = "전체상품";
+
+    var pdpSec = document.getElementById("productDetail");
+    if (pdpSec) {
+      pdpSec.classList.remove("active", "open");
+      pdpSec.hidden = true;
+      pdpSec.style.display = "none";
+    }
+
+    var adminSec = document.getElementById("admin");
+    if (adminSec) {
+      adminSec.classList.remove("active");
+      adminSec.setAttribute("aria-hidden", "true");
+    }
+
+    document.body.classList.remove("modal-open", "drawer-open");
+    document.documentElement.classList.remove("modal-open");
+  }
 
   function resetHeroTrackToFirstSlide() {
     var track = document.getElementById("heroTrack");
@@ -99,94 +132,63 @@
     var hasClones = track.querySelector('[data-clone="true"]') !== null;
     var pct = hasClones ? 100 : 0;
 
+    track.classList.add("no-transition");
     track.style.transition = "none";
     track.style.webkitTransition = "none";
     track.style.transform = "translate3d(-" + pct + "%, 0, 0)";
     void track.offsetHeight;
     track.style.transition = "";
     track.style.webkitTransition = "";
+    requestAnimationFrame(function() {
+      track.classList.remove("no-transition");
+    });
   }
 
-  function showHomeSectionFallback() {
-    var shopSec = document.getElementById("shop");
-    if (!shopSec) return;
-    var activeSections = document.querySelectorAll("section.active");
-    for (var i = 0; i < activeSections.length; i++) {
-      activeSections[i].classList.remove("active");
-    }
-    shopSec.classList.remove("brand-view");
-    shopSec.classList.add("active");
-  }
-
-  function goToFirstHeroScreen(e) {
+  function handleBrandHomeClick(e) {
     if (e) {
       e.preventDefault();
       e.stopImmediatePropagation();
     }
 
-    var now = Date.now();
-    // 1초 내 중복/연쇄 호출 방지
-    if (isResetting || (now - lastHomeExecutedAt < 350)) return;
-
-    isResetting = true;
-    lastHomeExecutedAt = now;
-    var currentSeq = ++homeRequestSeq;
-
-    if (resetTimer) {
-      clearTimeout(resetTimer);
-      resetTimer = null;
-    }
-
-    if (typeof window.goHome === "function") {
-      try {
-        window.goHome();
-      } catch (err) {
-        showHomeSectionFallback();
-      }
-    } else {
-      showHomeSectionFallback();
-    }
-
+    var seq = ++homeRequestSeq;
+    forceShowShopSection();
+    resetHeroTrackToFirstSlide();
     if (window.scrollY > 0) {
       window.scrollTo(0, 0);
     }
 
-    resetHeroTrackToFirstSlide();
-
-    resetTimer = setTimeout(function() {
-      if (currentSeq !== homeRequestSeq) return;
-      isResetting = false;
-      resetTimer = null;
-    }, 350);
+    if (typeof window.goHome === "function") {
+      try {
+        var res = window.goHome();
+        if (res && typeof res.then === "function") {
+          res.then(function() {
+            if (seq === homeRequestSeq) {
+              forceShowShopSection();
+              resetHeroTrackToFirstSlide();
+            }
+          }).catch(function() {
+            if (seq === homeRequestSeq) {
+              forceShowShopSection();
+              resetHeroTrackToFirstSlide();
+            }
+          });
+        }
+      } catch (_err) {
+        forceShowShopSection();
+      }
+    }
   }
 
   window.resetHeroTrackToFirstSlide = resetHeroTrackToFirstSlide;
-
-  // 외부(app.js 등)에서 window.goHome이 뒤늦게 중복 호출되는 경우 방어
-  function wrapGlobalGoHome() {
-    if (typeof window.goHome !== "function" || window.goHome.__vcWrapped) return;
-    var originalGoHome = window.goHome;
-    var wrappedGoHome = function() {
-      var now = Date.now();
-      if (now - lastHomeExecutedAt < 350) {
-        return;
-      }
-      lastHomeExecutedAt = now;
-      return originalGoHome.apply(this, arguments);
-    };
-    wrappedGoHome.__vcWrapped = true;
-    window.goHome = wrappedGoHome;
-  }
+  window.forceShowShopSection = forceShowShopSection;
 
   document.addEventListener("DOMContentLoaded", function() {
-    wrapGlobalGoHome();
     var brandBtn = document.getElementById("brandHomeBtn");
-    if (!brandBtn) return;
-    brandBtn.style.cursor = "pointer";
-    brandBtn.addEventListener("click", goToFirstHeroScreen, { capture: true });
+    if (brandBtn) {
+      brandBtn.style.cursor = "pointer";
+      brandBtn.addEventListener("click", handleBrandHomeClick, { capture: true });
+    }
   });
-
-  window.addEventListener("load", wrapGlobalGoHome);
 })();
 </script>
   <div class="container">
