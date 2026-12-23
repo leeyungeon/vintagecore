@@ -7,6 +7,8 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';">
   <title>VINTAGECORE - 레플리카 전문 샵</title>
+  <link rel="preload" as="image" href="banner1.jpg" fetchpriority="high">
+  <link rel="preconnect" href="https://esm.sh" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/notice.js" defer></script>
 </head>
@@ -92,23 +94,20 @@
     if (!track) return;
 
     var hasClones = track.querySelector('[data-clone="true"]') !== null;
-    var targetIndex = hasClones ? 1 : 0;
-    var pct = targetIndex * 100;
+    var pct = hasClones ? 100 : 0;
 
     track.style.transition = "none";
     track.style.webkitTransition = "none";
     track.style.transform = "translate3d(-" + pct + "%, 0, 0)";
-
-    requestAnimationFrame(function() {
-      track.style.transition = "";
-      track.style.webkitTransition = "";
-    });
+    void track.offsetHeight;
+    track.style.transition = "";
+    track.style.webkitTransition = "";
   }
 
   function goToFirstHeroScreen(e) {
     if (e) {
       e.preventDefault();
-      e.stopPropagation();
+      e.stopImmediatePropagation();
     }
     if (isResetting) return;
     isResetting = true;
@@ -130,24 +129,23 @@
     }
 
     if (window.scrollY > 0) {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      window.scrollTo(0, 0);
     }
 
     resetHeroTrackToFirstSlide();
 
-    requestAnimationFrame(function() {
+    setTimeout(function() {
       isResetting = false;
-    });
+    }, 150);
   }
 
   window.resetHeroTrackToFirstSlide = resetHeroTrackToFirstSlide;
 
   document.addEventListener("DOMContentLoaded", function() {
     var brandBtn = document.getElementById("brandHomeBtn");
-    if (brandBtn) {
-      brandBtn.style.cursor = "pointer";
-      brandBtn.addEventListener("click", goToFirstHeroScreen);
-    }
+    if (!brandBtn) return;
+    brandBtn.style.cursor = "pointer";
+    brandBtn.addEventListener("click", goToFirstHeroScreen, { capture: true });
   });
 })();
 </script>
@@ -157,9 +155,9 @@
       <div class="hero-slider">
         <button type="button" id="heroPrevBtn" class="hero-arrow hero-prev" aria-label="이전 배너">‹</button>
         <div class="hero-track" id="heroTrack">
-          <div class="hero-slide"><img src="banner1.jpg" alt="VINTAGECORE 배너 1" decoding="async"></div>
-          <div class="hero-slide"><img src="banner2.jpg" alt="VINTAGECORE 배너 2" decoding="async"></div>
-          <div class="hero-slide"><img src="banner3.jpg" alt="VINTAGECORE 배너 3" decoding="async"></div>
+          <div class="hero-slide"><img src="banner1.jpg" alt="VINTAGECORE 배너 1" fetchpriority="high" decoding="async"></div>
+          <div class="hero-slide"><img src="banner2.jpg" alt="VINTAGECORE 배너 2" loading="lazy" decoding="async"></div>
+          <div class="hero-slide"><img src="banner3.jpg" alt="VINTAGECORE 배너 3" loading="lazy" decoding="async"></div>
         </div>
         <button type="button" id="heroNextBtn" class="hero-arrow hero-next" aria-label="다음 배너">›</button>
       </div>
@@ -465,14 +463,14 @@
     </div>
   </footer>
 
-  <script src="brands/stone-island/products.js" onerror="void(0)"></script>
-  <script src="brands/bape/products.js" onerror="void(0)"></script>
-  <script src="brands/polo-ralph-lauren/products.js" onerror="void(0)"></script>
-  <script src="brands/chrome-hearts/products.js" onerror="void(0)"></script>
-  <script src="brands/cp-company/products.js" onerror="void(0)"></script>
-  <script src="brands/supreme/products.js" onerror="void(0)"></script>
-  <script src="brands/thom-browne/products.js" onerror="void(0)"></script>
-  <script src="products.js" onerror="void(0)"></script>
+  <script src="brands/stone-island/products.js" defer onerror="void(0)"></script>
+  <script src="brands/bape/products.js" defer onerror="void(0)"></script>
+  <script src="brands/polo-ralph-lauren/products.js" defer onerror="void(0)"></script>
+  <script src="brands/chrome-hearts/products.js" defer onerror="void(0)"></script>
+  <script src="brands/cp-company/products.js" defer onerror="void(0)"></script>
+  <script src="brands/supreme/products.js" defer onerror="void(0)"></script>
+  <script src="brands/thom-browne/products.js" defer onerror="void(0)"></script>
+  <script src="products.js" defer onerror="void(0)"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
