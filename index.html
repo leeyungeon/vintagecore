@@ -1563,10 +1563,43 @@
     }
 
 
-    /* Product Detail Page (PDP) - Reference Image 1 Style */
+    /* Product Detail Page (PDP) - Full-Screen Overlay over current scroll position */
     #productDetail {
+      display: none;
+      position: fixed;
+      top: 53px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 100%;
+      background: #ffffff;
+      z-index: 1100;
+      overflow-y: auto;
+      padding: 2rem 2rem 4.5rem;
+      margin: 0;
+      -webkit-overflow-scrolling: touch;
+    }
+    #productDetail.active {
+      display: block;
+    }
+    #productDetail .pdp-inner {
       max-width: 1380px;
-      padding: 2rem 2rem 4rem;
+      margin: 0 auto;
+    }
+    body.pdp-open {
+      overflow: hidden;
+    }
+    .bestseller-admin-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      background: #000000;
+      color: #ffffff;
+      margin-left: 0.4rem;
+      vertical-align: middle;
     }
     .pdp-layout {
       display: grid;
@@ -1865,6 +1898,7 @@
     }
     @media (max-width: 720px) {
       #productDetail {
+        top: 49px;
         padding: 1.25rem 1rem 3rem;
       }
       .pdp-thumb-btn {
@@ -2498,9 +2532,10 @@
       <div class="product-grid" id="productList"></div>
     </section>
 
-    <!-- 1-2. 상품 상세 페이지 (PDP) -->
-    <section id="productDetail" class="section">
-      <button type="button" class="pdp-back-btn" onclick="goHome()">‹ 목록으로 돌아가기</button>
+    <!-- 1-2. 상품 상세 페이지 (PDP) - 오버레이 -->
+    <section id="productDetail" class="section" role="dialog" aria-modal="true" aria-label="상품 상세 정보">
+      <div class="pdp-inner">
+      <button type="button" class="pdp-back-btn" onclick="closeProductDetail()">‹ 목록으로 돌아가기</button>
       <div class="pdp-layout">
         <div class="pdp-thumbs" id="pdpThumbs"></div>
         <div class="pdp-main-gallery">
@@ -2541,6 +2576,7 @@
       <div class="pdp-related">
         <div class="pdp-related-title">You may also like</div>
         <div class="product-grid" id="pdpRelatedList"></div>
+      </div>
       </div>
     </section>
 
@@ -2792,6 +2828,29 @@
       try {
         localStorage.setItem('vc_custom_brands', JSON.stringify(Array.from(new Set(list))));
       } catch (e) {}
+    }
+
+    function loadBestSellerKeys() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('vc_bestsellers') || '[]');
+        if (!Array.isArray(raw)) return [];
+        return raw.map(k => String(k || '').trim()).filter(Boolean);
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveBestSellerKeys(list) {
+      try {
+        localStorage.setItem('vc_bestsellers', JSON.stringify(Array.from(new Set(list))));
+      } catch (e) {}
+    }
+
+    function isGroupBestSeller(grp) {
+      if (!grp) return false;
+      if (grp.is_bestseller === true) return true;
+      const saved = loadBestSellerKeys();
+      return saved.includes(grp.groupKey) || saved.includes(String(grp.name || '').trim());
     }
 
     function loadCustomSubtypes() {
@@ -3173,7 +3232,7 @@
 
     function getProductsFingerprint(list) {
       return (Array.isArray(list) ? list : [])
-        .map(p => `${p.id ?? ''}:${p.name ?? ''}:${p.price ?? ''}:${p.size ?? ''}:${p.brand ?? ''}:${p.category ?? ''}:${p.img ?? ''}:${p.is_sold_out ? 1 : 0}`)
+        .map(p => `${p.id ?? ''}:${p.name ?? ''}:${p.price ?? ''}:${p.size ?? ''}:${p.brand ?? ''}:${p.category ?? ''}:${p.img ?? ''}:${p.is_sold_out ? 1 : 0}:${p.is_bestseller ? 1 : 0}`)
         .join('|');
     }
 
@@ -3459,8 +3518,12 @@
             img,
             images,
             rawImg,
+            is_bestseller: Boolean(p?.is_bestseller),
             variants: []
           });
+        }
+        if (p?.is_bestseller) {
+          map.get(key).is_bestseller = true;
         }
         const rawSize = typeof p?.size === 'string' ? p.size.trim() : (p?.size ? String(p.size) : '');
         map.get(key).variants.push({
@@ -3878,7 +3941,14 @@
         const detail = adminCheckError ? `\n오류: ${adminCheckError}` : `\n현재 UID: ${currentUser?.id || '없음'}`;
         return alert(`등록된 관리자 계정만 접근할 수 있습니다.${detail}`);
       }
-      document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+      if (id !== 'productDetail') {
+        const pdpEl = document.getElementById('productDetail');
+        if (pdpEl) pdpEl.classList.remove('active');
+        document.body.classList.remove('pdp-open');
+      }
+      document.querySelectorAll('.section').forEach(sec => {
+        if (sec.id !== 'productDetail') sec.classList.remove('active');
+      });
       targetSec.classList.add('active');
 
       if (id === 'shop') {
@@ -3932,7 +4002,12 @@
       } else if (currentSortKey === 'date-desc') {
         visibleGroups.sort((a, b) => b.orderIndex - a.orderIndex);
       } else if (currentSortKey === 'bestseller') {
-        visibleGroups.sort((a, b) => getAvailableCount(b) - getAvailableCount(a) || a.orderIndex - b.orderIndex);
+        visibleGroups.sort((a, b) => {
+          const ba = isGroupBestSeller(a) ? 1 : 0;
+          const bb = isGroupBestSeller(b) ? 1 : 0;
+          if (bb !== ba) return bb - ba;
+          return getAvailableCount(b) - getAvailableCount(a) || a.orderIndex - b.orderIndex;
+        });
       } else if (currentSortKey === 'alpha-asc') {
         visibleGroups.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
       } else if (currentSortKey === 'alpha-desc') {
@@ -3991,9 +4066,12 @@
 
       const bestsellerListEl = document.getElementById('bestsellerList');
       if (bestsellerListEl) {
-        const bestSellers = [...groupedProducts]
-          .sort((a, b) => getAvailableCount(b) - getAvailableCount(a) || a.orderIndex - b.orderIndex)
-          .slice(0, 4);
+        const manualBestSellers = groupedProducts.filter(g => isGroupBestSeller(g));
+        const bestSellers = manualBestSellers.length > 0
+          ? manualBestSellers
+          : [...groupedProducts]
+              .sort((a, b) => getAvailableCount(b) - getAvailableCount(a) || a.orderIndex - b.orderIndex)
+              .slice(0, 4);
 
         if (bestSellers.length === 0) {
           bestsellerListEl.innerHTML = `<p style="grid-column:1 / -1; text-align:center; padding:2rem 0; color:#666; font-size:0.8rem;">등록된 베스트셀러 상품이 없습니다.</p>`;
@@ -4108,9 +4186,21 @@
       pdpQty = 1;
 
       renderPdpView(grp);
-      await window.showSection('productDetail', { skipLoad: true });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const pdpSec = document.getElementById('productDetail');
+      if (pdpSec) {
+        pdpSec.classList.add('active');
+        pdpSec.scrollTop = 0;
+      }
+      document.body.classList.add('pdp-open');
       loadProducts({ silent: true });
+    };
+
+    window.closeProductDetail = function() {
+      const pdpSec = document.getElementById('productDetail');
+      if (pdpSec) {
+        pdpSec.classList.remove('active');
+      }
+      document.body.classList.remove('pdp-open');
     };
 
     window.selectSizeOption = function(variantIndex) {
@@ -5564,14 +5654,16 @@
           `;
         }).join('');
 
+        const isBest = isGroupBestSeller(grp);
         return `
           <div class="stock-group-card">
             <div class="admin-group-header">
               <div>
-                <div style="font-weight:bold;">[${escapeHtml(grp.brand)} · ${escapeHtml(grp.subtype)}] ${escapeHtml(grp.name)} (${Number(grp.price).toLocaleString()}원)</div>
+                <div style="font-weight:bold;">[${escapeHtml(grp.brand)} · ${escapeHtml(grp.subtype)}] ${escapeHtml(grp.name)} (${Number(grp.price).toLocaleString()}원)${isBest ? '<span class="bestseller-admin-badge">BEST</span>' : ''}</div>
                 ${grp.img ? `<div style="font-size:0.72rem; color:#666; margin-top:0.15rem;">이미지: ${escapeHtml(grp.img)}</div>` : ''}
               </div>
               <div class="admin-action-row">
+                <button type="button" class="btn btn-sm ${isBest ? '' : 'btn-outline'} toggle-bestseller-btn" data-group-idx="${gIdx}">${isBest ? '베스트셀러 해제' : '베스트셀러 지정'}</button>
                 <button type="button" class="btn btn-outline btn-sm edit-group-btn" data-group-idx="${gIdx}">제품 수정</button>
                 <button type="button" class="btn btn-danger btn-sm delete-group-btn" data-group-idx="${gIdx}">상품 삭제</button>
               </div>
@@ -5780,6 +5872,43 @@
       renderAdminStockList();
       syncBrandJsPreview(grp.brand);
       alert(`${grp.name} 상품이 삭제되었습니다.`);
+    };
+
+    const toggleBestSellerGroup = async function(groupIndex) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const grp = groupedProducts[groupIndex];
+      if (!grp) return;
+
+      const currentlyBest = isGroupBestSeller(grp);
+      const nextBest = !currentlyBest;
+
+      const savedKeys = loadBestSellerKeys();
+      let nextKeys;
+      if (nextBest) {
+        nextKeys = Array.from(new Set([...savedKeys, grp.groupKey, String(grp.name || '').trim()]));
+      } else {
+        nextKeys = savedKeys.filter(k => k !== grp.groupKey && k !== String(grp.name || '').trim());
+      }
+      saveBestSellerKeys(nextKeys);
+
+      // Try updating Supabase products table if is_bestseller column exists
+      const variants = getSafeVariants(grp);
+      const numericIds = variants.map(v => Number(v.id)).filter(n => Number.isFinite(n));
+      if (!usingFallbackProducts && numericIds.length > 0) {
+        const { error } = await supabase
+          .from('products')
+          .update({ is_bestseller: nextBest })
+          .in('id', numericIds);
+        if (error && !/column|schema cache|is_bestseller/i.test(error.message || '')) {
+          console.warn('베스트셀러 DB 반영 오류:', error.message);
+        }
+      }
+
+      grp.is_bestseller = nextBest;
+      window.renderProducts();
+      renderAdminStockList();
+      alert(nextBest ? `'${grp.name}' 상품이 베스트셀러로 지정되었습니다.` : `'${grp.name}' 상품이 베스트셀러에서 해제되었습니다.`);
     };
 
     const toggleSizeSoldOut = async function(productId, nextSoldOut) {
@@ -6529,6 +6658,11 @@
           if (!ensureAdminGate()) return;
           const nextVal = soldoutBtn.dataset.nextSoldout === 'true';
           toggleSizeSoldOut(soldoutBtn.dataset.productId, nextVal);
+          return;
+        }
+        const toggleBsBtn = e.target.closest('.toggle-bestseller-btn[data-group-idx]');
+        if (toggleBsBtn) {
+          if (!ensureAdminGate()) return; toggleBestSellerGroup(Number(toggleBsBtn.dataset.groupIdx));
           return;
         }
         const editGroupBtn = e.target.closest('.edit-group-btn[data-group-idx]');
