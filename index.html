@@ -85,19 +85,20 @@
 
 <script>
 (function() {
+  var isResetting = false;
+
   function resetHeroTrackToFirstSlide() {
     var track = document.getElementById("heroTrack");
     if (!track) return;
-    var slides = Array.prototype.slice.call(track.children).filter(function(el) {
-      return !el.dataset || el.dataset.clone !== "true";
-    });
+
     var hasClones = track.querySelector('[data-clone="true"]') !== null;
     var targetIndex = hasClones ? 1 : 0;
     var pct = targetIndex * 100;
+
     track.style.transition = "none";
     track.style.webkitTransition = "none";
     track.style.transform = "translate3d(-" + pct + "%, 0, 0)";
-    void track.offsetWidth;
+
     requestAnimationFrame(function() {
       track.style.transition = "";
       track.style.webkitTransition = "";
@@ -105,8 +106,13 @@
   }
 
   function goToFirstHeroScreen(e) {
-    if (e) e.preventDefault();
-    resetHeroTrackToFirstSlide();
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    if (isResetting) return;
+    isResetting = true;
+
     if (typeof window.goHome === "function") {
       try {
         window.goHome();
@@ -114,26 +120,29 @@
     } else {
       var shopSec = document.getElementById("shop");
       if (shopSec) {
-        document.querySelectorAll("section").forEach(function(s) { s.classList.remove("active"); });
+        var activeSections = document.querySelectorAll("section.active");
+        for (var i = 0; i < activeSections.length; i++) {
+          activeSections[i].classList.remove("active");
+        }
         shopSec.classList.remove("brand-view");
         shopSec.classList.add("active");
       }
-      window.scrollTo(0, 0);
     }
-    setTimeout(resetHeroTrackToFirstSlide, 0);
-    setTimeout(resetHeroTrackToFirstSlide, 60);
+
+    if (window.scrollY > 0) {
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    }
+
+    resetHeroTrackToFirstSlide();
+
+    requestAnimationFrame(function() {
+      isResetting = false;
+    });
   }
 
   window.resetHeroTrackToFirstSlide = resetHeroTrackToFirstSlide;
 
-  document.addEventListener("click", function(e) {
-    var btn = e.target.closest("#brandHomeBtn, #homeLogoLink, #brandWordmarkBtn");
-    if (btn) {
-      goToFirstHeroScreen(e);
-    }
-  }, true);
-
-  window.addEventListener("DOMContentLoaded", function() {
+  document.addEventListener("DOMContentLoaded", function() {
     var brandBtn = document.getElementById("brandHomeBtn");
     if (brandBtn) {
       brandBtn.style.cursor = "pointer";
