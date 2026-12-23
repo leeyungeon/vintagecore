@@ -1413,3 +1413,11 @@
     .policy-box h2 { font-size: 0.95rem; margin-bottom: 1.2rem; padding-bottom: 0.6rem; }
     .policy-content { background: #f7f7f7; padding: 1.15rem; font-size: 0.82rem; line-height: 1.7; margin-bottom: 1.25rem; max-height: 280px; overflow-y: auto; border-left: 2px solid #000000; }
     .policy-content p + p { margin-top: 0.55rem; }
+
+    /* Brand Home Button & Slider Transition Reset */
+    #brandHomeBtn {
+      cursor: pointer;
+    }
+    .hero-track.no-transition {
+      transition: none !important;
+    }

@@ -189,8 +189,14 @@ window.goHome = async function () {
   const shopSec = document.getElementById("shop");
   const heading = document.getElementById("shopSectionHeading");
   shopSec?.classList.remove("brand-view");
-  if (heading) heading.textContent = "전체 상품";
+  if (heading) heading.textContent = "전체상품";
+  const sortLabel = document.getElementById("sortTriggerLabel");
+  if (sortLabel) sortLabel.textContent = "정렬 기준";
+  document.querySelectorAll("#sortMenuList .sort-option-btn").forEach((btn, idx) => {
+    btn.classList.toggle("active", idx === 0);
+  });
   window.closeCategoryDrawer?.();
+  if (typeof window.resetHeroSlider === "function") window.resetHeroSlider();
   renderProducts();
   await window.showSection("shop", { skipLoad: true });
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -541,7 +547,7 @@ document.addEventListener("click", (e) => {
     window.selectBrandCategory(catBtn.dataset.brand || "ALL", "ALL");
     return;
   }
-  if (e.target.closest("#homeLogoLink, #brandWordmarkBtn")) {
+  if (e.target.closest("#brandHomeBtn, #homeLogoLink, #brandWordmarkBtn")) {
     e.preventDefault();
     window.goHome();
     return;

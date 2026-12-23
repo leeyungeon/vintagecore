@@ -68,7 +68,7 @@
       </aside>
     </div>
 
-    <h1 id="brandHomeBtn">VINTAGECORE</h1>
+    <h1 id="brandHomeBtn" title="메인 화면으로 이동">VINTAGECORE</h1>
 
     <nav>
       <span id="userStatus" class="user-badge"></span>
@@ -116,16 +116,16 @@
               <span id="sortTriggerLabel">정렬 기준</span>
               <span class="sort-chevron" aria-hidden="true">⌄</span>
             </button>
-            <ul class="sort-menu" id="sortMenu" role="listbox" aria-label="정렬 기준 선택">
-              <li><button type="button" class="sort-option active" data-sort="featured" data-label="추천">추천</button></li>
-              <li><button type="button" class="sort-option" data-sort="relevance" data-label="가장 관련성 높음">가장 관련성 높음</button></li>
-              <li><button type="button" class="sort-option" data-sort="bestseller" data-label="베스트셀러">베스트셀러</button></li>
-              <li><button type="button" class="sort-option" data-sort="alpha-asc" data-label="알파벳순, A-Z">알파벳순, A-Z</button></li>
-              <li><button type="button" class="sort-option" data-sort="alpha-desc" data-label="알파벳순, Z-A">알파벳순, Z-A</button></li>
-              <li><button type="button" class="sort-option" data-sort="price-asc" data-label="가격(낮은 가격부터)">가격(낮은 가격부터)</button></li>
-              <li><button type="button" class="sort-option" data-sort="price-desc" data-label="가격(높은 가격부터)">가격(높은 가격부터)</button></li>
-              <li><button type="button" class="sort-option" data-sort="date-asc" data-label="날짜(오래된 날짜부터)">날짜(오래된 날짜부터)</button></li>
-              <li><button type="button" class="sort-option" data-sort="date-desc" data-label="날짜(최신 날짜부터)">날짜(최신 날짜부터)</button></li>
+            <ul class="sort-menu" id="sortMenuList" role="listbox" aria-label="정렬 기준 선택">
+              <li><button type="button" class="sort-option sort-option-btn active" data-sort="featured" data-sort-value="featured" data-label="추천" data-sort-label="추천">추천</button></li>
+              <li><button type="button" class="sort-option sort-option-btn" data-sort="relevance" data-sort-value="relevance" data-label="가장 관련성 높음" data-sort-label="가장 관련성 높음">가장 관련성 높음</button></li>
+              <li><button type="button" class="sort-option sort-option-btn" data-sort="bestseller" data-sort-value="bestseller" data-label="베스트셀러" data-sort-label="베스트셀러">베스트셀러</button></li>
+              <li><button type="button" class="sort-option sort-option-btn" data-sort="alpha-asc" data-sort-value="alpha-asc" data-label="알파벳순, A-Z" data-sort-label="알파벳순, A-Z">알파벳순, A-Z</button></li>
+              <li><button type="button" class="sort-option sort-option-btn" data-sort="alpha-desc" data-sort-value="alpha-desc" data-label="알파벳순, Z-A" data-sort-label="알파벳순, Z-A">알파벳순, Z-A</button></li>
+              <li><button type="button" class="sort-option sort-option-btn" data-sort="price-asc" data-sort-value="price-asc" data-label="가격(낮은 가격부터)" data-sort-label="가격(낮은 가격부터)">가격(낮은 가격부터)</button></li>
+              <li><button type="button" class="sort-option sort-option-btn" data-sort="price-desc" data-sort-value="price-desc" data-label="가격(높은 가격부터)" data-sort-label="가격(높은 가격부터)">가격(높은 가격부터)</button></li>
+              <li><button type="button" class="sort-option sort-option-btn" data-sort="date-asc" data-sort-value="date-asc" data-label="날짜(오래된 날짜부터)" data-sort-label="날짜(오래된 날짜부터)">날짜(오래된 날짜부터)</button></li>
+              <li><button type="button" class="sort-option sort-option-btn" data-sort="date-desc" data-sort-value="date-desc" data-label="날짜(최신 날짜부터)" data-sort-label="날짜(최신 날짜부터)">날짜(최신 날짜부터)</button></li>
             </ul>
           </div>
         </div>
@@ -225,7 +225,7 @@
             <span>[필수] 제품 보증·A/S 불가 및 배송 지연·통관·거래 과정에서 발생하는 문제에 대해 운영자가 책임을 지지 않음(면책)에 동의합니다.</span>
           </label>
         </div>
-        <button type="submit" class="btn">가입 완료</button>
+        <button type="submit" id="signupSubmitBtn" class="btn">가입 완료</button>
       </form>
     </section>
 
@@ -241,7 +241,7 @@
           <label for="loginPassword">비밀번호</label>
           <input type="password" id="loginPassword" autocomplete="current-password" required>
         </div>
-        <button type="submit" class="btn">로그인</button>
+        <button type="submit" id="loginSubmitBtn" class="btn">로그인</button>
       </form>
     </section>
 
