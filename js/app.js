@@ -187,15 +187,30 @@ window.goHome = async function () {
   store.currentBrandFilter = "ALL";
   store.currentSubtypeFilter = "ALL";
   store.currentSortKey = "featured";
+
+  const sortLabelEl = document.getElementById("sortTriggerLabel");
+  if (sortLabelEl) sortLabelEl.textContent = "추천순";
+  document.querySelectorAll("#sortMenuList .sort-option-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.sortValue === "featured");
+  });
+
+  window.closePolicyModal?.();
+  window.closeSizeModal?.();
+  window.closeCartDrawer?.();
+  window.closeCategoryDrawer?.();
+
   const shopSec = document.getElementById("shop");
   const heading = document.getElementById("shopSectionHeading");
   shopSec?.classList.remove("brand-view");
   if (heading) heading.textContent = "전체 상품";
-  window.closeCategoryDrawer?.();
+
+  window.resetHeroSlider?.();
+  await window.showSection("shop", { forceBrandView: false, skipLoad: true });
+  window.resetHeroSlider?.();
   await fetchPromoBannersFromSupabase();
   renderPromoBanner();
   renderProducts();
-  await window.showSection("shop", { skipLoad: true });
+  window.scrollTo({ top: 0, behavior: "instant" });
   window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
@@ -508,9 +523,15 @@ window.stepPdpQty = stepPdpQty;
   startAutoSlide();
 
   window.resetHeroSlider = function () {
-    currentIndex = 1;
+    stopAutoSlide();
     isTransitioning = false;
-    setTranslate(currentIndex, false);
+    currentIndex = 1;
+    track.classList.add("no-transition");
+    track.style.transform = "translate3d(-100%, 0, 0)";
+    void track.offsetWidth;
+    requestAnimationFrame(() => {
+      track.classList.remove("no-transition");
+    });
     startAutoSlide();
   };
 })();
@@ -546,7 +567,11 @@ document.addEventListener("click", (e) => {
     window.selectBrandCategory(catBtn.dataset.brand || "ALL", "ALL");
     return;
   }
-  if (e.target.closest("#homeLogoLink, #brandWordmarkBtn")) {
+  if (
+    e.target.closest("#homeLogoLink, #brandWordmarkBtn, .brand-wordmark, .logo") ||
+    (e.target.tagName === "A" && e.target.textContent.trim().toUpperCase() === "VINTAGECORE") ||
+    (e.target.tagName === "BUTTON" && e.target.textContent.trim().toUpperCase() === "VINTAGECORE")
+  ) {
     e.preventDefault();
     window.goHome();
     return;
@@ -591,8 +616,8 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#policyModalCloseBtn")) return window.closePolicyModal();
   if (e.target.id === "policyModalOverlay") return window.closePolicyModal();
   if (e.target.closest("#pdpBackBtn")) return closeProductDetail();
-  if (e.target.closest("#pdpPrevBtn")) return stepPdpGallery(-1);
-  if (e.target.closest("#pdpNextBtn")) return stepPdpGallery(1);
+  if (e.target.closest("#pdpPrevImgBtn, #pdpPrevBtn")) return stepPdpGallery(-1);
+  if (e.target.closest("#pdpNextImgBtn, #pdpNextBtn")) return stepPdpGallery(1);
   const pdpThumb = e.target.closest(".pdp-thumb-btn");
   if (pdpThumb) return setPdpGalleryIndex(Number(pdpThumb.dataset.pdpImgIdx || 0));
   if (e.target.closest("#pdpQtyMinusBtn")) return stepPdpQty(-1);
