@@ -108,5 +108,59 @@ window.VINTAGECORE_BRAND_PRODUCTS["C.P COMPANY"] = [
     "size": "3XL",
     "img": "brands/c-p-company/a_c3b30690c9cc454eabd467b910607e3a.jpg, brands/c-p-company/a_60f9c11c01c24d0e99b3bf950d25bb9a.jpg",
     "is_sold_out": false
+  },
+  {
+    "id": 855,
+    "category": "JACKETS",
+    "name": "C.P. Company D.D. Shell Hooded Down Jacket Black",
+    "price": 128300,
+    "size": "S",
+    "img": "brands/c-p-company/a_c2229c6f0ee4457c9ac25301b89c8c77.jpg, brands/c-p-company/a_78a2ad03275c4e448a85ebd99b3cfbb6.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 856,
+    "category": "JACKETS",
+    "name": "C.P. Company D.D. Shell Hooded Down Jacket Black",
+    "price": 128300,
+    "size": "M",
+    "img": "brands/c-p-company/a_c2229c6f0ee4457c9ac25301b89c8c77.jpg, brands/c-p-company/a_78a2ad03275c4e448a85ebd99b3cfbb6.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 857,
+    "category": "JACKETS",
+    "name": "C.P. Company D.D. Shell Hooded Down Jacket Black",
+    "price": 128300,
+    "size": "L",
+    "img": "brands/c-p-company/a_c2229c6f0ee4457c9ac25301b89c8c77.jpg, brands/c-p-company/a_78a2ad03275c4e448a85ebd99b3cfbb6.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 858,
+    "category": "JACKETS",
+    "name": "C.P. Company D.D. Shell Hooded Down Jacket Black",
+    "price": 128300,
+    "size": "XL",
+    "img": "brands/c-p-company/a_c2229c6f0ee4457c9ac25301b89c8c77.jpg, brands/c-p-company/a_78a2ad03275c4e448a85ebd99b3cfbb6.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 859,
+    "category": "JACKETS",
+    "name": "C.P. Company D.D. Shell Hooded Down Jacket Black",
+    "price": 128300,
+    "size": "2XL",
+    "img": "brands/c-p-company/a_c2229c6f0ee4457c9ac25301b89c8c77.jpg, brands/c-p-company/a_78a2ad03275c4e448a85ebd99b3cfbb6.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 860,
+    "category": "JACKETS",
+    "name": "C.P. Company D.D. Shell Hooded Down Jacket Black",
+    "price": 128300,
+    "size": "3XL",
+    "img": "brands/c-p-company/a_c2229c6f0ee4457c9ac25301b89c8c77.jpg, brands/c-p-company/a_78a2ad03275c4e448a85ebd99b3cfbb6.jpg",
+    "is_sold_out": false
   }
 ];
