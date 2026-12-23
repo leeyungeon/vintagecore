@@ -183,35 +183,51 @@ window.selectSortOption = function (sortKey, labelText) {
   window.closeCategoryDrawer = () => scheduleClose(0);
 })();
 
+let isGoingHome = false;
+
 window.goHome = async function () {
-  store.currentBrandFilter = "ALL";
-  store.currentSubtypeFilter = "ALL";
-  store.currentSortKey = "featured";
+  if (isGoingHome) return;
+  isGoingHome = true;
 
-  const sortLabelEl = document.getElementById("sortTriggerLabel");
-  if (sortLabelEl) sortLabelEl.textContent = "추천순";
-  document.querySelectorAll("#sortMenuList .sort-option-btn").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.sortValue === "featured");
-  });
+  try {
+    store.currentBrandFilter = "ALL";
+    store.currentSubtypeFilter = "ALL";
+    store.currentSortKey = "featured";
 
-  window.closePolicyModal?.();
-  window.closeSizeModal?.();
-  window.closeCartDrawer?.();
-  window.closeCategoryDrawer?.();
+    const sortLabelEl = document.getElementById("sortTriggerLabel");
+    if (sortLabelEl) sortLabelEl.textContent = "추천순";
+    document.querySelectorAll("#sortMenuList .sort-option-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.sortValue === "featured");
+    });
 
-  const shopSec = document.getElementById("shop");
-  const heading = document.getElementById("shopSectionHeading");
-  shopSec?.classList.remove("brand-view");
-  if (heading) heading.textContent = "전체 상품";
+    window.closePolicyModal?.();
+    window.closeSizeModal?.();
+    window.closeCartDrawer?.();
+    window.closeCategoryDrawer?.();
 
-  window.resetHeroSlider?.();
-  await window.showSection("shop", { forceBrandView: false, skipLoad: true });
-  window.resetHeroSlider?.();
-  await fetchPromoBannersFromSupabase();
-  renderPromoBanner();
-  renderProducts();
-  window.scrollTo({ top: 0, behavior: "instant" });
-  window.scrollTo({ top: 0, behavior: "smooth" });
+    const shopSec = document.getElementById("shop");
+    const heading = document.getElementById("shopSectionHeading");
+    shopSec?.classList.remove("brand-view");
+    if (heading) heading.textContent = "전체 상품";
+
+    // 섹션 전환, 슬라이더 리셋, 상품 렌더링, 스크롤을 1회씩만 즉시 처리
+    await window.showSection("shop", { forceBrandView: false, skipLoad: true, skipBannerFetch: true });
+    window.resetHeroSlider?.();
+    window.scrollTo(0, 0);
+
+    // 배너 최신화는 화면 전환 후 백그라운드에서 1회만 수행
+    fetchPromoBannersFromSupabase()
+      .then(() => {
+        if (document.getElementById("shop")?.classList.contains("active")) {
+          renderPromoBanner();
+        }
+      })
+      .catch((err) => safeConsoleError("PROMO_BANNER_REFRESH", err));
+  } finally {
+    setTimeout(() => {
+      isGoingHome = false;
+    }, 200);
+  }
 };
 
 window.selectBrandCategory = function (brand, subtype = "ALL") {
@@ -231,7 +247,7 @@ window.selectBrandCategory = function (brand, subtype = "ALL") {
     else heading.textContent = `전체 브랜드 · ${normalizedSub}`;
   }
   window.closeCategoryDrawer?.();
-  window.showSection("shop", { forceBrandView: isFiltered, skipLoad: true });
+  window.showSection("shop", { forceBrandView: isFiltered, skipLoad: true, skipBannerFetch: true });
   renderProducts();
   const targetHeading = document.querySelector(".collection-header");
   if (targetHeading) {
@@ -313,7 +329,7 @@ export function updateUserUI() {
 }
 
 window.showSection = async function (id, options = {}) {
-  const { forceBrandView = false, skipLoad = false } = options;
+  const { forceBrandView = false, skipLoad = false, skipBannerFetch = false } = options;
   window.closeCategoryDrawer?.();
   if (id !== "productDetail") closeProductDetail();
 
@@ -340,7 +356,9 @@ window.showSection = async function (id, options = {}) {
     const isFiltered = forceBrandView || store.currentBrandFilter !== "ALL" || store.currentSubtypeFilter !== "ALL";
     shopSec?.classList.toggle("brand-view", isFiltered);
     if (!isFiltered && heading) heading.textContent = "전체 상품";
-    await fetchPromoBannersFromSupabase();
+    if (!skipBannerFetch) {
+      await fetchPromoBannersFromSupabase();
+    }
     renderPromoBanner();
     if (!skipLoad) {
       await loadProducts({ silent: true }, () => {
@@ -568,7 +586,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (
-    e.target.closest("#homeLogoLink, #brandWordmarkBtn, .brand-wordmark, .logo") ||
+    e.target.closest("#brandHomeBtn, #homeLogoLink, #brandWordmarkBtn, .brand-wordmark, .logo") ||
     (e.target.tagName === "A" && e.target.textContent.trim().toUpperCase() === "VINTAGECORE") ||
     (e.target.tagName === "BUTTON" && e.target.textContent.trim().toUpperCase() === "VINTAGECORE")
   ) {
