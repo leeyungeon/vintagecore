@@ -291,7 +291,8 @@ export function populateAdminBannerForm() {
   }
 }
 
-function addNewAdminBanner() {
+async function addNewAdminBanner() {
+  if (!ensureAdminGate()) return alert("권한이 없습니다.");
   const list = loadPromoBannersList();
   const newId = `banner-${Date.now()}`;
   list.push(
@@ -306,24 +307,28 @@ function addNewAdminBanner() {
       list.length
     )
   );
-  savePromoBannersList(list);
+  const res = await savePromoBannersList(list);
   setActiveEditingBannerId(newId);
   populateAdminBannerForm();
   renderPromoBanner();
+  if (!res?.ok) alert(`Supabase 저장 실패: ${res?.error || "오류"}`);
 }
 
-function deleteAdminBanner(bannerId) {
+async function deleteAdminBanner(bannerId) {
+  if (!ensureAdminGate()) return alert("권한이 없습니다.");
   let list = loadPromoBannersList();
   if (list.length <= 1) return alert("최소 1개의 배너는 유지되어야 합니다.");
   if (!confirm("선택한 배너를 삭제하시겠습니까?")) return;
   list = list.filter((b) => b.id !== bannerId);
-  savePromoBannersList(list);
+  const res = await savePromoBannersList(list, [bannerId]);
   if (activeEditingBannerId === bannerId) setActiveEditingBannerId(list[0]?.id || "banner-1");
   populateAdminBannerForm();
   renderPromoBanner();
+  if (!res?.ok) alert(`Supabase 삭제 실패: ${res?.error || "오류"}`);
 }
 
-function moveAdminBanner(bannerId, dir) {
+async function moveAdminBanner(bannerId, dir) {
+  if (!ensureAdminGate()) return alert("권한이 없습니다.");
   const list = loadPromoBannersList();
   const idx = list.findIndex((b) => b.id === bannerId);
   const targetIdx = idx + Number(dir || 0);
@@ -331,13 +336,15 @@ function moveAdminBanner(bannerId, dir) {
   const tmp = list[idx];
   list[idx] = list[targetIdx];
   list[targetIdx] = tmp;
-  savePromoBannersList(list);
+  const res = await savePromoBannersList(list);
   populateAdminBannerForm();
   renderPromoBanner();
+  if (!res?.ok) alert(`Supabase 순서 저장 실패: ${res?.error || "오류"}`);
 }
 
-function saveAdminBannerFromForm() {
-  savePromoBannerConfig({
+async function saveAdminBannerFromForm() {
+  if (!ensureAdminGate()) return alert("권한이 없습니다.");
+  const res = await savePromoBannerConfig({
     id: activeEditingBannerId || "banner-1",
     enabled: Boolean(document.getElementById("adminBannerEnabled")?.checked),
     title: (document.getElementById("adminBannerTitle")?.value || "").trim(),
@@ -355,14 +362,17 @@ function saveAdminBannerFromForm() {
   });
   renderAdminBannerList();
   renderPromoBanner();
-  alert("배너 설정이 저장되었습니다.");
+  if (res?.ok) alert("배너 설정이 Supabase에 저장되었습니다.");
+  else alert(`Supabase 저장 실패: ${res?.error || "오류"}`);
 }
 
-function resetAdminBannerToDefault() {
+async function resetAdminBannerToDefault() {
+  if (!ensureAdminGate()) return alert("권한이 없습니다.");
   if (!confirm("현재 선택된 배너를 기본값으로 초기화하시겠습니까?")) return;
-  savePromoBannerConfig({ ...DEFAULT_PROMO_BANNER_ITEM, id: activeEditingBannerId || "banner-1" });
+  const res = await savePromoBannerConfig({ ...DEFAULT_PROMO_BANNER_ITEM, id: activeEditingBannerId || "banner-1" });
   populateAdminBannerForm();
   renderPromoBanner();
+  if (!res?.ok) alert(`Supabase 초기화 저장 실패: ${res?.error || "오류"}`);
 }
 
 function handleAdminBannerFileChange(event) {
@@ -1293,6 +1303,9 @@ async function updateOrderStatus(orderId, status) {
 }
 
 export async function refreshAdminAll() {
+  await fetchPromoBannersFromSupabase();
+  populateAdminBannerForm();
+  renderPromoBanner();
   await loadProducts({ forceGroupRebuild: true }, () => {
     syncOpenSizeModal();
   });
