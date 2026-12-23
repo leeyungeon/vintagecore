@@ -2,111 +2,111 @@
 window.VINTAGECORE_BRAND_PRODUCTS = window.VINTAGECORE_BRAND_PRODUCTS || {};
 window.VINTAGECORE_BRAND_PRODUCTS["C.P COMPANY"] = [
   {
-    "id": 813,
+    "id": 825,
     "category": "JACKETS",
     "name": "C.P. Company D.D. Shell Hooded Puffer Jacket Fungi Grey",
     "price": 98300,
     "size": "S",
-    "img": "brands/bape/a_fcff0303917d4213b8b8a7f93afcc294.jpg, brands/bape/a_59502b0fde5b4f3c85e237ca4bdb6a0e.jpg",
+    "img": "brands/c-p-company/a_fcff0303917d4213b8b8a7f93afcc294.jpg, brands/c-p-company/a_59502b0fde5b4f3c85e237ca4bdb6a0e.jpg",
     "is_sold_out": false
   },
   {
-    "id": 814,
+    "id": 826,
     "category": "JACKETS",
     "name": "C.P. Company D.D. Shell Hooded Puffer Jacket Fungi Grey",
     "price": 98300,
     "size": "M",
-    "img": "brands/bape/a_fcff0303917d4213b8b8a7f93afcc294.jpg, brands/bape/a_59502b0fde5b4f3c85e237ca4bdb6a0e.jpg",
+    "img": "brands/c-p-company/a_fcff0303917d4213b8b8a7f93afcc294.jpg, brands/c-p-company/a_59502b0fde5b4f3c85e237ca4bdb6a0e.jpg",
     "is_sold_out": false
   },
   {
-    "id": 815,
+    "id": 827,
     "category": "JACKETS",
     "name": "C.P. Company D.D. Shell Hooded Puffer Jacket Fungi Grey",
     "price": 98300,
     "size": "L",
-    "img": "brands/bape/a_fcff0303917d4213b8b8a7f93afcc294.jpg, brands/bape/a_59502b0fde5b4f3c85e237ca4bdb6a0e.jpg",
+    "img": "brands/c-p-company/a_fcff0303917d4213b8b8a7f93afcc294.jpg, brands/c-p-company/a_59502b0fde5b4f3c85e237ca4bdb6a0e.jpg",
     "is_sold_out": false
   },
   {
-    "id": 816,
+    "id": 828,
     "category": "JACKETS",
     "name": "C.P. Company D.D. Shell Hooded Puffer Jacket Fungi Grey",
     "price": 98300,
     "size": "XL",
-    "img": "brands/bape/a_fcff0303917d4213b8b8a7f93afcc294.jpg, brands/bape/a_59502b0fde5b4f3c85e237ca4bdb6a0e.jpg",
+    "img": "brands/c-p-company/a_fcff0303917d4213b8b8a7f93afcc294.jpg, brands/c-p-company/a_59502b0fde5b4f3c85e237ca4bdb6a0e.jpg",
     "is_sold_out": false
   },
   {
-    "id": 817,
+    "id": 829,
     "category": "JACKETS",
     "name": "C.P. Company D.D. Shell Hooded Puffer Jacket Fungi Grey",
     "price": 98300,
     "size": "2XL",
-    "img": "brands/bape/a_fcff0303917d4213b8b8a7f93afcc294.jpg, brands/bape/a_59502b0fde5b4f3c85e237ca4bdb6a0e.jpg",
+    "img": "brands/c-p-company/a_fcff0303917d4213b8b8a7f93afcc294.jpg, brands/c-p-company/a_59502b0fde5b4f3c85e237ca4bdb6a0e.jpg",
     "is_sold_out": false
   },
   {
-    "id": 818,
+    "id": 830,
     "category": "JACKETS",
     "name": "C.P. Company D.D. Shell Hooded Puffer Jacket Fungi Grey",
     "price": 98300,
     "size": "3XL",
-    "img": "brands/bape/a_fcff0303917d4213b8b8a7f93afcc294.jpg, brands/bape/a_59502b0fde5b4f3c85e237ca4bdb6a0e.jpg",
+    "img": "brands/c-p-company/a_fcff0303917d4213b8b8a7f93afcc294.jpg, brands/c-p-company/a_59502b0fde5b4f3c85e237ca4bdb6a0e.jpg",
     "is_sold_out": false
   },
   {
-    "id": 819,
-    "category": "JACKETS",
-    "name": "C.P. Company D.D. Shell Hooded Puffer Jacket Fungi Grey",
+    "id": 831,
+    "category": "HOODIES",
+    "name": "C.P. Company D.D. Shell Hooded Down Jacket Gauze White",
     "price": 98300,
     "size": "S",
-    "img": "brands/c-p-company/a_fcff0303917d4213b8b8a7f93afcc294.jpg",
+    "img": "brands/bape/a_c3b30690c9cc454eabd467b910607e3a.jpg, brands/bape/a_60f9c11c01c24d0e99b3bf950d25bb9a.jpg",
     "is_sold_out": false
   },
   {
-    "id": 820,
-    "category": "JACKETS",
-    "name": "C.P. Company D.D. Shell Hooded Puffer Jacket Fungi Grey",
+    "id": 832,
+    "category": "HOODIES",
+    "name": "C.P. Company D.D. Shell Hooded Down Jacket Gauze White",
     "price": 98300,
     "size": "M",
-    "img": "brands/c-p-company/a_fcff0303917d4213b8b8a7f93afcc294.jpg",
+    "img": "brands/bape/a_c3b30690c9cc454eabd467b910607e3a.jpg, brands/bape/a_60f9c11c01c24d0e99b3bf950d25bb9a.jpg",
     "is_sold_out": false
   },
   {
-    "id": 821,
-    "category": "JACKETS",
-    "name": "C.P. Company D.D. Shell Hooded Puffer Jacket Fungi Grey",
+    "id": 833,
+    "category": "HOODIES",
+    "name": "C.P. Company D.D. Shell Hooded Down Jacket Gauze White",
     "price": 98300,
     "size": "L",
-    "img": "brands/c-p-company/a_fcff0303917d4213b8b8a7f93afcc294.jpg",
+    "img": "brands/bape/a_c3b30690c9cc454eabd467b910607e3a.jpg, brands/bape/a_60f9c11c01c24d0e99b3bf950d25bb9a.jpg",
     "is_sold_out": false
   },
   {
-    "id": 822,
-    "category": "JACKETS",
-    "name": "C.P. Company D.D. Shell Hooded Puffer Jacket Fungi Grey",
+    "id": 834,
+    "category": "HOODIES",
+    "name": "C.P. Company D.D. Shell Hooded Down Jacket Gauze White",
     "price": 98300,
     "size": "XL",
-    "img": "brands/c-p-company/a_fcff0303917d4213b8b8a7f93afcc294.jpg",
+    "img": "brands/bape/a_c3b30690c9cc454eabd467b910607e3a.jpg, brands/bape/a_60f9c11c01c24d0e99b3bf950d25bb9a.jpg",
     "is_sold_out": false
   },
   {
-    "id": 823,
-    "category": "JACKETS",
-    "name": "C.P. Company D.D. Shell Hooded Puffer Jacket Fungi Grey",
+    "id": 835,
+    "category": "HOODIES",
+    "name": "C.P. Company D.D. Shell Hooded Down Jacket Gauze White",
     "price": 98300,
     "size": "2XL",
-    "img": "brands/c-p-company/a_fcff0303917d4213b8b8a7f93afcc294.jpg",
+    "img": "brands/bape/a_c3b30690c9cc454eabd467b910607e3a.jpg, brands/bape/a_60f9c11c01c24d0e99b3bf950d25bb9a.jpg",
     "is_sold_out": false
   },
   {
-    "id": 824,
-    "category": "JACKETS",
-    "name": "C.P. Company D.D. Shell Hooded Puffer Jacket Fungi Grey",
+    "id": 836,
+    "category": "HOODIES",
+    "name": "C.P. Company D.D. Shell Hooded Down Jacket Gauze White",
     "price": 98300,
     "size": "3XL",
-    "img": "brands/c-p-company/a_fcff0303917d4213b8b8a7f93afcc294.jpg",
+    "img": "brands/bape/a_c3b30690c9cc454eabd467b910607e3a.jpg, brands/bape/a_60f9c11c01c24d0e99b3bf950d25bb9a.jpg",
     "is_sold_out": false
   }
 ];
