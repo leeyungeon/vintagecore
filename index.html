@@ -1464,56 +1464,35 @@
 
 /* Admin Panels, Orders & Stock */
 
-    /* Admin Category Tabs */
-    .admin-tabs-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      border-bottom: 2px solid #000000;
-      padding-bottom: 0.75rem;
-      margin-bottom: 1.5rem;
-    }
-    .admin-tab-btn {
-      background: #ffffff;
-      color: #333333;
-      border: 1px solid #d4d4d4;
-      padding: 0.55rem 1.05rem;
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .admin-tab-btn:hover {
-      border-color: #000000;
-      color: #000000;
-    }
-    .admin-tab-btn.active {
-      background: #000000;
-      color: #ffffff;
-      border-color: #000000;
-    }
-    .admin-tab-pane {
-      display: none;
-    }
-    .admin-tab-pane.active {
-      display: block;
-    }
-    @media (max-width: 720px) {
-      .admin-tab-btn {
-        flex: 1 1 calc(50% - 0.45rem);
-        text-align: center;
-        padding: 0.5rem 0.6rem;
-        font-size: 0.72rem;
-      }
-    }
-
-    .admin-panel-box {
-      border: 1px solid #000000;
-      background: #fafafa;
-      padding: 1.25rem;
-      margin-bottom: 1.5rem;
-    }
+    /* Premium admin workspace */
+    #admin { background:#f5f5f4; padding:clamp(1rem,3vw,2.4rem); }
+    #admin > h2 { font-size:clamp(1.55rem,3vw,2.35rem); letter-spacing:-.055em; font-weight:900; margin:0 0 .35rem; }
+    .admin-workspace-head { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap; padding:1.5rem; margin-bottom:1.15rem; color:#fff; background:linear-gradient(125deg,#111 0%,#292929 58%,#49443e 100%); border-radius:18px; box-shadow:0 16px 40px rgba(0,0,0,.12); }
+    .admin-workspace-head h2 { color:#fff; margin:0 0 .35rem; font-size:clamp(1.5rem,3vw,2.2rem); letter-spacing:-.055em; }
+    .admin-workspace-head p { color:rgba(255,255,255,.68); margin:0; font-size:.8rem; }
+    .admin-head-meta { display:flex; gap:.55rem; align-items:center; flex-wrap:wrap; }
+    .admin-live-pill { display:inline-flex; align-items:center; gap:.45rem; padding:.5rem .75rem; border:1px solid rgba(255,255,255,.2); border-radius:999px; background:rgba(255,255,255,.09); color:#fff; font-size:.7rem; font-weight:800; letter-spacing:.04em; }
+    .admin-live-pill:before { content:''; width:7px; height:7px; border-radius:50%; background:#9ae6b4; box-shadow:0 0 0 3px rgba(154,230,180,.13); }
+    .admin-tabs-bar { display:flex; flex-wrap:wrap; gap:.35rem; padding:.45rem; margin:0 0 1.25rem; background:#fff; border:1px solid #e7e5e4; border-radius:13px; box-shadow:0 4px 14px rgba(0,0,0,.035); }
+    .admin-tab-btn { background:transparent; color:#666; border:1px solid transparent; border-radius:9px; padding:.72rem 1rem; font-size:.76rem; font-weight:800; letter-spacing:-.01em; cursor:pointer; transition:all .18s ease; }
+    .admin-tab-btn:hover { color:#111; background:#f5f5f4; }
+    .admin-tab-btn.active { color:#fff; background:#171717; border-color:#171717; box-shadow:0 4px 10px rgba(0,0,0,.14); }
+    .admin-tab-pane { display:none; }
+    .admin-tab-pane.active { display:block; animation:adminPaneIn .22s ease both; }
+    @keyframes adminPaneIn { from {opacity:0;transform:translateY(5px)} to {opacity:1;transform:translateY(0)} }
+    .admin-panel-box { border:1px solid #e7e5e4; border-radius:15px; background:#fff; padding:clamp(1rem,2.3vw,1.6rem); margin-bottom:1.15rem; box-shadow:0 5px 20px rgba(0,0,0,.035); }
+    .admin-panel-box .sub-heading { color:#171717; letter-spacing:-.025em; }
+    .admin-panel-box label { color:#45403c; font-size:.7rem; font-weight:800; letter-spacing:.035em; }
+    .admin-panel-box input:not([type=checkbox]):not([type=color]):not([type=file]), .admin-panel-box select, .admin-panel-box textarea { border:1px solid #dedbd7; border-radius:8px; background:#fff; min-height:42px; transition:border-color .16s,box-shadow .16s; }
+    .admin-panel-box input:focus, .admin-panel-box select:focus, .admin-panel-box textarea:focus { outline:none; border-color:#78716c; box-shadow:0 0 0 3px rgba(120,113,108,.12); }
+    .admin-panel-box .btn { border-radius:8px; font-weight:800; }
+    .admin-panel-box .btn-outline { border-color:#d6d3d1; }
+    .admin-banner-live-status { display:flex; align-items:center; gap:.55rem; padding:.7rem .85rem; margin-top:.9rem; border-radius:9px; background:#f5f5f4; color:#57534e; font-size:.74rem; font-weight:700; }
+    .admin-banner-live-status.is-saving { background:#fffbeb; color:#92400e; }
+    .admin-banner-live-status.is-saved { background:#ecfdf5; color:#047857; }
+    .admin-banner-live-status.is-error { background:#fef2f2; color:#b91c1c; }
+    .admin-banner-live-status:before { content:''; width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:currentColor; }
+    @media (max-width:720px) { #admin { padding:1rem .75rem; } .admin-tab-btn { flex:1 1 calc(50% - .35rem); text-align:center; padding:.68rem .45rem; font-size:.7rem; } .admin-workspace-head { padding:1.15rem; border-radius:13px; } }
     .admin-grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -3015,6 +2994,7 @@
     const DEFAULT_PROMO_BANNER = { ...DEFAULT_PROMO_BANNER_ITEM };
 
     let activeEditingBannerId = 'banner-1';
+    let pendingBannerUploadFile = null; // { filePath, dataUrl, fileName }
 
     function normalizeBannerItem(item, index = 0) {
       const base = { ...DEFAULT_PROMO_BANNER_ITEM, ...(item && typeof item === 'object' ? item : {}) };
@@ -3043,6 +3023,10 @@
           if (singleParsed && typeof singleParsed === 'object') {
             return [normalizeBannerItem(singleParsed, 0)];
           }
+        }
+        const multiSeed = window.__VC_PERSISTED_BANNERS__;
+        if (Array.isArray(multiSeed) && multiSeed.length > 0) {
+          return multiSeed.map((b, i) => normalizeBannerItem(b, i));
         }
         const seed = window.__VC_PERSISTED_BANNER__;
         if (Array.isArray(seed) && seed.length > 0) {
@@ -3233,7 +3217,61 @@
       }
     }
 
-    function addNewAdminBanner() {
+    async function syncBannersToGithubIndex({ commitMessage = 'Update promo banners in index.html', uploadPendingImg = true } = {}) {
+      const statusEl = document.getElementById('adminBannerStatusMsg');
+      const ghCfg = getGhConfig();
+      if (!ghCfg.owner || !ghCfg.repo || !ghCfg.token) {
+        return { synced: false, message: 'GitHub 설정(Owner/Repo/Token) 미입력 — 로컬 저장 및 파일 다운로드만 반영됨' };
+      }
+
+      const uploadedNotes = [];
+      let currentBanners = loadPromoBannersList();
+      const editingBanner = currentBanners.find(b => b.id === activeEditingBannerId) || currentBanners[0];
+
+      if (uploadPendingImg && pendingBannerUploadFile && pendingBannerUploadFile.dataUrl && pendingBannerUploadFile.dataUrl.includes(',')) {
+        const repoImgPath = pendingBannerUploadFile.filePath || `banners/${pendingBannerUploadFile.fileName || 'banner.jpg'}`;
+        if (statusEl) statusEl.innerText = `GitHub 배너 이미지(${repoImgPath}) 업로드 중...`;
+        await upsertGithubFile({
+          owner: ghCfg.owner,
+          repo: ghCfg.repo,
+          branch: ghCfg.branch,
+          token: ghCfg.token,
+          filePath: repoImgPath,
+          base64Content: pendingBannerUploadFile.dataUrl.split(',')[1],
+          commitMessage: `Upload promo banner image ${repoImgPath} from VintageCore Admin`
+        });
+        uploadedNotes.push(`이미지 ${repoImgPath} 업로드 완료`);
+
+        if (editingBanner) {
+          editingBanner.img = repoImgPath;
+          currentBanners = savePromoBannersList(currentBanners);
+          const pathInput = document.getElementById('adminBannerImgPath');
+          if (pathInput) pathInput.value = repoImgPath;
+        }
+        pendingBannerUploadFile = null;
+      }
+
+      if (statusEl) statusEl.innerText = `GitHub ${ghCfg.owner}/${ghCfg.repo} (${ghCfg.branch})의 index.html 자동 커밋 중...`;
+      const htmlSnapshot = buildUpdatedIndexHtmlSnapshot();
+      await upsertGithubFile({
+        owner: ghCfg.owner,
+        repo: ghCfg.repo,
+        branch: ghCfg.branch,
+        token: ghCfg.token,
+        filePath: 'index.html',
+        base64Content: utf8ToBase64(htmlSnapshot),
+        commitMessage
+      });
+
+      const extraText = uploadedNotes.length > 0 ? ` (${uploadedNotes.join(', ')})` : '';
+      const msg = `GitHub ${ghCfg.owner}/${ghCfg.repo} (${ghCfg.branch})의 index.html 자동 반영 완료${extraText}`;
+      if (statusEl) statusEl.innerText = msg;
+      return { synced: true, message: msg };
+    }
+
+    async function addNewAdminBanner() {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
       const list = loadPromoBannersList();
       const newId = `banner-${Date.now()}`;
       const created = normalizeBannerItem({
@@ -3248,11 +3286,23 @@
       activeEditingBannerId = newId;
       populateAdminBannerForm();
       renderPromoBanner();
-      const statusEl = document.getElementById('adminBannerStatusMsg');
-      if (statusEl) statusEl.innerText = `새 배너(#${list.length})가 추가되었습니다. 내용을 수정한 뒤 저장하세요.`;
+
+      try {
+        const ghRes = await syncBannersToGithubIndex({
+          commitMessage: `Add promo banner (${created.title}) in index.html`,
+          uploadPendingImg: false
+        });
+        alert(`새 배너(#${list.length})가 추가되었습니다.\n- ${ghRes.message}`);
+      } catch (err) {
+        const statusEl = document.getElementById('adminBannerStatusMsg');
+        if (statusEl) statusEl.innerText = `로컬 추가됨 · GitHub index.html 반영 실패: ${err.message}`;
+        alert(`새 배너는 추가되었으나 GitHub index.html 반영에 실패했습니다:\n${err.message}`);
+      }
     }
 
-    function deleteAdminBanner(bannerId) {
+    async function deleteAdminBanner(bannerId) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
       let list = loadPromoBannersList();
       if (list.length <= 1) {
         return alert('최소 1개의 배너는 유지되어야 합니다. 숨기려면 "메인 화면에 배너 표시" 체크를 해제하세요.');
@@ -3265,11 +3315,21 @@
       }
       populateAdminBannerForm();
       renderPromoBanner();
-      const statusEl = document.getElementById('adminBannerStatusMsg');
-      if (statusEl) statusEl.innerText = '배너가 삭제되었습니다.';
+
+      try {
+        const ghRes = await syncBannersToGithubIndex({
+          commitMessage: `Delete promo banner (${bannerId}) in index.html`,
+          uploadPendingImg: false
+        });
+        alert(`배너가 삭제되었습니다.\n- ${ghRes.message}`);
+      } catch (err) {
+        const statusEl = document.getElementById('adminBannerStatusMsg');
+        if (statusEl) statusEl.innerText = `로컬 삭제됨 · GitHub index.html 반영 실패: ${err.message}`;
+        alert(`배너는 삭제되었으나 GitHub index.html 반영에 실패했습니다:\n${err.message}`);
+      }
     }
 
-    function moveAdminBanner(bannerId, dir) {
+    async function moveAdminBanner(bannerId, dir) {
       const list = loadPromoBannersList();
       const idx = list.findIndex(b => b.id === bannerId);
       const targetIdx = idx + Number(dir || 0);
@@ -3280,9 +3340,32 @@
       savePromoBannersList(list);
       populateAdminBannerForm();
       renderPromoBanner();
+
+      if (currentUser && adminProfile) {
+        try {
+          await syncBannersToGithubIndex({
+            commitMessage: `Reorder promo banners in index.html`,
+            uploadPendingImg: false
+          });
+        } catch (err) {
+          const statusEl = document.getElementById('adminBannerStatusMsg');
+          if (statusEl) statusEl.innerText = `순서 변경됨 · GitHub index.html 반영 실패: ${err.message}`;
+        }
+      }
     }
 
-    function saveAdminBannerFromForm() {
+    async function saveAdminBannerFromForm({ silent = false } = {}) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+
+      const ghCfgForBanner = getGhConfig();
+      const hasGithubBannerConfig = Boolean(ghCfgForBanner.owner && ghCfgForBanner.repo && ghCfgForBanner.token);
+      let imgVal = (document.getElementById('adminBannerImgPath')?.value || '').trim();
+      if (pendingBannerUploadFile) {
+        // GitHub 미설정 시에는 미리보기용 data URL을 보존해 깨진 저장소 경로가 생기지 않게 합니다.
+        imgVal = hasGithubBannerConfig ? pendingBannerUploadFile.filePath : pendingBannerUploadFile.dataUrl;
+      }
+
       const cfg = {
         id: activeEditingBannerId || 'banner-1',
         enabled: Boolean(document.getElementById('adminBannerEnabled')?.checked),
@@ -3293,7 +3376,7 @@
         bgColor: document.getElementById('adminBannerBgColor')?.value || '#0b0b0b',
         titleSize: Number(document.getElementById('adminBannerTitleSize')?.value || 26),
         subtitleSize: Number(document.getElementById('adminBannerSubtitleSize')?.value || 15),
-        img: (document.getElementById('adminBannerImgPath')?.value || '').trim(),
+        img: imgVal,
         link: (document.getElementById('adminBannerLink')?.value || '').trim(),
         position: document.getElementById('adminBannerPosition')?.value || 'after-bestseller',
         textAlign: document.getElementById('adminBannerTextAlign')?.value || 'left',
@@ -3302,32 +3385,88 @@
       savePromoBannerConfig(cfg);
       renderAdminBannerList();
       renderPromoBanner();
-      const statusEl = document.getElementById('adminBannerStatusMsg');
-      if (statusEl) statusEl.innerText = '배너 설정이 저장되어 메인 화면에 즉시 반영되었습니다.';
-      alert('배너 설정이 저장되었습니다.');
+
+      try {
+        const ghRes = await syncBannersToGithubIndex({
+          commitMessage: `Update promo banner (${cfg.title || cfg.id}) in index.html`,
+          uploadPendingImg: true
+        });
+        populateAdminBannerForm();
+        const statusEl = document.getElementById('adminBannerStatusMsg');
+        if (statusEl) {
+          statusEl.textContent = ghRes.synced ? `✓ GitHub 저장 완료 · ${ghRes.message}` : `✓ 브라우저에 임시 저장됨 · ${ghRes.message}`;
+          statusEl.className = ghRes.synced ? 'admin-banner-live-status is-saved' : 'admin-banner-live-status';
+        }
+        if (!silent) alert(`배너 설정이 저장되어 메인 화면에 즉시 반영되었습니다.\n- ${ghRes.message}`);
+      } catch (err) {
+        const statusEl = document.getElementById('adminBannerStatusMsg');
+        if (statusEl) { statusEl.innerText = `메인 화면 반영됨 · GitHub 반영 실패: ${err.message}`; statusEl.className = 'admin-banner-live-status is-error'; }
+        if (!silent) alert(`메인 화면에는 반영되었으나 GitHub index.html 자동 반영에 실패했습니다:\n${err.message}`);
+      }
     }
 
-    function resetAdminBannerToDefault() {
+    async function resetAdminBannerToDefault() {
       if (!confirm('현재 선택된 배너를 기본값으로 초기화하시겠습니까?')) return;
+      pendingBannerUploadFile = null;
       savePromoBannerConfig({ ...DEFAULT_PROMO_BANNER_ITEM, id: activeEditingBannerId || 'banner-1' });
       populateAdminBannerForm();
       renderPromoBanner();
+
+      if (currentUser && adminProfile) {
+        try {
+          const ghRes = await syncBannersToGithubIndex({
+            commitMessage: `Reset promo banner in index.html`,
+            uploadPendingImg: false
+          });
+          alert(`배너 설정이 기본값으로 초기화되었습니다.\n- ${ghRes.message}`);
+          return;
+        } catch (err) {
+          const statusEl = document.getElementById('adminBannerStatusMsg');
+          if (statusEl) statusEl.innerText = `초기화됨 · GitHub index.html 반영 실패: ${err.message}`;
+        }
+      }
+      alert('배너 설정이 기본값으로 초기화되었습니다.');
+    }
+
+    let adminBannerAutoSaveTimer = null;
+    let adminBannerAutoSaveRunning = false;
+    let adminBannerAutoSaveQueued = false;
+    function scheduleAdminBannerAutoSave(reason = '변경 사항') {
       const statusEl = document.getElementById('adminBannerStatusMsg');
-      if (statusEl) statusEl.innerText = '배너 설정이 기본값으로 초기화되었습니다.';
+      if (statusEl) { statusEl.textContent = `${reason} 감지 · 잠시 후 GitHub에 자동 저장합니다…`; statusEl.className = 'admin-banner-live-status is-saving'; }
+      clearTimeout(adminBannerAutoSaveTimer);
+      adminBannerAutoSaveTimer = setTimeout(async () => {
+        if (adminBannerAutoSaveRunning) { adminBannerAutoSaveQueued = true; return; }
+        adminBannerAutoSaveRunning = true;
+        try {
+          await saveAdminBannerFromForm({ silent: true });
+        } finally {
+          adminBannerAutoSaveRunning = false;
+          if (adminBannerAutoSaveQueued) { adminBannerAutoSaveQueued = false; scheduleAdminBannerAutoSave('추가 변경 사항'); }
+        }
+      }, 1100);
     }
 
     function handleAdminBannerFileChange(event) {
       const file = event.target?.files?.[0];
       if (!file) return;
+      const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+      const repoPath = `banners/${Date.now()}-${safeFileName}`;
       const reader = new FileReader();
       reader.onload = (e) => {
         const dataUrl = String(e.target?.result || '');
+        pendingBannerUploadFile = {
+          fileName: safeFileName,
+          filePath: repoPath,
+          dataUrl
+        };
         const pathInput = document.getElementById('adminBannerImgPath');
-        if (pathInput) pathInput.value = dataUrl;
+        if (pathInput) pathInput.value = repoPath;
         const preview = document.getElementById('adminBannerImgPreview');
         if (preview) {
           preview.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="배너 미리보기" style="width:100%; height:100%; object-fit:cover;">`;
         }
+        scheduleAdminBannerAutoSave('배너 이미지 선택');
       };
       reader.readAsDataURL(file);
       event.target.value = '';
@@ -5795,10 +5934,64 @@
         subtypes: SUBTYPE_LIST,
         deletedBrands: deletedList
       });
-      seedScript.textContent = `window.__VC_PERSISTED_CATALOG__ = ${payload}; if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.brands)) { try { localStorage.setItem('vc_custom_brands', JSON.stringify(window.__VC_PERSISTED_CATALOG__.brands)); } catch (e) {} } if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.subtypes)) { try { localStorage.setItem('vc_custom_subtypes', JSON.stringify(window.__VC_PERSISTED_CATALOG__.subtypes)); } catch (e) {} } if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.deletedBrands)) { try { localStorage.setItem('vc_deleted_brands', JSON.stringify(window.__VC_PERSISTED_CATALOG__.deletedBrands)); } catch (e) {} }`;
+      const persistedBanners = loadPromoBannersList();
+      seedScript.textContent = `window.__VC_PERSISTED_CATALOG__ = ${payload};\nwindow.__VC_PERSISTED_BANNERS__ = ${JSON.stringify(persistedBanners)}; if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.brands)) { try { localStorage.setItem('vc_custom_brands', JSON.stringify(window.__VC_PERSISTED_CATALOG__.brands)); } catch (e) {} } if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.subtypes)) { try { localStorage.setItem('vc_custom_subtypes', JSON.stringify(window.__VC_PERSISTED_CATALOG__.subtypes)); } catch (e) {} } if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.deletedBrands)) { try { localStorage.setItem('vc_deleted_brands', JSON.stringify(window.__VC_PERSISTED_CATALOG__.deletedBrands)); } catch (e) {} }`;
       clone.querySelector('head')?.appendChild(seedScript);
 
       return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    async function syncCatalogAndIndexToGithub(commitSummary) {
+      const ghCfg = getGhConfig();
+      if (!ghCfg.owner || !ghCfg.repo || !ghCfg.token) {
+        return { synced: false, message: 'GitHub 설정 미입력 — 로컬 저장 및 index.html 다운로드로 반영할 수 있습니다.' };
+      }
+
+      const statusEl = document.getElementById('indexSyncStatusMsg') || document.getElementById('ghStatusMsg');
+      const notes = [];
+      const brandNames = Array.from(new Set(BRAND_ORDER.filter(b => b && b !== 'OTHER')));
+
+      for (const brand of brandNames) {
+        const jsPath = `brands/${brandToFolderSlug(brand)}/products.js`;
+        const items = products
+          .filter(p => resolveBrand(p) === brand)
+          .map((p, i) => ({
+            id: Number.isFinite(Number(p.id)) ? Number(p.id) : (300 + i),
+            category: resolveItemSubtype(p),
+            name: String(p.name || ''),
+            price: Number(p.price || 0),
+            size: String(p.size || 'FREE'),
+            img: String(p.img || ''),
+            is_sold_out: Boolean(p.is_sold_out)
+          }));
+        if (statusEl) statusEl.innerText = `${jsPath} 자동 업데이트 중...`;
+        await upsertGithubFile({
+          owner: ghCfg.owner,
+          repo: ghCfg.repo,
+          branch: ghCfg.branch,
+          token: ghCfg.token,
+          filePath: jsPath,
+          base64Content: utf8ToBase64(formatBrandProductsJs(brand, items)),
+          commitMessage: `${commitSummary} (${jsPath})`
+        });
+        notes.push(jsPath);
+      }
+
+      if (statusEl) statusEl.innerText = 'index.html 자동 업데이트 중...';
+      await upsertGithubFile({
+        owner: ghCfg.owner,
+        repo: ghCfg.repo,
+        branch: ghCfg.branch,
+        token: ghCfg.token,
+        filePath: 'index.html',
+        base64Content: utf8ToBase64(buildUpdatedIndexHtmlSnapshot()),
+        commitMessage: `${commitSummary} (index.html)`
+      });
+      notes.push('index.html');
+
+      const message = `GitHub 자동 반영 완료: ${notes.join(', ')}`;
+      if (statusEl) statusEl.innerText = message;
+      return { synced: true, message };
     }
 
     const VERCEL_SECURITY_CONFIG_JSON = JSON.stringify({
@@ -5871,20 +6064,13 @@
 
       const rawBrand = (document.getElementById('adminNewBrandInput')?.value || '').trim().toUpperCase();
       const rawCat = (document.getElementById('adminNewCategoryInput')?.value || '').trim().toUpperCase();
-
-      if (!rawBrand && !rawCat) {
-        return alert('추가할 브랜드 이름 또는 상품 유형을 입력해 주세요.');
+      if (!rawBrand && !rawCat) return alert('추가할 브랜드 이름 또는 상품 유형을 입력해 주세요.');
+      if (rawBrand === 'ALL' || rawBrand === 'OTHER' || rawCat === 'ALL' || rawCat === 'OTHER') {
+        return alert('ALL 또는 OTHER는 새 항목 이름으로 사용할 수 없습니다.');
       }
 
-      if (rawBrand) {
-        const nextCustomBrands = Array.from(new Set([...loadCustomBrands(), rawBrand]));
-        saveCustomBrands(nextCustomBrands);
-      }
-      if (rawCat && rawCat !== 'ALL') {
-        const nextCustomSubs = Array.from(new Set([...loadCustomSubtypes(), rawCat]));
-        saveCustomSubtypes(nextCustomSubs);
-      }
-
+      if (rawBrand) saveCustomBrands(Array.from(new Set([...loadCustomBrands(), rawBrand])));
+      if (rawCat) saveCustomSubtypes(Array.from(new Set([...loadCustomSubtypes(), rawCat])));
       refreshBrandAndSubtypeLists(products);
       renderBrandAndSubtypeControls();
       if (rawBrand) {
@@ -5892,58 +6078,34 @@
         if (brandSel) brandSel.value = rawBrand;
         syncBrandJsPreview(rawBrand);
       }
-      if (rawCat && rawCat !== 'ALL') {
+      if (rawCat) {
         const catSel = document.getElementById('adminProdCategory');
         if (catSel) catSel.value = rawCat;
       }
-
-      const statusEl = document.getElementById('indexSyncStatusMsg');
-      const ghCfg = getGhConfig();
-      let ghMsg = 'GitHub 설정 미입력 — 수정된 index.html 파일 다운로드/수동 커밋 가능';
-
-      if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
-        try {
-          if (statusEl) statusEl.innerText = 'GitHub index.html 자동 업데이트 커밋 중...';
-          const htmlSnapshot = buildUpdatedIndexHtmlSnapshot();
-          await upsertGithubFile({
-            owner: ghCfg.owner,
-            repo: ghCfg.repo,
-            branch: ghCfg.branch,
-            token: ghCfg.token,
-            filePath: 'index.html',
-            base64Content: utf8ToBase64(htmlSnapshot),
-            commitMessage: `Add brand/category (${rawBrand || rawCat}) and update index.html`
-          });
-          ghMsg = `GitHub ${ghCfg.owner}/${ghCfg.repo} (${ghCfg.branch})의 index.html 자동 커밋 완료`;
-          if (statusEl) statusEl.innerText = ghMsg;
-        } catch (err) {
-          ghMsg = `GitHub index.html 커밋 실패: ${err.message}`;
-          if (statusEl) statusEl.innerText = ghMsg;
-        }
-      } else if (statusEl) {
-        statusEl.innerText = ghMsg;
-      }
-
       if (document.getElementById('adminNewBrandInput')) document.getElementById('adminNewBrandInput').value = '';
       if (document.getElementById('adminNewCategoryInput')) document.getElementById('adminNewCategoryInput').value = '';
 
-      alert(`브랜드/유형 항목이 사이트 메뉴 및 등록 폼에 반영되었습니다.\n- ${ghMsg}`);
+      try {
+        const ghRes = await syncCatalogAndIndexToGithub(`Add brand/category (${rawBrand || rawCat})`);
+        const ghMsg = ghRes.message;
+        alert(`브랜드/유형 항목이 사이트 메뉴 및 등록 폼에 반영되었습니다.\n- ${ghMsg}`);
+      } catch (err) {
+        const ghMsg = `GitHub 자동 반영 실패: ${err.message}`;
+        const statusEl = document.getElementById('indexSyncStatusMsg');
+        if (statusEl) statusEl.innerText = ghMsg;
+        alert(`브랜드/유형은 로컬에 반영되었으나 GitHub 저장에 실패했습니다.\n${err.message}`);
+      }
     };
 
     const deleteBrandAndSyncIndex = async function(brandName) {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-
       const targetBrand = String(brandName || '').trim().toUpperCase();
       if (!targetBrand) return;
       if (!confirm(`'${targetBrand}' 브랜드를 메뉴 및 등록 목록에서 삭제하시겠습니까?`)) return;
 
-      const nextCustom = loadCustomBrands().filter(b => b !== targetBrand);
-      saveCustomBrands(nextCustom);
-
-      const nextDeleted = Array.from(new Set([...loadDeletedBrands(), targetBrand]));
-      saveDeletedBrands(nextDeleted);
-
+      saveCustomBrands(loadCustomBrands().filter(b => b !== targetBrand));
+      saveDeletedBrands(Array.from(new Set([...loadDeletedBrands(), targetBrand])));
       if (currentBrandFilter === targetBrand) {
         currentBrandFilter = 'ALL';
         currentSubtypeFilter = 'ALL';
@@ -5952,66 +6114,42 @@
         const heading = document.getElementById('shopSectionHeading');
         if (heading) heading.innerText = '전체상품';
       }
-
       refreshBrandAndSubtypeLists(products);
       renderBrandAndSubtypeControls();
       window.renderProducts();
 
-      const statusEl = document.getElementById('indexSyncStatusMsg');
-      const ghCfg = getGhConfig();
-      let ghMsg = 'GitHub 설정 미입력 — 수정된 index.html 파일 다운로드/수동 커밋 가능';
-
-      if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
-        try {
-          if (statusEl) statusEl.innerText = 'GitHub index.html 브랜드 삭제 커밋 중...';
-          const htmlSnapshot = buildUpdatedIndexHtmlSnapshot();
-          await upsertGithubFile({
-            owner: ghCfg.owner,
-            repo: ghCfg.repo,
-            branch: ghCfg.branch,
-            token: ghCfg.token,
-            filePath: 'index.html',
-            base64Content: utf8ToBase64(htmlSnapshot),
-            commitMessage: `Remove brand (${targetBrand}) and update index.html`
-          });
-          ghMsg = `GitHub ${ghCfg.owner}/${ghCfg.repo} (${ghCfg.branch})의 index.html 자동 커밋 완료`;
-          if (statusEl) statusEl.innerText = ghMsg;
-        } catch (err) {
-          ghMsg = `GitHub index.html 커밋 실패: ${err.message}`;
-          if (statusEl) statusEl.innerText = ghMsg;
-        }
-      } else if (statusEl) {
-        statusEl.innerText = ghMsg;
+      try {
+        const ghRes = await syncCatalogAndIndexToGithub(`Remove brand ${targetBrand}`);
+        alert(`'${targetBrand}' 브랜드가 삭제되었습니다.\n- ${ghRes.message}`);
+      } catch (err) {
+        const statusEl = document.getElementById('indexSyncStatusMsg');
+        if (statusEl) statusEl.innerText = `로컬 삭제됨 · GitHub 반영 실패: ${err.message}`;
+        alert(`브랜드는 로컬에서 삭제되었으나 GitHub 반영에 실패했습니다.\n${err.message}`);
       }
-
-      alert(`'${targetBrand}' 브랜드가 삭제되었습니다.\n- ${ghMsg}`);
     };
 
     const deleteSubtypeAndSyncIndex = async function(subtypeName) {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-
       const targetSub = String(subtypeName || '').trim().toUpperCase();
       if (!targetSub) return;
       if (!confirm(`'${targetSub}' 카테고리/유형을 메뉴 및 등록 목록에서 삭제하시겠습니까?`)) return;
 
-      const nextCustom = loadCustomSubtypes().filter(s => s !== targetSub);
-      saveCustomSubtypes(nextCustom);
-
-      const nextDeleted = Array.from(new Set([...loadDeletedSubtypes(), targetSub]));
-      saveDeletedSubtypes(nextDeleted);
-
-      if (currentSubtypeFilter === targetSub) {
-        currentSubtypeFilter = 'ALL';
-      }
-
+      saveCustomSubtypes(loadCustomSubtypes().filter(s => s !== targetSub));
+      saveDeletedSubtypes(Array.from(new Set([...loadDeletedSubtypes(), targetSub])));
+      if (currentSubtypeFilter === targetSub) currentSubtypeFilter = 'ALL';
       refreshBrandAndSubtypeLists(products);
       renderBrandAndSubtypeControls();
       window.renderProducts();
 
-      const statusEl = document.getElementById('indexSyncStatusMsg');
-      if (statusEl) statusEl.innerText = `'${targetSub}' 유형이 삭제되었습니다.`;
-      alert(`'${targetSub}' 카테고리/유형이 삭제되었습니다.`);
+      try {
+        const ghRes = await syncCatalogAndIndexToGithub(`Remove subtype ${targetSub}`);
+        alert(`'${targetSub}' 카테고리/유형이 삭제되었습니다.\n- ${ghRes.message}`);
+      } catch (err) {
+        const statusEl = document.getElementById('indexSyncStatusMsg');
+        if (statusEl) statusEl.innerText = `로컬 삭제됨 · GitHub 반영 실패: ${err.message}`;
+        alert(`유형은 로컬에서 삭제되었으나 GitHub 반영에 실패했습니다.\n${err.message}`);
+      }
     };
 
     function brandOptionsHtml(selectedBrand) {
@@ -6588,10 +6726,9 @@
     };
 
     const ADMIN_PANEL_MARKUP = `
-      <h2>어드민 관리 (등록된 관리자 전용)</h2>
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
-        <p id="adminInfo" style="color:#555; font-size:0.82rem; margin:0;"></p>
-        <button id="refreshAdminBtn" type="button" class="btn btn-outline btn-sm">전체 새로고침</button>
+      <div class="admin-workspace-head">
+        <div><h2>VINTAGECORE CONTROL</h2><p id="adminInfo">스토어 운영 및 콘텐츠 관리 워크스페이스</p></div>
+        <div class="admin-head-meta"><span class="admin-live-pill">ADMIN WORKSPACE</span><button id="refreshAdminBtn" type="button" class="btn btn-outline btn-sm" style="background:#fff;color:#171717;border-color:#fff;">↻ 전체 새로고침</button></div>
       </div>
 
       <div class="admin-tabs-bar" role="tablist" aria-label="어드민 관리 카테고리">
@@ -6700,7 +6837,7 @@
             <button type="button" id="saveAdminBannerBtn" class="btn btn-sm">배너 설정 저장 및 적용</button>
             <button type="button" id="resetAdminBannerBtn" class="btn btn-outline btn-sm">기본값으로 초기화</button>
           </div>
-          <p id="adminBannerStatusMsg" style="font-size:0.75rem; color:#555555; margin-top:0.5rem;"></p>
+          <div id="adminBannerStatusMsg" class="admin-banner-live-status" role="status" aria-live="polite">자동 저장 대기 · 배너를 수정하면 GitHub에 자동 반영됩니다.</div>
         </div>
       </div>
 
@@ -6813,8 +6950,9 @@
                 <input type="text" id="ghBranch" value="main" placeholder="main">
               </div>
               <div class="form-group">
-                <label for="ghToken">GitHub Personal Access Token (Contents RW)</label>
-                <input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_... 또는 ghp_... (브라우저에만 임시 저장)">
+                <label for="ghToken">GitHub Fine-grained Personal Access Token (Contents RW)</label>
+                <input type="password" id="ghToken" autocomplete="off" spellcheck="false" placeholder="github_pat_... (저장소 Contents 권한)">
+              <p style="font-size:.68rem;color:#78716c;margin:.35rem 0 0;">보안 안내: 토큰은 브라우저 로컬 저장소에 저장됩니다. 전용 저장소 1개에만 Contents 읽기/쓰기 권한을 부여한 토큰을 사용하고, 공용 PC에서는 저장하지 마세요.</p>
               </div>
             </div>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
@@ -6940,6 +7078,17 @@
           });
         });
       });
+
+      const bannerAutoSaveIds = new Set(['adminBannerEnabled','adminBannerTitle','adminBannerSubtitle','adminBannerTitleSize','adminBannerSubtitleSize','adminBannerTitleColor','adminBannerSubtitleColor','adminBannerBgColor','adminBannerLink','adminBannerPosition','adminBannerTextAlign','adminBannerImgPos','adminBannerImgPath']);
+      const bannerAutoSaveHandler = (event) => {
+        if (event.target && bannerAutoSaveIds.has(event.target.id)) scheduleAdminBannerAutoSave('배너 설정 변경');
+      };
+      const bannerForm = document.getElementById('adminBannerManager');
+      if (bannerForm && bannerForm.dataset.autoSaveBound !== 'true') {
+        bannerForm.dataset.autoSaveBound = 'true';
+        bannerForm.addEventListener('input', bannerAutoSaveHandler);
+        bannerForm.addEventListener('change', bannerAutoSaveHandler);
+      }
 
       loadGhConfig();
       renderBrandAndSubtypeControls();
