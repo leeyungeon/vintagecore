@@ -14,6 +14,7 @@ import {
   loadPersistedCatalogSeed,
   refreshBrandAndSubtypeLists,
   renderBrandAndSubtypeControls,
+  fetchPromoBannersFromSupabase,
   renderPromoBanner,
   resolveBrand,
   normalizeSubtype,
@@ -189,14 +190,10 @@ window.goHome = async function () {
   const shopSec = document.getElementById("shop");
   const heading = document.getElementById("shopSectionHeading");
   shopSec?.classList.remove("brand-view");
-  if (heading) heading.textContent = "전체상품";
-  const sortLabel = document.getElementById("sortTriggerLabel");
-  if (sortLabel) sortLabel.textContent = "정렬 기준";
-  document.querySelectorAll("#sortMenuList .sort-option-btn").forEach((btn, idx) => {
-    btn.classList.toggle("active", idx === 0);
-  });
+  if (heading) heading.textContent = "전체 상품";
   window.closeCategoryDrawer?.();
-  if (typeof window.resetHeroSlider === "function") window.resetHeroSlider();
+  await fetchPromoBannersFromSupabase();
+  renderPromoBanner();
   renderProducts();
   await window.showSection("shop", { skipLoad: true });
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -328,6 +325,7 @@ window.showSection = async function (id, options = {}) {
     const isFiltered = forceBrandView || store.currentBrandFilter !== "ALL" || store.currentSubtypeFilter !== "ALL";
     shopSec?.classList.toggle("brand-view", isFiltered);
     if (!isFiltered && heading) heading.textContent = "전체 상품";
+    await fetchPromoBannersFromSupabase();
     renderPromoBanner();
     if (!skipLoad) {
       await loadProducts({ silent: true }, () => {
@@ -344,6 +342,7 @@ window.showSection = async function (id, options = {}) {
   if (id === "accountSettings") await loadAccountSettings();
   if (id === "admin") {
     if (!ensureAdminGate()) return window.goHome?.();
+    await fetchPromoBannersFromSupabase();
     populateAdminBannerForm();
     await loadProducts({ silent: true }, () => {
       syncOpenSizeModal();
@@ -547,7 +546,7 @@ document.addEventListener("click", (e) => {
     window.selectBrandCategory(catBtn.dataset.brand || "ALL", "ALL");
     return;
   }
-  if (e.target.closest("#brandHomeBtn, #homeLogoLink, #brandWordmarkBtn")) {
+  if (e.target.closest("#homeLogoLink, #brandWordmarkBtn")) {
     e.preventDefault();
     window.goHome();
     return;
@@ -592,8 +591,8 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#policyModalCloseBtn")) return window.closePolicyModal();
   if (e.target.id === "policyModalOverlay") return window.closePolicyModal();
   if (e.target.closest("#pdpBackBtn")) return closeProductDetail();
-  if (e.target.closest("#pdpPrevImgBtn, #pdpPrevBtn")) return stepPdpGallery(-1);
-  if (e.target.closest("#pdpNextImgBtn, #pdpNextBtn")) return stepPdpGallery(1);
+  if (e.target.closest("#pdpPrevBtn")) return stepPdpGallery(-1);
+  if (e.target.closest("#pdpNextBtn")) return stepPdpGallery(1);
   const pdpThumb = e.target.closest(".pdp-thumb-btn");
   if (pdpThumb) return setPdpGalleryIndex(Number(pdpThumb.dataset.pdpImgIdx || 0));
   if (e.target.closest("#pdpQtyMinusBtn")) return stepPdpQty(-1);
@@ -654,6 +653,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   refreshBrandAndSubtypeLists([]);
   renderBrandAndSubtypeControls();
   renderCart();
+  await fetchPromoBannersFromSupabase();
   renderPromoBanner();
   await syncAuthState();
   await loadProducts({}, () => {
