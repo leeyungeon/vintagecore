@@ -616,8 +616,8 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#policyModalCloseBtn")) return window.closePolicyModal();
   if (e.target.id === "policyModalOverlay") return window.closePolicyModal();
   if (e.target.closest("#pdpBackBtn")) return closeProductDetail();
-  if (e.target.closest("#pdpPrevBtn")) return stepPdpGallery(-1);
-  if (e.target.closest("#pdpNextBtn")) return stepPdpGallery(1);
+  if (e.target.closest("#pdpPrevImgBtn, #pdpPrevBtn")) return stepPdpGallery(-1);
+  if (e.target.closest("#pdpNextImgBtn, #pdpNextBtn")) return stepPdpGallery(1);
   const pdpThumb = e.target.closest(".pdp-thumb-btn");
   if (pdpThumb) return setPdpGalleryIndex(Number(pdpThumb.dataset.pdpImgIdx || 0));
   if (e.target.closest("#pdpQtyMinusBtn")) return stepPdpQty(-1);
