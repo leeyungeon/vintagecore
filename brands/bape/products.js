@@ -99,5 +99,86 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "2XL",
     "img": "brands/bape/a_7d56d108ac4046759842f7e316cd7c27.webp, brands/bape/a_f861a8c67004429aa0b6adb88f8877dd.webp, brands/bape/a_18ec1a9141174cdda8b7dc14d07afd41.webp",
     "is_sold_out": false
+  },
+  {
+    "id": 877,
+    "category": "HOODIES",
+    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
+    "price": 68300,
+    "size": "S",
+    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
+    "is_sold_out": false
+  },
+  {
+    "id": 878,
+    "category": "HOODIES",
+    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
+    "price": 68300,
+    "size": "M",
+    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
+    "is_sold_out": false
+  },
+  {
+    "id": 879,
+    "category": "HOODIES",
+    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
+    "price": 68300,
+    "size": "L",
+    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
+    "is_sold_out": false
+  },
+  {
+    "id": 880,
+    "category": "HOODIES",
+    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
+    "price": 68300,
+    "size": "XL",
+    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
+    "is_sold_out": false
+  },
+  {
+    "id": 881,
+    "category": "HOODIES",
+    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
+    "price": 68300,
+    "size": "2XL",
+    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
+    "is_sold_out": false
+  },
+  {
+    "id": 939,
+    "category": "HOODIES",
+    "name": "Test",
+    "price": 99000,
+    "size": "S",
+    "img": "brands/bape/IMG_4350.webp",
+    "is_sold_out": false
+  },
+  {
+    "id": 940,
+    "category": "HOODIES",
+    "name": "Test",
+    "price": 99000,
+    "size": "M",
+    "img": "brands/bape/IMG_4350.webp",
+    "is_sold_out": false
+  },
+  {
+    "id": 941,
+    "category": "HOODIES",
+    "name": "Test",
+    "price": 99000,
+    "size": "L",
+    "img": "brands/bape/IMG_4350.webp",
+    "is_sold_out": false
+  },
+  {
+    "id": 942,
+    "category": "HOODIES",
+    "name": "Test",
+    "price": 99000,
+    "size": "XL",
+    "img": "brands/bape/IMG_4350.webp",
+    "is_sold_out": false
   }
 ];
