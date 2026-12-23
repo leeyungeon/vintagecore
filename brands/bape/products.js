@@ -56,91 +56,46 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "is_sold_out": false
   },
   {
-    "id": 861,
-    "category": "HOODIES",
-    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
-    "price": 88300,
-    "size": "S",
-    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 862,
-    "category": "HOODIES",
-    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
-    "price": 88300,
-    "size": "M",
-    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 863,
-    "category": "HOODIES",
-    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
-    "price": 88300,
-    "size": "L",
-    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 864,
-    "category": "HOODIES",
-    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
-    "price": 88300,
-    "size": "XL",
-    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 865,
-    "category": "HOODIES",
-    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
-    "price": 88300,
-    "size": "2XL",
-    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 867,
+    "id": 872,
     "category": "HOODIES",
     "name": "Adidas x BAPE Ultimate Shark Hoodie Black",
-    "price": 88300,
+    "price": 68300,
     "size": "S",
     "img": "brands/bape/a_7d56d108ac4046759842f7e316cd7c27.webp, brands/bape/a_f861a8c67004429aa0b6adb88f8877dd.webp, brands/bape/a_18ec1a9141174cdda8b7dc14d07afd41.webp",
     "is_sold_out": false
   },
   {
-    "id": 868,
+    "id": 873,
     "category": "HOODIES",
     "name": "Adidas x BAPE Ultimate Shark Hoodie Black",
-    "price": 88300,
+    "price": 68300,
     "size": "M",
     "img": "brands/bape/a_7d56d108ac4046759842f7e316cd7c27.webp, brands/bape/a_f861a8c67004429aa0b6adb88f8877dd.webp, brands/bape/a_18ec1a9141174cdda8b7dc14d07afd41.webp",
     "is_sold_out": false
   },
   {
-    "id": 869,
+    "id": 874,
     "category": "HOODIES",
     "name": "Adidas x BAPE Ultimate Shark Hoodie Black",
-    "price": 88300,
+    "price": 68300,
     "size": "L",
     "img": "brands/bape/a_7d56d108ac4046759842f7e316cd7c27.webp, brands/bape/a_f861a8c67004429aa0b6adb88f8877dd.webp, brands/bape/a_18ec1a9141174cdda8b7dc14d07afd41.webp",
     "is_sold_out": false
   },
   {
-    "id": 870,
+    "id": 875,
     "category": "HOODIES",
     "name": "Adidas x BAPE Ultimate Shark Hoodie Black",
-    "price": 88300,
+    "price": 68300,
     "size": "XL",
     "img": "brands/bape/a_7d56d108ac4046759842f7e316cd7c27.webp, brands/bape/a_f861a8c67004429aa0b6adb88f8877dd.webp, brands/bape/a_18ec1a9141174cdda8b7dc14d07afd41.webp",
     "is_sold_out": false
   },
   {
-    "id": 871,
+    "id": 876,
     "category": "HOODIES",
     "name": "Adidas x BAPE Ultimate Shark Hoodie Black",
-    "price": 88300,
+    "price": 68300,
     "size": "2XL",
     "img": "brands/bape/a_7d56d108ac4046759842f7e316cd7c27.webp, brands/bape/a_f861a8c67004429aa0b6adb88f8877dd.webp, brands/bape/a_18ec1a9141174cdda8b7dc14d07afd41.webp",
     "is_sold_out": false
