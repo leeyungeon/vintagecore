@@ -3015,6 +3015,7 @@
     const DEFAULT_PROMO_BANNER = { ...DEFAULT_PROMO_BANNER_ITEM };
 
     let activeEditingBannerId = 'banner-1';
+    let pendingBannerUploadFile = null; // { filePath, dataUrl, fileName }
 
     function normalizeBannerItem(item, index = 0) {
       const base = { ...DEFAULT_PROMO_BANNER_ITEM, ...(item && typeof item === 'object' ? item : {}) };
@@ -3030,6 +3031,10 @@
 
     function loadPromoBannersList() {
       try {
+        const seed = window.__VC_PERSISTED_BANNERS__;
+        if (Array.isArray(seed) && seed.length > 0) {
+          return seed.map((b, i) => normalizeBannerItem(b, i));
+        }
         const raw = localStorage.getItem('vc_promo_banners');
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -3043,13 +3048,6 @@
           if (singleParsed && typeof singleParsed === 'object') {
             return [normalizeBannerItem(singleParsed, 0)];
           }
-        }
-        const seed = window.__VC_PERSISTED_BANNER__;
-        if (Array.isArray(seed) && seed.length > 0) {
-          return seed.map((b, i) => normalizeBannerItem(b, i));
-        }
-        if (seed && typeof seed === 'object') {
-          return [normalizeBannerItem(seed, 0)];
         }
       } catch (e) {}
       return [normalizeBannerItem(DEFAULT_PROMO_BANNER_ITEM, 0)];
@@ -3233,7 +3231,61 @@
       }
     }
 
-    function addNewAdminBanner() {
+    async function syncBannersToGithubIndex({ commitMessage = 'Update promo banners in index.html', uploadPendingImg = true } = {}) {
+      const statusEl = document.getElementById('adminBannerStatusMsg');
+      const ghCfg = getGhConfig();
+      if (!ghCfg.owner || !ghCfg.repo || !ghCfg.token) {
+        return { synced: false, message: 'GitHub 설정(Owner/Repo/Token) 미입력 — 로컬 저장 및 파일 다운로드만 반영됨' };
+      }
+
+      const uploadedNotes = [];
+      let currentBanners = loadPromoBannersList();
+      const editingBanner = currentBanners.find(b => b.id === activeEditingBannerId) || currentBanners[0];
+
+      if (uploadPendingImg && pendingBannerUploadFile && pendingBannerUploadFile.dataUrl && pendingBannerUploadFile.dataUrl.includes(',')) {
+        const repoImgPath = pendingBannerUploadFile.filePath || `banners/${pendingBannerUploadFile.fileName || 'banner.jpg'}`;
+        if (statusEl) statusEl.innerText = `GitHub 배너 이미지(${repoImgPath}) 업로드 중...`;
+        await upsertGithubFile({
+          owner: ghCfg.owner,
+          repo: ghCfg.repo,
+          branch: ghCfg.branch,
+          token: ghCfg.token,
+          filePath: repoImgPath,
+          base64Content: pendingBannerUploadFile.dataUrl.split(',')[1],
+          commitMessage: `Upload promo banner image ${repoImgPath} from VintageCore Admin`
+        });
+        uploadedNotes.push(`이미지 ${repoImgPath} 업로드 완료`);
+
+        if (editingBanner) {
+          editingBanner.img = repoImgPath;
+          currentBanners = savePromoBannersList(currentBanners);
+          const pathInput = document.getElementById('adminBannerImgPath');
+          if (pathInput) pathInput.value = repoImgPath;
+        }
+        pendingBannerUploadFile = null;
+      }
+
+      if (statusEl) statusEl.innerText = `GitHub ${ghCfg.owner}/${ghCfg.repo} (${ghCfg.branch})의 index.html 자동 커밋 중...`;
+      const htmlSnapshot = buildUpdatedIndexHtmlSnapshot();
+      await upsertGithubFile({
+        owner: ghCfg.owner,
+        repo: ghCfg.repo,
+        branch: ghCfg.branch,
+        token: ghCfg.token,
+        filePath: 'index.html',
+        base64Content: utf8ToBase64(htmlSnapshot),
+        commitMessage
+      });
+
+      const extraText = uploadedNotes.length > 0 ? ` (${uploadedNotes.join(', ')})` : '';
+      const msg = `GitHub ${ghCfg.owner}/${ghCfg.repo} (${ghCfg.branch})의 index.html 자동 반영 완료${extraText}`;
+      if (statusEl) statusEl.innerText = msg;
+      return { synced: true, message: msg };
+    }
+
+    async function addNewAdminBanner() {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
       const list = loadPromoBannersList();
       const newId = `banner-${Date.now()}`;
       const created = normalizeBannerItem({
@@ -3248,11 +3300,23 @@
       activeEditingBannerId = newId;
       populateAdminBannerForm();
       renderPromoBanner();
-      const statusEl = document.getElementById('adminBannerStatusMsg');
-      if (statusEl) statusEl.innerText = `새 배너(#${list.length})가 추가되었습니다. 내용을 수정한 뒤 저장하세요.`;
+
+      try {
+        const ghRes = await syncBannersToGithubIndex({
+          commitMessage: `Add promo banner (${created.title}) in index.html`,
+          uploadPendingImg: false
+        });
+        alert(`새 배너(#${list.length})가 추가되었습니다.\n- ${ghRes.message}`);
+      } catch (err) {
+        const statusEl = document.getElementById('adminBannerStatusMsg');
+        if (statusEl) statusEl.innerText = `로컬 추가됨 · GitHub index.html 반영 실패: ${err.message}`;
+        alert(`새 배너는 추가되었으나 GitHub index.html 반영에 실패했습니다:\n${err.message}`);
+      }
     }
 
-    function deleteAdminBanner(bannerId) {
+    async function deleteAdminBanner(bannerId) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
       let list = loadPromoBannersList();
       if (list.length <= 1) {
         return alert('최소 1개의 배너는 유지되어야 합니다. 숨기려면 "메인 화면에 배너 표시" 체크를 해제하세요.');
@@ -3265,11 +3329,21 @@
       }
       populateAdminBannerForm();
       renderPromoBanner();
-      const statusEl = document.getElementById('adminBannerStatusMsg');
-      if (statusEl) statusEl.innerText = '배너가 삭제되었습니다.';
+
+      try {
+        const ghRes = await syncBannersToGithubIndex({
+          commitMessage: `Delete promo banner (${bannerId}) in index.html`,
+          uploadPendingImg: false
+        });
+        alert(`배너가 삭제되었습니다.\n- ${ghRes.message}`);
+      } catch (err) {
+        const statusEl = document.getElementById('adminBannerStatusMsg');
+        if (statusEl) statusEl.innerText = `로컬 삭제됨 · GitHub index.html 반영 실패: ${err.message}`;
+        alert(`배너는 삭제되었으나 GitHub index.html 반영에 실패했습니다:\n${err.message}`);
+      }
     }
 
-    function moveAdminBanner(bannerId, dir) {
+    async function moveAdminBanner(bannerId, dir) {
       const list = loadPromoBannersList();
       const idx = list.findIndex(b => b.id === bannerId);
       const targetIdx = idx + Number(dir || 0);
@@ -3280,9 +3354,29 @@
       savePromoBannersList(list);
       populateAdminBannerForm();
       renderPromoBanner();
+
+      if (currentUser && adminProfile) {
+        try {
+          await syncBannersToGithubIndex({
+            commitMessage: `Reorder promo banners in index.html`,
+            uploadPendingImg: false
+          });
+        } catch (err) {
+          const statusEl = document.getElementById('adminBannerStatusMsg');
+          if (statusEl) statusEl.innerText = `순서 변경됨 · GitHub index.html 반영 실패: ${err.message}`;
+        }
+      }
     }
 
-    function saveAdminBannerFromForm() {
+    async function saveAdminBannerFromForm() {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+
+      let imgVal = (document.getElementById('adminBannerImgPath')?.value || '').trim();
+      if (!imgVal && pendingBannerUploadFile?.filePath) {
+        imgVal = pendingBannerUploadFile.filePath;
+      }
+
       const cfg = {
         id: activeEditingBannerId || 'banner-1',
         enabled: Boolean(document.getElementById('adminBannerEnabled')?.checked),
@@ -3293,7 +3387,7 @@
         bgColor: document.getElementById('adminBannerBgColor')?.value || '#0b0b0b',
         titleSize: Number(document.getElementById('adminBannerTitleSize')?.value || 26),
         subtitleSize: Number(document.getElementById('adminBannerSubtitleSize')?.value || 15),
-        img: (document.getElementById('adminBannerImgPath')?.value || '').trim(),
+        img: imgVal,
         link: (document.getElementById('adminBannerLink')?.value || '').trim(),
         position: document.getElementById('adminBannerPosition')?.value || 'after-bestseller',
         textAlign: document.getElementById('adminBannerTextAlign')?.value || 'left',
@@ -3302,31 +3396,66 @@
       savePromoBannerConfig(cfg);
       renderAdminBannerList();
       renderPromoBanner();
-      const statusEl = document.getElementById('adminBannerStatusMsg');
-      if (statusEl) statusEl.innerText = '배너 설정이 저장되어 메인 화면에 즉시 반영되었습니다.';
-      alert('배너 설정이 저장되었습니다.');
+
+      try {
+        const ghRes = await syncBannersToGithubIndex({
+          commitMessage: `Update promo banner (${cfg.title || cfg.id}) in index.html`,
+          uploadPendingImg: true
+        });
+        populateAdminBannerForm();
+        alert(`배너 설정이 저장되어 메인 화면에 즉시 반영되었습니다.\n- ${ghRes.message}`);
+      } catch (err) {
+        const statusEl = document.getElementById('adminBannerStatusMsg');
+        if (statusEl) statusEl.innerText = `메인 화면 반영됨 · GitHub index.html 반영 실패: ${err.message}`;
+        alert(`메인 화면에는 반영되었으나 GitHub index.html 자동 반영에 실패했습니다:\n${err.message}`);
+      }
     }
 
-    function resetAdminBannerToDefault() {
+    async function resetAdminBannerToDefault() {
       if (!confirm('현재 선택된 배너를 기본값으로 초기화하시겠습니까?')) return;
+      pendingBannerUploadFile = null;
       savePromoBannerConfig({ ...DEFAULT_PROMO_BANNER_ITEM, id: activeEditingBannerId || 'banner-1' });
       populateAdminBannerForm();
       renderPromoBanner();
-      const statusEl = document.getElementById('adminBannerStatusMsg');
-      if (statusEl) statusEl.innerText = '배너 설정이 기본값으로 초기화되었습니다.';
+
+      if (currentUser && adminProfile) {
+        try {
+          const ghRes = await syncBannersToGithubIndex({
+            commitMessage: `Reset promo banner in index.html`,
+            uploadPendingImg: false
+          });
+          alert(`배너 설정이 기본값으로 초기화되었습니다.\n- ${ghRes.message}`);
+          return;
+        } catch (err) {
+          const statusEl = document.getElementById('adminBannerStatusMsg');
+          if (statusEl) statusEl.innerText = `초기화됨 · GitHub index.html 반영 실패: ${err.message}`;
+        }
+      }
+      alert('배너 설정이 기본값으로 초기화되었습니다.');
     }
 
     function handleAdminBannerFileChange(event) {
       const file = event.target?.files?.[0];
       if (!file) return;
+      const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+      const repoPath = `banners/${Date.now()}-${safeFileName}`;
       const reader = new FileReader();
       reader.onload = (e) => {
         const dataUrl = String(e.target?.result || '');
+        pendingBannerUploadFile = {
+          fileName: safeFileName,
+          filePath: repoPath,
+          dataUrl
+        };
         const pathInput = document.getElementById('adminBannerImgPath');
-        if (pathInput) pathInput.value = dataUrl;
+        if (pathInput) pathInput.value = repoPath;
         const preview = document.getElementById('adminBannerImgPreview');
         if (preview) {
           preview.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="배너 미리보기" style="width:100%; height:100%; object-fit:cover;">`;
+        }
+        const statusEl = document.getElementById('adminBannerStatusMsg');
+        if (statusEl) {
+          statusEl.innerText = `이미지 선택됨 (${repoPath}) — "배너 설정 저장 및 적용" 클릭 시 GitHub에 이미지 및 index.html이 자동 반영됩니다.`;
         }
       };
       reader.readAsDataURL(file);
@@ -3910,6 +4039,7 @@
       window.closeCategoryDrawer();
       await window.showSection('shop', { forceBrandView: false, skipLoad: true });
       window.renderProducts();
+      renderPromoBanner();
       if (typeof window.resetHeroSlider === 'function') {
         window.resetHeroSlider();
       }
@@ -4460,6 +4590,7 @@
         if (shopSec && !options.forceBrandView) {
           shopSec.classList.remove('brand-view');
         }
+        renderPromoBanner();
         if (!options.skipLoad) {
           await loadProducts({ silent: true });
         }
@@ -5777,726 +5908,668 @@
         adminClone.removeAttribute('data-mounted');
         adminClone.setAttribute('aria-hidden', 'true');
       }
-      clone.classList.remove('modal-open');
-      if (clone.querySelector('body')) {
-        clone.querySelector('body').classList.remove('modal-open', 'drawer-open');
-      }
-      const noticeOverlayClone = clone.querySelector('#noticeOverlay');
-      if (noticeOverlayClone) noticeOverlayClone.classList.add('hidden');
-      const sizeOverlayClone = clone.querySelector('#sizeModalOverlay');
-      if (sizeOverlayClone) sizeOverlayClone.classList.add('hidden');
-
-      const docOwner = clone.ownerDocument || document;
-      const seedScript = clone.querySelector('#vcPersistedCatalogSeed') || docOwner.createElement('script');
-      seedScript.id = 'vcPersistedCatalogSeed';
-      const deletedList = loadDeletedBrands();
-      const payload = JSON.stringify({
-        brands: BRAND_ORDER,
-        subtypes: SUBTYPE_LIST,
-        deletedBrands: deletedList
+      clone.querySelectorAll('script').forEach(sc => {
+        if (sc.hasAttribute('data-vc-persisted-seed')) sc.remove();
       });
-      seedScript.textContent = `window.__VC_PERSISTED_CATALOG__ = ${payload}; if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.brands)) { try { localStorage.setItem('vc_custom_brands', JSON.stringify(window.__VC_PERSISTED_CATALOG__.brands)); } catch (e) {} } if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.subtypes)) { try { localStorage.setItem('vc_custom_subtypes', JSON.stringify(window.__VC_PERSISTED_CATALOG__.subtypes)); } catch (e) {} } if (Array.isArray(window.__VC_PERSISTED_CATALOG__?.deletedBrands)) { try { localStorage.setItem('vc_deleted_brands', JSON.stringify(window.__VC_PERSISTED_CATALOG__.deletedBrands)); } catch (e) {} }`;
-      clone.querySelector('head')?.appendChild(seedScript);
+
+      const persistedCatalog = {
+        brands: Array.from(new Set(BRAND_ORDER.filter(b => b && b !== 'OTHER'))),
+        subtypes: Array.from(new Set(SUBTYPE_LIST.filter(s => s && s !== 'ALL' && s !== 'OTHER')))
+      };
+      const persistedBanners = loadPromoBannersList();
+      const seedScript = clone.ownerDocument.createElement('script');
+      seedScript.setAttribute('data-vc-persisted-seed', 'true');
+      seedScript.textContent = `window.__VC_PERSISTED_CATALOG__ = ${JSON.stringify(persistedCatalog)};\nwindow.__VC_PERSISTED_BANNERS__ = ${JSON.stringify(persistedBanners)};`;
+
+      const headClone = clone.querySelector('head');
+      if (headClone) {
+        headClone.appendChild(seedScript);
+      }
 
       return '<!DOCTYPE html>\n' + clone.outerHTML;
     }
 
-    const VERCEL_SECURITY_CONFIG_JSON = JSON.stringify({
-      headers: [
-        {
-          source: "/(.*)",
-          headers: [
-            { key: "X-Content-Type-Options", value: "nosniff" },
-            { key: "X-Frame-Options", value: "DENY" },
-            { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-            { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-            {
-              key: "Content-Security-Policy",
-              value: "default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
-            }
-          ]
-        }
-      ]
-    }, null, 2) + "\n";
+    async function syncCatalogAndIndexToGithub(commitSummary) {
+      const ghCfg = getGhConfig();
+      if (!ghCfg.owner || !ghCfg.repo || !ghCfg.token) {
+        return { synced: false, message: 'GitHub 설정 미입력(로컬 저장 및 파일 다운로드 가능)' };
+      }
 
-    const downloadVercelJsonFile = function() {
-      const blob = new Blob([VERCEL_SECURITY_CONFIG_JSON], { type: "application/json;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "vercel.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    };
+      const statusEl = document.getElementById('ghStatusMsg');
+      const notes = [];
 
-    const pushVercelJsonToGithub = async function() {
-      await syncAuthState();
-      if (!currentUser || !adminProfile) return alert("관리자 권한이 없습니다.");
-      const { owner, repo, branch, token } = getGhConfig();
-      if (!owner || !repo || !token) return alert("GitHub Owner, Repository, Token을 입력해 주세요.");
-      const statusEl = document.getElementById("vercelJsonStatusMsg");
-      if (statusEl) statusEl.innerText = "vercel.json 커밋 중...";
-      try {
+      for (const brand of BRAND_ORDER) {
+        if (!brand || brand === 'OTHER') continue;
+        const jsPath = `brands/${brandToFolderSlug(brand)}/products.js`;
+        const items = products
+          .filter(p => resolveBrand(p) === brand)
+          .map((p, i) => ({
+            id: Number.isFinite(Number(p.id)) ? Number(p.id) : (300 + i),
+            category: resolveItemSubtype(p),
+            name: String(p.name || ''),
+            price: Number(p.price || 0),
+            size: String(p.size || 'FREE'),
+            img: String(p.img || ''),
+            is_sold_out: Boolean(p.is_sold_out)
+          }));
+        const jsCode = formatBrandProductsJs(brand, items);
+        if (statusEl) statusEl.innerText = `${jsPath} 자동 업데이트 중...`;
         await upsertGithubFile({
-          owner,
-          repo,
-          branch,
-          token,
-          filePath: "vercel.json",
-          base64Content: utf8ToBase64(VERCEL_SECURITY_CONFIG_JSON),
-          commitMessage: "Add security response headers in vercel.json"
+          owner: ghCfg.owner,
+          repo: ghCfg.repo,
+          branch: ghCfg.branch,
+          token: ghCfg.token,
+          filePath: jsPath,
+          base64Content: utf8ToBase64(jsCode),
+          commitMessage: `${commitSummary} (${jsPath})`
         });
-        if (statusEl) statusEl.innerText = `완료: ${owner}/${repo} (${branch}) -> vercel.json 반영됨`;
-        alert("vercel.json이 GitHub 저장소에 반영되었습니다.");
-      } catch (err) {
-        if (statusEl) statusEl.innerText = `실패: ${err.message}`;
-        alert(`vercel.json 반영 실패: ${err.message}`);
+        notes.push(jsPath);
       }
-    };
 
-    const downloadUpdatedIndexHtml = function() {
-      const htmlContent = buildUpdatedIndexHtmlSnapshot();
-      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'index.html';
-      a.click();
-      URL.revokeObjectURL(url);
-    };
+      if (statusEl) statusEl.innerText = `index.html 자동 업데이트 중...`;
+      const htmlSnapshot = buildUpdatedIndexHtmlSnapshot();
+      await upsertGithubFile({
+        owner: ghCfg.owner,
+        repo: ghCfg.repo,
+        branch: ghCfg.branch,
+        token: ghCfg.token,
+        filePath: 'index.html',
+        base64Content: utf8ToBase64(htmlSnapshot),
+        commitMessage: `${commitSummary} (index.html)`
+      });
+      notes.push('index.html');
 
-    const addBrandAndSyncIndex = async function() {
+      const msg = `GitHub 자동 반영 완료: ${notes.join(', ')}`;
+      if (statusEl) statusEl.innerText = msg;
+      return { synced: true, message: msg };
+    }
+
+    async function addNewBrandFromAdmin() {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const input = document.getElementById('adminNewBrandInput');
+      const rawName = (input?.value || '').trim().toUpperCase();
+      if (!rawName) return alert('추가할 브랜드명을 입력해 주세요.');
+      if (rawName === 'ALL' || rawName === 'OTHER') return alert('사용할 수 없는 브랜드명입니다.');
 
-      const rawBrand = (document.getElementById('adminNewBrandInput')?.value || '').trim().toUpperCase();
-      const rawCat = (document.getElementById('adminNewCategoryInput')?.value || '').trim().toUpperCase();
-
-      if (!rawBrand && !rawCat) {
-        return alert('추가할 브랜드 이름 또는 상품 유형을 입력해 주세요.');
+      const customBrands = loadCustomBrands();
+      if (!customBrands.includes(rawName) && !DEFAULT_BRAND_ORDER.includes(rawName)) {
+        customBrands.push(rawName);
       }
-
-      if (rawBrand) {
-        const nextCustomBrands = Array.from(new Set([...loadCustomBrands(), rawBrand]));
-        saveCustomBrands(nextCustomBrands);
-      }
-      if (rawCat && rawCat !== 'ALL') {
-        const nextCustomSubs = Array.from(new Set([...loadCustomSubtypes(), rawCat]));
-        saveCustomSubtypes(nextCustomSubs);
-      }
+      saveCustomBrands(customBrands);
+      const deletedBrands = loadDeletedBrands().filter(b => b !== rawName);
+      saveDeletedBrands(deletedBrands);
 
       refreshBrandAndSubtypeLists(products);
       renderBrandAndSubtypeControls();
-      if (rawBrand) {
-        const brandSel = document.getElementById('adminProdBrand');
-        if (brandSel) brandSel.value = rawBrand;
-        syncBrandJsPreview(rawBrand);
-      }
-      if (rawCat && rawCat !== 'ALL') {
-        const catSel = document.getElementById('adminProdCategory');
-        if (catSel) catSel.value = rawCat;
-      }
+      window.renderProducts();
+      if (input) input.value = '';
 
-      const statusEl = document.getElementById('indexSyncStatusMsg');
-      const ghCfg = getGhConfig();
-      let ghMsg = 'GitHub 설정 미입력 — 수정된 index.html 파일 다운로드/수동 커밋 가능';
+      const ghRes = await syncCatalogAndIndexToGithub(`Add brand ${rawName}`);
+      alert(`"${rawName}" 브랜드가 추가되었습니다.\n- ${ghRes.message}`);
+    }
 
-      if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
-        try {
-          if (statusEl) statusEl.innerText = 'GitHub index.html 자동 업데이트 커밋 중...';
-          const htmlSnapshot = buildUpdatedIndexHtmlSnapshot();
-          await upsertGithubFile({
-            owner: ghCfg.owner,
-            repo: ghCfg.repo,
-            branch: ghCfg.branch,
-            token: ghCfg.token,
-            filePath: 'index.html',
-            base64Content: utf8ToBase64(htmlSnapshot),
-            commitMessage: `Add brand/category (${rawBrand || rawCat}) and update index.html`
-          });
-          ghMsg = `GitHub ${ghCfg.owner}/${ghCfg.repo} (${ghCfg.branch})의 index.html 자동 커밋 완료`;
-          if (statusEl) statusEl.innerText = ghMsg;
-        } catch (err) {
-          ghMsg = `GitHub index.html 커밋 실패: ${err.message}`;
-          if (statusEl) statusEl.innerText = ghMsg;
-        }
-      } else if (statusEl) {
-        statusEl.innerText = ghMsg;
-      }
-
-      if (document.getElementById('adminNewBrandInput')) document.getElementById('adminNewBrandInput').value = '';
-      if (document.getElementById('adminNewCategoryInput')) document.getElementById('adminNewCategoryInput').value = '';
-
-      alert(`브랜드/유형 항목이 사이트 메뉴 및 등록 폼에 반영되었습니다.\n- ${ghMsg}`);
-    };
-
-    const deleteBrandAndSyncIndex = async function(brandName) {
+    async function deleteBrandFromAdmin(brandName) {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const target = String(brandName || '').trim().toUpperCase();
+      if (!target) return;
+      if (!confirm(`"${target}" 브랜드를 카테고리 및 저장소 목록에서 삭제하시겠습니까?`)) return;
 
-      const targetBrand = String(brandName || '').trim().toUpperCase();
-      if (!targetBrand) return;
-      if (!confirm(`'${targetBrand}' 브랜드를 메뉴 및 등록 목록에서 삭제하시겠습니까?`)) return;
+      const filteredCustom = loadCustomBrands().filter(b => b !== target);
+      saveCustomBrands(filteredCustom);
+      const deletedSet = new Set(loadDeletedBrands());
+      deletedSet.add(target);
+      saveDeletedBrands(Array.from(deletedSet));
 
-      const nextCustom = loadCustomBrands().filter(b => b !== targetBrand);
-      saveCustomBrands(nextCustom);
-
-      const nextDeleted = Array.from(new Set([...loadDeletedBrands(), targetBrand]));
-      saveDeletedBrands(nextDeleted);
-
-      if (currentBrandFilter === targetBrand) {
+      if (currentBrandFilter === target) {
         currentBrandFilter = 'ALL';
-        currentSubtypeFilter = 'ALL';
-        const shopSec = document.getElementById('shop');
-        if (shopSec) shopSec.classList.remove('brand-view');
-        const heading = document.getElementById('shopSectionHeading');
-        if (heading) heading.innerText = '전체상품';
       }
 
       refreshBrandAndSubtypeLists(products);
       renderBrandAndSubtypeControls();
       window.renderProducts();
+      renderAdminStockList();
 
-      const statusEl = document.getElementById('indexSyncStatusMsg');
-      const ghCfg = getGhConfig();
-      let ghMsg = 'GitHub 설정 미입력 — 수정된 index.html 파일 다운로드/수동 커밋 가능';
+      const ghRes = await syncCatalogAndIndexToGithub(`Remove brand ${target}`);
+      alert(`"${target}" 브랜드가 삭제되었습니다.\n- ${ghRes.message}`);
+    }
 
-      if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
-        try {
-          if (statusEl) statusEl.innerText = 'GitHub index.html 브랜드 삭제 커밋 중...';
-          const htmlSnapshot = buildUpdatedIndexHtmlSnapshot();
-          await upsertGithubFile({
-            owner: ghCfg.owner,
-            repo: ghCfg.repo,
-            branch: ghCfg.branch,
-            token: ghCfg.token,
-            filePath: 'index.html',
-            base64Content: utf8ToBase64(htmlSnapshot),
-            commitMessage: `Remove brand (${targetBrand}) and update index.html`
-          });
-          ghMsg = `GitHub ${ghCfg.owner}/${ghCfg.repo} (${ghCfg.branch})의 index.html 자동 커밋 완료`;
-          if (statusEl) statusEl.innerText = ghMsg;
-        } catch (err) {
-          ghMsg = `GitHub index.html 커밋 실패: ${err.message}`;
-          if (statusEl) statusEl.innerText = ghMsg;
-        }
-      } else if (statusEl) {
-        statusEl.innerText = ghMsg;
-      }
-
-      alert(`'${targetBrand}' 브랜드가 삭제되었습니다.\n- ${ghMsg}`);
-    };
-
-    const deleteSubtypeAndSyncIndex = async function(subtypeName) {
+    async function addNewSubtypeFromAdmin() {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const input = document.getElementById('adminNewSubtypeInput');
+      const rawSub = (input?.value || '').trim().toUpperCase();
+      if (!rawSub) return alert('추가할 세부 유형명을 입력해 주세요.');
+      if (rawSub === 'ALL' || rawSub === 'OTHER') return alert('사용할 수 없는 유형명입니다.');
 
-      const targetSub = String(subtypeName || '').trim().toUpperCase();
-      if (!targetSub) return;
-      if (!confirm(`'${targetSub}' 카테고리/유형을 메뉴 및 등록 목록에서 삭제하시겠습니까?`)) return;
+      const customSubs = loadCustomSubtypes();
+      if (!customSubs.includes(rawSub) && !DEFAULT_SUBTYPE_LIST.includes(rawSub)) {
+        customSubs.push(rawSub);
+      }
+      saveCustomSubtypes(customSubs);
+      const deletedSubs = loadDeletedSubtypes().filter(s => s !== rawSub);
+      saveDeletedSubtypes(deletedSubs);
 
-      const nextCustom = loadCustomSubtypes().filter(s => s !== targetSub);
-      saveCustomSubtypes(nextCustom);
+      refreshBrandAndSubtypeLists(products);
+      renderBrandAndSubtypeControls();
+      window.renderProducts();
+      if (input) input.value = '';
 
-      const nextDeleted = Array.from(new Set([...loadDeletedSubtypes(), targetSub]));
-      saveDeletedSubtypes(nextDeleted);
+      const ghRes = await syncCatalogAndIndexToGithub(`Add subtype ${rawSub}`);
+      alert(`"${rawSub}" 세부 유형이 추가되었습니다.\n- ${ghRes.message}`);
+    }
 
-      if (currentSubtypeFilter === targetSub) {
+    async function deleteSubtypeFromAdmin(subtypeName) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const target = String(subtypeName || '').trim().toUpperCase();
+      if (!target) return;
+      if (!confirm(`"${target}" 세부 유형을 목록에서 삭제하시겠습니까?`)) return;
+
+      const filteredCustom = loadCustomSubtypes().filter(s => s !== target);
+      saveCustomSubtypes(filteredCustom);
+      const deletedSet = new Set(loadDeletedSubtypes());
+      deletedSet.add(target);
+      saveDeletedSubtypes(Array.from(deletedSet));
+
+      if (currentSubtypeFilter === target) {
         currentSubtypeFilter = 'ALL';
       }
 
       refreshBrandAndSubtypeLists(products);
       renderBrandAndSubtypeControls();
       window.renderProducts();
+      renderAdminStockList();
 
-      const statusEl = document.getElementById('indexSyncStatusMsg');
-      if (statusEl) statusEl.innerText = `'${targetSub}' 유형이 삭제되었습니다.`;
-      alert(`'${targetSub}' 카테고리/유형이 삭제되었습니다.`);
+      const ghRes = await syncCatalogAndIndexToGithub(`Remove subtype ${target}`);
+      alert(`"${target}" 세부 유형이 삭제되었습니다.\n- ${ghRes.message}`);
+    }
+
+    window.switchAdminTab = function(tabKey) {
+      document.querySelectorAll('#admin .admin-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.adminTab === tabKey);
+      });
+      document.querySelectorAll('#admin .admin-tab-pane').forEach(pane => {
+        pane.classList.toggle('active', pane.dataset.adminPane === tabKey);
+      });
     };
 
-    function brandOptionsHtml(selectedBrand) {
-      return BRAND_ORDER.map(b =>
-        `<option value="${escapeHtml(b)}" ${resolveBrand({ brand: selectedBrand }) === b ? 'selected' : ''}>${escapeHtml(b)}</option>`
-      ).join('');
-    }
-
-    function subtypeOptionsHtml(selectedSub) {
-      const norm = normalizeSubtype(selectedSub);
-      return SUBTYPE_LIST.map(st =>
-        `<option value="${escapeHtml(st)}" ${norm === st ? 'selected' : ''}>${escapeHtml(st)}</option>`
-      ).join('');
-    }
-
-    function renderAdminStockList() {
-      const container = document.getElementById('adminStockList');
-      if (!adminProfile) return;
-
-      const noticeHtml = productsDbStatusNotice
-        ? `<p style="margin-bottom:0.8rem; color:#8c3b2b; font-size:0.85rem;">${escapeHtml(productsDbStatusNotice)}</p>`
-        : `<p style="margin-bottom:0.8rem; color:#222222; font-size:0.82rem;">Supabase <code>products</code> 테이블 실시간 연동 중 (총 ${products.length}개 항목)</p>`;
-
-      syncBrandJsPreview(document.getElementById('adminProdBrand')?.value);
-
-      if (!groupedProducts || groupedProducts.length === 0) {
-        container.innerHTML = noticeHtml + `<p style="color:#666; font-size:0.85rem;">등록된 상품이 없습니다.</p>`;
-        return;
+    function mountAdminPanelMarkup() {
+      const adminSection = document.getElementById('admin');
+      if (!adminSection) return false;
+      if (!currentUser || !adminProfile) {
+        adminSection.innerHTML = '';
+        adminSection.setAttribute('aria-hidden', 'true');
+        return false;
       }
+      adminSection.removeAttribute('aria-hidden');
+      if (adminSection.dataset.mounted === 'true') return true;
 
-      container.innerHTML = noticeHtml + groupedProducts.map((grp, gIdx) => {
-        const isEditingGroup = editingGroupKey === grp.groupKey;
-        const variants = getSafeVariants(grp);
+      adminSection.innerHTML = `
+        <h2>어드민 관리 패널</h2>
 
-        const groupEditFormHtml = isEditingGroup ? `
-          <div class="admin-edit-box" data-group-edit-box="${gIdx}">
-            <div style="font-weight:800; font-size:0.8rem; margin-bottom:0.65rem;">상품 정보 수정 패널 (Supabase products 즉시 반영 · 전체 사이즈 일괄 적용)</div>
-            <div class="admin-edit-grid">
+        <div class="admin-tabs-bar" role="tablist" aria-label="어드민 관리 메뉴">
+          <button type="button" class="admin-tab-btn active" data-admin-tab="orders" onclick="switchAdminTab('orders')">주문 관리</button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="stock" onclick="switchAdminTab('stock')">상품 및 품절 관리</button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="add" onclick="switchAdminTab('add')">상품 추가 &amp; 브랜드/유형 관리</button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="banner" onclick="switchAdminTab('banner')">배너 관리</button>
+          <button type="button" class="admin-tab-btn" data-admin-tab="github" onclick="switchAdminTab('github')">GitHub 연동 설정</button>
+        </div>
+
+        <!-- 1. 주문 관리 탭 -->
+        <div class="admin-tab-pane active" data-admin-pane="orders">
+          <h3 class="sub-heading" style="margin-top:0;">전체 주문 관리</h3>
+          <div id="adminOrdersList">불러오는 중...</div>
+        </div>
+
+        <!-- 2. 상품 및 품절 관리 탭 -->
+        <div class="admin-tab-pane" data-admin-pane="stock">
+          <h3 class="sub-heading" style="margin-top:0;">상품별 사이즈 품절/입고 및 상품 수정/삭제 관리</h3>
+          <div id="adminStockList">불러오는 중...</div>
+        </div>
+
+        <!-- 3. 상품 추가 & 브랜드/유형 관리 탭 -->
+        <div class="admin-tab-pane" data-admin-pane="add">
+          <div class="admin-panel-box">
+            <h3 class="sub-heading" style="margin-top:0;">브랜드 / 세부 유형 관리</h3>
+            <p style="font-size:0.76rem; color:#555555; margin-bottom:0.85rem;">
+              추가/삭제한 브랜드와 세부 유형은 왼쪽 <strong>상품보기</strong> 메뉴, <strong>상품 추가</strong> 선택창, <strong>GitHub(brands/*/products.js 및 index.html)</strong>에 반영됩니다.
+            </p>
+            <div class="admin-grid-2">
               <div>
-                <label>상품명</label>
-                <input type="text" class="edit-grp-name" value="${escapeHtml(grp.name)}" placeholder="상품명 입력">
+                <div class="form-group" style="margin-bottom:0.5rem;">
+                  <label for="adminNewBrandInput">새 브랜드 추가</label>
+                  <div style="display:flex; gap:0.45rem;">
+                    <input type="text" id="adminNewBrandInput" placeholder="예: RICK OWENS">
+                    <button type="button" class="btn btn-sm" id="addBrandBtn">브랜드 추가</button>
+                  </div>
+                </div>
+                <div id="adminBrandListBadges" style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.4rem;"></div>
               </div>
+
               <div>
-                <label>가격 (원)</label>
-                <input type="number" class="edit-grp-price" min="0" step="1000" value="${Number(grp.price || 0)}">
+                <div class="form-group" style="margin-bottom:0.5rem;">
+                  <label for="adminNewSubtypeInput">새 세부 유형 추가</label>
+                  <div style="display:flex; gap:0.45rem;">
+                    <input type="text" id="adminNewSubtypeInput" placeholder="예: JACKETS">
+                    <button type="button" class="btn btn-sm" id="addSubtypeBtn">유형 추가</button>
+                  </div>
+                </div>
+                <div id="adminSubtypeListBadges" style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.4rem;"></div>
               </div>
-              <div>
-                <label>브랜드</label>
-                <select class="edit-grp-brand">${brandOptionsHtml(grp.brand)}</select>
-              </div>
-              <div>
-                <label>유형 (CATEGORY)</label>
-                <select class="edit-grp-subtype">${subtypeOptionsHtml(grp.subtype)}</select>
-              </div>
-            </div>
-            <div style="margin-top:0.6rem;">
-              <label>이미지 경로 (쉼표 , 로 여러 장 구분)</label>
-              <input type="text" class="edit-grp-img" value="${escapeHtml(grp.rawImg || grp.img || '')}" placeholder="예: brands/bape/img1.jpg, brands/bape/img2.jpg">
-            </div>
-            <div style="margin-top:0.55rem;">
-              <label>이미지 추가 업로드 (여러 장 선택 가능)</label>
-              <input type="file" class="edit-grp-img-file" data-group-idx="${gIdx}" accept="image/*" multiple>
-              <div class="admin-img-order-list edit-img-order-list"></div>
-            </div>
-            <div class="admin-action-row" style="margin-top:0.75rem;">
-              <button type="button" class="btn btn-sm save-group-edit-btn" data-group-idx="${gIdx}">Supabase 저장</button>
-              <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">닫기</button>
             </div>
           </div>
-        ` : '';
 
-        const variantRowsHtml = variants.map((v) => {
-          const safeVid = escapeHtml(String(v.id)).replace(/'/g, '&#39;');
-          const isEditingVariant = String(editingVariantId) === String(v.id);
-
-          const variantEditHtml = isEditingVariant ? `
-            <div class="admin-edit-box" style="width:100%; margin:0.5rem 0 0.25rem;" data-variant-edit-box="${safeVid}">
-              <div style="font-weight:800; font-size:0.76rem; margin-bottom:0.5rem;">사이즈/가격/이름 개별 수정 패널</div>
-              <div class="admin-edit-grid">
-                <div>
-                  <label>상품명</label>
-                  <input type="text" class="edit-var-name" value="${escapeHtml(v.name || grp.name || '')}">
-                </div>
-                <div>
-                  <label>가격 (원)</label>
-                  <input type="number" class="edit-var-price" min="0" step="1000" value="${Number(v.price ?? grp.price ?? 0)}">
-                </div>
-                <div>
-                  <label>사이즈</label>
-                  <input type="text" class="edit-var-size" value="${escapeHtml(v.size)}">
-                </div>
-                <div>
-                  <label>품절 상태</label>
-                  <select class="edit-var-soldout">
-                    <option value="false" ${!v.is_sold_out ? 'selected' : ''}>판매중</option>
-                    <option value="true" ${v.is_sold_out ? 'selected' : ''}>품절</option>
-                  </select>
-                </div>
+          <div class="admin-panel-box">
+            <h3 class="sub-heading" style="margin-top:0;">새 상품 추가 (DB 즉시 반영 + 브랜드별 products.js 생성/GitHub 커밋)</h3>
+            <div class="admin-grid-2">
+              <div class="form-group">
+                <label for="adminProdBrand">브랜드 폴더 선택</label>
+                <select id="adminProdBrand"></select>
               </div>
+              <div class="form-group">
+                <label for="adminProdCategory">세부 유형 (카테고리)</label>
+                <select id="adminProdCategory"></select>
+              </div>
+              <div class="form-group">
+                <label for="adminProdName">상품명</label>
+                <input type="text" id="adminProdName" placeholder="예: BAPE Shark Full Zip Hoodie">
+              </div>
+              <div class="form-group">
+                <label for="adminProdPrice">가격 (원)</label>
+                <input type="number" id="adminProdPrice" min="0" step="1000" value="120000">
+              </div>
+              <div class="form-group">
+                <label for="adminProdSizes">사이즈 목록 (쉼표로 구분)</label>
+                <input type="text" id="adminProdSizes" value="S, M, L, XL, 2XL, 3XL">
+              </div>
+              <div class="form-group">
+                <label for="adminProdImageFile">상품 이미지 파일 선택 (여러 장 선택 가능, ←/→로 대표 순서 변경)</label>
+                <input type="file" id="adminProdImageFile" accept="image/*" multiple>
+                <input type="text" id="adminProdImagePath" style="margin-top:0.4rem;" placeholder="예: brands/bape/bape-hoodie-1.jpg, brands/bape/bape-hoodie-2.jpg">
+                <div class="admin-img-preview" id="adminImgPreview">미리보기</div>
+              </div>
+            </div>
+
+            <button type="button" class="btn" id="addAdminProductBtn">상품 추가 및 DB/브랜드 파일 반영</button>
+
+            <div style="margin-top:1.2rem;">
+              <label style="display:block; font-size:0.74rem; font-weight:700; text-transform:uppercase;">생성된 브랜드별 products.js 코드</label>
+              <textarea id="adminBrandJsOutput" class="admin-code-box" readonly></textarea>
               <div class="admin-action-row" style="margin-top:0.6rem;">
-                <button type="button" class="btn btn-sm save-variant-edit-btn" data-product-id="${safeVid}">Supabase 저장</button>
-                <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">닫기</button>
+                <button type="button" class="btn btn-outline btn-sm" id="copyBrandJsBtn">코드 복사</button>
+                <button type="button" class="btn btn-outline btn-sm" id="downloadBrandJsBtn">products.js 다운로드</button>
+                <button type="button" class="btn btn-sm" id="pushBrandJsGithubBtn">GitHub에 products.js 커밋</button>
+                <button type="button" class="btn btn-outline btn-sm" id="pushSelectedImageGithubBtn">GitHub에 선택 이미지 업로드</button>
               </div>
             </div>
-          ` : '';
-
-          return `
-            <div class="stock-size-row" style="flex-wrap:wrap;">
-              <div>
-                <strong>${escapeHtml(v.size)}</strong>
-                <span style="font-size:0.75rem; color:#555; margin-left:0.4rem;">${Number(v.price ?? grp.price ?? 0).toLocaleString()}원</span>
-                <span class="status-badge ${v.is_sold_out ? 'status-out' : 'status-in'}" style="margin-left:0.4rem;">
-                  ${v.is_sold_out ? '품절' : '판매중'}
-                </span>
-              </div>
-              <div class="admin-action-row">
-                <button
-                  type="button"
-                  class="btn btn-sm ${v.is_sold_out ? 'btn-outline' : 'btn-danger'} toggle-soldout-btn"
-                  data-product-id="${safeVid}"
-                  data-next-soldout="${!v.is_sold_out}"
-                >
-                  ${v.is_sold_out ? '판매중으로 변경' : '품절 처리'}
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-outline btn-sm edit-variant-btn"
-                  data-product-id="${safeVid}"
-                >
-                  수정
-                </button>
-                <button
-                  type="button"
-                  class="btn btn-danger btn-sm delete-variant-btn"
-                  data-product-id="${safeVid}"
-                  data-product-name="${escapeHtml(grp.name)}"
-                  data-product-size="${escapeHtml(v.size)}"
-                >
-                  삭제
-                </button>
-              </div>
-              ${variantEditHtml}
-            </div>
-          `;
-        }).join('');
-
-        const isBest = isGroupBestSeller(grp);
-        return `
-          <div class="stock-group-card">
-            <div class="admin-group-header">
-              <div>
-                <div style="font-weight:bold;">[${escapeHtml(grp.brand)} · ${escapeHtml(grp.subtype)}] ${escapeHtml(grp.name)} (${Number(grp.price).toLocaleString()}원)${isBest ? '<span class="bestseller-admin-badge">BEST</span>' : ''}</div>
-                ${grp.img ? `<div style="font-size:0.72rem; color:#666; margin-top:0.15rem;">이미지: ${escapeHtml(grp.img)}</div>` : ''}
-              </div>
-              <div class="admin-action-row">
-                <button type="button" class="btn btn-sm ${isBest ? '' : 'btn-outline'} toggle-bestseller-btn" data-group-idx="${gIdx}">${isBest ? '베스트셀러 해제' : '베스트셀러 지정'}</button>
-                <button type="button" class="btn btn-outline btn-sm edit-group-btn" data-group-idx="${gIdx}">제품 수정</button>
-                <button type="button" class="btn btn-danger btn-sm delete-group-btn" data-group-idx="${gIdx}">상품 삭제</button>
-              </div>
-            </div>
-            ${groupEditFormHtml}
-            ${variantRowsHtml}
           </div>
-        `;
-      }).join('');
+        </div>
+
+        <!-- 4. 배너 관리 탭 -->
+        <div class="admin-tab-pane" data-admin-pane="banner">
+          <div class="admin-panel-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+              <h3 class="sub-heading" style="margin:0;">메인 프로모 배너 관리 (다중 배너 · 위치/정렬/색상/크기 · GitHub index.html 자동 반영)</h3>
+              <button type="button" class="btn btn-sm" id="addAdminBannerBtn">+ 새 배너 추가</button>
+            </div>
+            <p style="font-size:0.76rem; color:#555555; margin-bottom:0.85rem;">
+              여러 개의 배너를 추가하고 위치(히어로 아래 / 베스트셀러 아래 / 전체상품 아래), 문구 정렬, 크기, 색상을 설정할 수 있습니다. 저장 시 메인 화면에 즉시 반영되며, <strong>GitHub 연동 설정</strong>에 토큰이 있으면 <strong>index.html</strong>과 배너 이미지가 GitHub에 자동 커밋됩니다.
+            </p>
+
+            <div id="adminBannerList" style="margin-bottom:1.1rem;"></div>
+
+            <div class="form-group">
+              <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; text-transform:none;">
+                <input type="checkbox" id="adminBannerEnabled" style="width:auto;" checked>
+                <span>선택된 배너 메인 화면에 노출</span>
+              </label>
+            </div>
+
+            <div class="admin-grid-2">
+              <div class="form-group">
+                <label for="adminBannerTitle">메인 제목</label>
+                <input type="text" id="adminBannerTitle" placeholder="예: VINTAGECORE 엄격한 검수">
+              </div>
+              <div class="form-group">
+                <label for="adminBannerSubtitle">부제목 / 안내 문구</label>
+                <input type="text" id="adminBannerSubtitle" placeholder="예: 엄격한 가이드 바로 확인">
+              </div>
+              <div class="form-group">
+                <label for="adminBannerPosition">배너 노출 위치</label>
+                <select id="adminBannerPosition">
+                  <option value="after-hero">히어로 슬라이더 아래</option>
+                  <option value="after-bestseller">베스트셀러 섹션 아래</option>
+                  <option value="after-products">전체상품 그리드 아래</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="adminBannerTextAlign">문구 정렬</label>
+                <select id="adminBannerTextAlign">
+                  <option value="left">왼쪽 정렬</option>
+                  <option value="center">가운데 정렬</option>
+                  <option value="right">오른쪽 정렬</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="adminBannerTitleSize">제목 글자 크기 (px)</label>
+                <input type="number" id="adminBannerTitleSize" min="12" max="64" step="1" value="26">
+              </div>
+              <div class="form-group">
+                <label for="adminBannerSubtitleSize">부제목 글자 크기 (px)</label>
+                <input type="number" id="adminBannerSubtitleSize" min="10" max="36" step="1" value="15">
+              </div>
+              <div class="form-group">
+                <label for="adminBannerTitleColor">제목 색상</label>
+                <input type="color" id="adminBannerTitleColor" value="#ffffff" style="height:40px; padding:0.2rem;">
+              </div>
+              <div class="form-group">
+                <label for="adminBannerSubtitleColor">부제목 색상</label>
+                <input type="color" id="adminBannerSubtitleColor" value="#cccccc" style="height:40px; padding:0.2rem;">
+              </div>
+              <div class="form-group">
+                <label for="adminBannerBgColor">배경 색상</label>
+                <input type="color" id="adminBannerBgColor" value="#0b0b0b" style="height:40px; padding:0.2rem;">
+              </div>
+              <div class="form-group">
+                <label for="adminBannerImgPos">배너 이미지 위치</label>
+                <select id="adminBannerImgPos">
+                  <option value="right center">오른쪽 중앙</option>
+                  <option value="center center">가운데</option>
+                  <option value="left center">왼쪽 중앙</option>
+                  <option value="right top">오른쪽 상단</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="adminBannerImgFile">배너 이미지 파일 선택 (GitHub 자동 업로드)</label>
+                <input type="file" id="adminBannerImgFile" accept="image/*">
+                <input type="text" id="adminBannerImgPath" style="margin-top:0.4rem;" placeholder="예: banners/promo-banner.jpg 또는 https://...">
+                <div class="admin-img-preview" id="adminBannerImgPreview" style="width:120px; height:64px;">미리보기</div>
+              </div>
+              <div class="form-group">
+                <label for="adminBannerLink">배너 클릭 시 이동 URL (선택)</label>
+                <input type="text" id="adminBannerLink" placeholder="예: #shop 또는 https://...">
+              </div>
+            </div>
+
+            <div class="admin-action-row" style="margin-top:0.6rem;">
+              <button type="button" class="btn btn-sm" id="saveAdminBannerBtn">배너 설정 저장 및 GitHub index.html 반영</button>
+              <button type="button" class="btn btn-outline btn-sm" id="resetAdminBannerBtn">선택 배너 초기화</button>
+            </div>
+            <p id="adminBannerStatusMsg" style="font-size:0.74rem; color:#444444; margin-top:0.65rem;"></p>
+          </div>
+        </div>
+
+        <!-- 5. GitHub 연동 설정 탭 -->
+        <div class="admin-tab-pane" data-admin-pane="github">
+          <div class="admin-panel-box">
+            <h3 class="sub-heading" style="margin-top:0;">GitHub 자동 커밋 설정 (선택)</h3>
+            <p style="font-size:0.76rem; color:#555555; margin-bottom:0.85rem;">
+              Fine-grained Personal Access Token(Contents Read &amp; Write 권한)을 입력하면 <strong>배너 관리</strong>, <strong>상품 추가/수정/삭제</strong>, <strong>브랜드/유형 추가/삭제</strong> 시 GitHub 저장소의 <code>index.html</code>과 <code>brands/*/products.js</code>가 자동으로 업데이트됩니다.
+            </p>
+            <div class="admin-grid-2">
+              <div class="form-group">
+                <label for="ghOwner">GitHub Owner (유저/조직명)</label>
+                <input type="text" id="ghOwner" placeholder="예: vintagecore-shop">
+              </div>
+              <div class="form-group">
+                <label for="ghRepo">Repository 이름</label>
+                <input type="text" id="ghRepo" placeholder="예: vintagecore">
+              </div>
+              <div class="form-group">
+                <label for="ghBranch">브랜치</label>
+                <input type="text" id="ghBranch" value="main">
+              </div>
+              <div class="form-group">
+                <label for="ghToken">GitHub Personal Access Token</label>
+                <input type="password" id="ghToken" placeholder="github_pat_...">
+              </div>
+            </div>
+            <p id="ghStatusMsg" style="font-size:0.75rem; color:#333333; margin-top:0.35rem;"></p>
+          </div>
+        </div>
+      `;
+
+      adminSection.dataset.mounted = 'true';
+      renderBrandAndSubtypeControls();
+      loadGhConfig();
+      populateAdminBannerForm();
+      syncBrandJsPreview(document.getElementById('adminProdBrand')?.value || 'BAPE');
+      bindAdminEvents();
+      return true;
     }
 
-    const startGroupEdit = function(groupIndex) {
-      const grp = groupedProducts[groupIndex];
-      if (!grp) return;
-      editingVariantId = null;
-      const isClosing = editingGroupKey === grp.groupKey;
-      editingGroupKey = isClosing ? null : grp.groupKey;
-      editPendingImages = [];
-      editImageOrderList = isClosing
-        ? []
-        : parseImageList(grp.rawImg || grp.img || '').map(p => ({ path: p, previewUrl: p, isNew: false }));
-      renderAdminStockList();
-      if (!isClosing) {
-        renderEditImageOrderUI(groupIndex);
-      }
-    };
+    function teardownAdminPanel() {
+      const adminSection = document.getElementById('admin');
+      if (!adminSection) return;
+      adminSection.innerHTML = '';
+      adminSection.classList.remove('active');
+      adminSection.removeAttribute('data-mounted');
+      adminSection.setAttribute('aria-hidden', 'true');
+    }
 
-    const startVariantEdit = function(productId) {
-      editingGroupKey = null;
-      editingVariantId = String(editingVariantId) === String(productId) ? null : String(productId);
-      renderAdminStockList();
-    };
+    function bindAdminEvents() {
+      const adminSection = document.getElementById('admin');
+      if (!adminSection || adminSection.dataset.eventsBound === 'true') return;
+      adminSection.dataset.eventsBound = 'true';
 
-    const cancelAdminEdit = function() {
-      editingGroupKey = null;
-      editingVariantId = null;
-      renderAdminStockList();
-    };
-
-    const saveGroupEdit = async function(groupIndex) {
-      await syncAuthState();
-      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-
-      const grp = groupedProducts[groupIndex];
-      const box = document.querySelector(`[data-group-edit-box="${groupIndex}"]`);
-      if (!grp || !box) return;
-
-      const nextBrand = (box.querySelector('.edit-grp-brand')?.value || grp.brand || 'BAPE').trim().toUpperCase();
-      const nextSubtype = normalizeSubtype(box.querySelector('.edit-grp-subtype')?.value || grp.subtype || 'HOODIES');
-      const nextName = (box.querySelector('.edit-grp-name')?.value || '').trim();
-      const nextPrice = Math.max(0, Number(box.querySelector('.edit-grp-price')?.value ?? grp.price ?? 0));
-      const nextImg = editImageOrderList.length > 0
-        ? editImageOrderList.map(item => item.path).join(', ')
-        : (box.querySelector('.edit-grp-img')?.value || '').trim();
-
-      if (!nextName) return alert('상품명을 입력해 주세요.');
-
-      const targetIds = new Set(getSafeVariants(grp).map(v => String(v.id)));
-
-      const numericIds = Array.from(targetIds).map(id => Number(id)).filter(n => Number.isFinite(n));
-      if (numericIds.length > 0) {
-        let updRes = await supabase
-          .from('products')
-          .update({
-            brand: nextBrand,
-            category: nextSubtype,
-            name: nextName,
-            price: nextPrice,
-            img: nextImg
-          })
-          .in('id', numericIds);
-
-        if (updRes.error && /column|schema cache|brand|category/i.test(updRes.error.message || '')) {
-          updRes = await supabase
-            .from('products')
-            .update({
-              name: nextName,
-              price: nextPrice,
-              img: nextImg
-            })
-            .in('id', numericIds);
+      adminSection.addEventListener('change', (e) => {
+        const target = e.target;
+        if (!target) return;
+        if (target.id === 'adminProdBrand') {
+          syncBrandJsPreview(target.value);
+        } else if (target.id === 'adminProdImageFile') {
+          handleAdminImageFileChange(e);
+        } else if (target.id === 'adminBannerImgFile') {
+          handleAdminBannerFileChange(e);
+        } else if (target.classList && target.classList.contains('admin-status-select')) {
+          const orderId = target.getAttribute('data-order-id');
+          if (orderId) window.updateOrderStatus(orderId, target.value);
+        } else if (target.classList && target.classList.contains('admin-soldout-toggle')) {
+          const prodId = target.getAttribute('data-prod-id');
+          if (prodId) window.toggleSoldOut(prodId, target.checked);
         }
+      });
 
-        if (updRes.error) {
-          return alert(`Supabase 제품 수정 실패: ${updRes.error.message}`);
+      adminSection.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!target) return;
+        const delBrandBtn = target.closest('.delete-brand-btn');
+        if (delBrandBtn) {
+          deleteBrandFromAdmin(delBrandBtn.getAttribute('data-brand-name'));
+          return;
         }
-      }
-
-      editingGroupKey = null;
-      await loadProducts({ forceGroupRebuild: true });
-
-      if (editPendingImages.length > 0) {
-        const ghCfg = getGhConfig();
-        if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
-          const prevPending = pendingUploadedImages;
-          pendingUploadedImages = editPendingImages;
-          try {
-            await uploadPendingImagesToGithub({
-              owner: ghCfg.owner,
-              repo: ghCfg.repo,
-              branch: ghCfg.branch,
-              token: ghCfg.token,
-              brand: nextBrand,
-              rawImgPath: nextImg,
-              statusEl: document.getElementById('ghStatusMsg')
-            });
-          } catch (e) {
-            alert(`이미지 GitHub 업로드 중 오류: ${e.message}`);
-          } finally {
-            pendingUploadedImages = prevPending;
-            editPendingImages = [];
+        const delSubBtn = target.closest('.delete-subtype-btn');
+        if (delSubBtn) {
+          deleteSubtypeFromAdmin(delSubBtn.getAttribute('data-subtype-name'));
+          return;
+        }
+        if (target.id === 'addBrandBtn') {
+          addNewBrandFromAdmin();
+        } else if (target.id === 'addSubtypeBtn') {
+          addNewSubtypeFromAdmin();
+        } else if (target.id === 'addAdminProductBtn') {
+          addAdminProductEntries();
+        } else if (target.id === 'copyBrandJsBtn') {
+          copyBrandJsCode();
+        } else if (target.id === 'downloadBrandJsBtn') {
+          downloadBrandJsCode();
+        } else if (target.id === 'pushBrandJsGithubBtn') {
+          pushBrandJsToGithub();
+        } else if (target.id === 'pushSelectedImageGithubBtn') {
+          pushSelectedImageToGithub();
+        } else if (target.id === 'addAdminBannerBtn') {
+          addNewAdminBanner();
+        } else if (target.id === 'saveAdminBannerBtn') {
+          saveAdminBannerFromForm();
+        } else if (target.id === 'resetAdminBannerBtn') {
+          resetAdminBannerToDefault();
+        } else if (target.closest('.delete-banner-btn')) {
+          const bId = target.closest('.delete-banner-btn').getAttribute('data-banner-id');
+          if (bId) deleteAdminBanner(bId);
+        } else if (target.closest('.move-banner-btn')) {
+          const mBtn = target.closest('.move-banner-btn');
+          const bId = mBtn.getAttribute('data-banner-id');
+          const dir = Number(mBtn.getAttribute('data-dir') || 0);
+          if (bId) moveAdminBanner(bId, dir);
+        } else if (target.closest('[data-banner-select-id]')) {
+          const selId = target.closest('[data-banner-select-id]').getAttribute('data-banner-select-id');
+          if (selId && selId !== activeEditingBannerId) {
+            activeEditingBannerId = selId;
+            pendingBannerUploadFile = null;
+            populateAdminBannerForm();
+          }
+        } else if (target.closest('.toggle-group-edit-btn')) {
+          const gIdx = Number(target.closest('.toggle-group-edit-btn').getAttribute('data-group-idx'));
+          window.toggleGroupEdit(gIdx);
+        } else if (target.closest('.toggle-bestseller-btn')) {
+          const gIdx = Number(target.closest('.toggle-bestseller-btn').getAttribute('data-group-idx'));
+          window.toggleGroupBestSeller(gIdx);
+        } else if (target.closest('.delete-group-btn')) {
+          const gIdx = Number(target.closest('.delete-group-btn').getAttribute('data-group-idx'));
+          window.deleteProductGroup(gIdx);
+        } else if (target.closest('.add-variant-size-btn')) {
+          const gIdx = Number(target.closest('.add-variant-size-btn').getAttribute('data-group-idx'));
+          window.addVariantSizeToGroup(gIdx);
+        } else if (target.closest('.save-group-edit-btn')) {
+          const gIdx = Number(target.closest('.save-group-edit-btn').getAttribute('data-group-idx'));
+          window.saveGroupEdit(gIdx);
+        } else if (target.closest('.cancel-group-edit-btn')) {
+          editingGroupKey = null;
+          editingVariantId = null;
+          renderAdminStockList();
+        } else if (target.closest('.edit-variant-btn')) {
+          const btn = target.closest('.edit-variant-btn');
+          const gIdx = Number(btn.getAttribute('data-group-idx'));
+          const prodId = btn.getAttribute('data-prod-id');
+          window.startVariantEdit(gIdx, prodId);
+        } else if (target.closest('.delete-variant-btn')) {
+          const prodId = target.closest('.delete-variant-btn').getAttribute('data-prod-id');
+          window.deleteVariantProduct(prodId);
+        } else if (target.closest('.save-variant-edit-btn')) {
+          const prodId = target.closest('.save-variant-edit-btn').getAttribute('data-prod-id');
+          window.saveVariantEdit(prodId);
+        } else if (target.closest('.cancel-variant-edit-btn')) {
+          editingVariantId = null;
+          renderAdminStockList();
+        } else if (target.closest('.move-add-img-btn')) {
+          const btn = target.closest('.move-add-img-btn');
+          const idx = Number(btn.getAttribute('data-idx'));
+          const dir = Number(btn.getAttribute('data-dir') || 0);
+          const targetIdx = idx + dir;
+          if (idx >= 0 && targetIdx >= 0 && targetIdx < addImageOrderList.length) {
+            const tmp = addImageOrderList[idx];
+            addImageOrderList[idx] = addImageOrderList[targetIdx];
+            addImageOrderList[targetIdx] = tmp;
+            renderAddImageOrderUI();
+          }
+        } else if (target.closest('.remove-add-img-btn')) {
+          const btn = target.closest('.remove-add-img-btn');
+          const idx = Number(btn.getAttribute('data-idx'));
+          if (idx >= 0 && idx < addImageOrderList.length) {
+            const removed = addImageOrderList[idx];
+            addImageOrderList.splice(idx, 1);
+            if (removed?.path) {
+              pendingUploadedImages = pendingUploadedImages.filter(u => u.filePath !== removed.path);
+            }
+            renderAddImageOrderUI();
+          }
+        } else if (target.closest('.move-edit-img-btn')) {
+          const btn = target.closest('.move-edit-img-btn');
+          const gIdx = Number(btn.getAttribute('data-group-idx'));
+          const idx = Number(btn.getAttribute('data-idx'));
+          const dir = Number(btn.getAttribute('data-dir') || 0);
+          const targetIdx = idx + dir;
+          if (idx >= 0 && targetIdx >= 0 && targetIdx < editImageOrderList.length) {
+            const tmp = editImageOrderList[idx];
+            editImageOrderList[idx] = editImageOrderList[targetIdx];
+            editImageOrderList[targetIdx] = tmp;
+            renderEditImageOrderUI(gIdx);
+          }
+        } else if (target.closest('.remove-edit-img-btn')) {
+          const btn = target.closest('.remove-edit-img-btn');
+          const gIdx = Number(btn.getAttribute('data-group-idx'));
+          const idx = Number(btn.getAttribute('data-idx'));
+          if (idx >= 0 && idx < editImageOrderList.length) {
+            const removed = editImageOrderList[idx];
+            editImageOrderList.splice(idx, 1);
+            if (removed?.path) {
+              editPendingImages = editPendingImages.filter(u => u.filePath !== removed.path);
+            }
+            renderEditImageOrderUI(gIdx);
           }
         }
-      }
-      editImageOrderList = [];
+      });
 
-      renderAdminStockList();
-      syncBrandJsPreview(nextBrand);
-      alert('Supabase에 제품 이름, 가격 및 정보가 수정되었습니다.');
-    };
+      adminSection.addEventListener('change', (e) => {
+        const target = e.target;
+        if (!target || !target.classList || !target.classList.contains('edit-grp-img-file')) return;
+        const gIdx = Number(target.getAttribute('data-group-idx'));
+        const grp = groupedProducts[gIdx];
+        const brand = grp?.brand || 'BAPE';
+        const files = Array.from(target.files || []);
+        if (files.length === 0) return;
 
-    const saveVariantEdit = async function(productId) {
+        files.forEach((file) => {
+          const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+          const autoPath = `brands/${brandToFolderSlug(brand)}/${safeFileName}`;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const dataUrl = String(ev.target?.result || '');
+            editPendingImages.push({ filePath: autoPath, dataUrl });
+            editImageOrderList.push({ path: autoPath, previewUrl: dataUrl, isNew: true });
+            renderEditImageOrderUI(gIdx);
+          };
+          reader.readAsDataURL(file);
+        });
+        target.value = '';
+      });
+    }
+
+    async function refreshAdminAll() {
       await syncAuthState();
-      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-
-      const safeSelectorId = String(productId).replace(/"/g, '\\"');
-      const box = document.querySelector(`[data-variant-edit-box="${safeSelectorId}"]`);
-      if (!box) return;
-
-      const targetCurrent = products.find(p => String(p.id) === String(productId));
-      const nextName = (box.querySelector('.edit-var-name')?.value || targetCurrent?.name || '').trim();
-      const nextSize = (box.querySelector('.edit-var-size')?.value || '').trim() || 'FREE';
-      const nextPrice = Math.max(0, Number(box.querySelector('.edit-var-price')?.value ?? 0));
-      const nextSoldOut = box.querySelector('.edit-var-soldout')?.value === 'true';
-
-      if (!nextName) return alert('상품명을 입력해 주세요.');
-
-      const { error } = await supabase
-        .from('products')
-        .update({
-          name: nextName,
-          size: nextSize,
-          price: nextPrice,
-          is_sold_out: nextSoldOut
-        })
-        .eq('id', productId);
-
-      if (error) {
-        return alert(`Supabase 항목 수정 실패: ${error.message}`);
-      }
-
-      editingVariantId = null;
+      if (!currentUser || !adminProfile) return;
+      mountAdminPanelMarkup();
       await loadProducts({ forceGroupRebuild: true });
+      await window.loadAdminOrders();
       renderAdminStockList();
-      alert('Supabase에 항목 정보가 수정되었습니다.');
-    };
+      populateAdminBannerForm();
+      syncBrandJsPreview(document.getElementById('adminProdBrand')?.value || 'BAPE');
+    }
 
-    const deleteVariantProduct = async function(productId, productName = '', sizeLabel = '') {
+    window.loadAdminOrders = async function() {
       await syncAuthState();
-      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-
-      const label = `${productName ? productName + ' ' : ''}${sizeLabel ? '(' + sizeLabel + ')' : ''}`.trim() || `ID ${productId}`;
-      if (!confirm(`${label} 항목을 삭제하시겠습니까?`)) return;
-
-      const { error } = await supabase
-        .from('products')
-        .delete()
-        .eq('id', productId);
-
-      if (error) {
-        return alert(`Supabase 상품 삭제 실패: ${error.message}`);
-      }
-
-      if (String(editingVariantId) === String(productId)) editingVariantId = null;
-      await loadProducts({ forceGroupRebuild: true });
-      renderAdminStockList();
-      alert(`${label} 항목이 삭제되었습니다.`);
-    };
-
-    const deleteGroupProduct = async function(groupIndex) {
-      await syncAuthState();
-      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-
-      const grp = groupedProducts[groupIndex];
-      if (!grp) return;
-
-      const variants = getSafeVariants(grp);
-      if (!confirm(`[${grp.brand}] ${grp.name} 상품(${variants.length}개 사이즈 항목)을 완전히 삭제하시겠습니까?`)) return;
-
-      const targetIds = new Set(variants.map(v => String(v.id)));
-
-      const numericIds = Array.from(targetIds).map(id => Number(id)).filter(n => Number.isFinite(n));
-      if (numericIds.length > 0) {
-        const { error } = await supabase
-          .from('products')
-          .delete()
-          .in('id', numericIds);
-
-        if (error) {
-          return alert(`Supabase 상품 삭제 실패: ${error.message}`);
-        }
-      }
-
-      if (editingGroupKey === grp.groupKey) editingGroupKey = null;
-      await loadProducts({ forceGroupRebuild: true });
-      renderAdminStockList();
-      syncBrandJsPreview(grp.brand);
-      alert(`${grp.name} 상품이 삭제되었습니다.`);
-    };
-
-    const toggleBestSellerGroup = async function(groupIndex) {
-      await syncAuthState();
-      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-      const grp = groupedProducts[groupIndex];
-      if (!grp) return;
-
-      const currentlyBest = isGroupBestSeller(grp);
-      const nextBest = !currentlyBest;
-
-      const savedKeys = loadBestSellerKeys();
-      let nextKeys;
-      if (nextBest) {
-        nextKeys = Array.from(new Set([...savedKeys, grp.groupKey, String(grp.name || '').trim()]));
-      } else {
-        nextKeys = savedKeys.filter(k => k !== grp.groupKey && k !== String(grp.name || '').trim());
-      }
-      saveBestSellerKeys(nextKeys);
-
-      // Try updating Supabase products table if is_bestseller column exists
-      const variants = getSafeVariants(grp);
-      const numericIds = variants.map(v => Number(v.id)).filter(n => Number.isFinite(n));
-      if (!usingFallbackProducts && numericIds.length > 0) {
-        const { error } = await supabase
-          .from('products')
-          .update({ is_bestseller: nextBest })
-          .in('id', numericIds);
-        if (error && !/column|schema cache|is_bestseller/i.test(error.message || '')) {
-          console.warn('베스트셀러 DB 반영 오류:', error.message);
-        }
-      }
-
-      grp.is_bestseller = nextBest;
-      window.renderProducts();
-      renderAdminStockList();
-      alert(nextBest ? `'${grp.name}' 상품이 베스트셀러로 지정되었습니다.` : `'${grp.name}' 상품이 베스트셀러에서 해제되었습니다.`);
-    };
-
-    const toggleSizeSoldOut = async function(productId, nextSoldOut) {
-      await syncAuthState();
-      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-      const targetSoldOut = Boolean(nextSoldOut);
-
-      if (usingFallbackProducts) {
-        products = products.map(p => String(p.id) === String(productId) ? { ...p, is_sold_out: targetSoldOut } : p);
-        lastProductsFingerprint = getProductsFingerprint(products);
-        groupedProducts = buildProductGroups(products);
-        window.renderProducts();
-        syncOpenSizeModal();
-        renderAdminStockList();
-        alert('목록에서 변경되었습니다. DB 영구 저장을 위해 Supabase products 테이블에 상품을 등록해 주세요.');
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from('products')
-        .update({ is_sold_out: targetSoldOut })
-        .eq('id', productId)
-        .select('id, is_sold_out');
-
-      if (error) {
-        return alert(`품절 상태 저장 실패: ${error.message}`);
-      }
-      if (!data || data.length === 0) {
-        return alert('DB에서 해당 상품 행을 수정하지 못했습니다. 관리자 권한 및 상품 id를 확인해 주세요.');
-      }
-
-      await loadProducts({ forceGroupRebuild: true });
-      alert(targetSoldOut ? '품절 상태가 DB에 저장되었습니다. 다른 사용자도 이용할 수 없습니다.' : '판매중 상태가 DB에 저장되었습니다.');
-    };
-
-    const refreshAdminAll = async function() {
-      await loadProducts({ forceGroupRebuild: true });
-      renderAdminStockList();
-      await loadAdminOrders();
-    };
-
-    window.openAdminPanel = async function() {
-      await syncAuthState();
-      if (!ensureAdminGate() || !mountAdminPanelMarkup()) {
-        const detail = adminCheckError ? `\n오류: ${adminCheckError}` : `\n현재 UID: ${currentUser?.id || '없음'}`;
-        return alert(`등록된 관리자 계정이 아닙니다.${detail}`);
-      }
-      await window.showSection('admin');
-    };
-
-    const loadAdminOrders = async function() {
-      if (!adminProfile) return;
-      document.getElementById('adminInfo').innerText =
-        `등록 관리자: ${adminProfile.admin_name} (${adminProfile.phone})`;
-
+      if (!currentUser || !adminProfile) return;
       const { data, error } = await supabase
         .from('orders')
         .select('*')
         .order('created_at', { ascending: false });
 
       const container = document.getElementById('adminOrdersList');
-      if (error) return container.innerHTML = `조회 오류: ${error.message}`;
+      if (!container) return;
+      if (error) return container.innerHTML = `주문 조회 오류: ${error.message}`;
       if (!data || data.length === 0) return container.innerHTML = '접수된 주문이 없습니다.';
 
-      const customsMap = await fetchCustomsIdMapByUserIds(data.map(o => o.user_id));
-      const allowedStatuses = ['입금대기', '입금확인', '배송중', '완료', '취소'];
+      const userIds = data.map(o => o.user_id).filter(Boolean);
+      const customsMap = await fetchCustomsIdMapByUserIds(userIds);
+
+      const statuses = ['입금대기', '입금확인', '배송준비중', '배송중', '배송완료', '취소'];
       container.innerHTML = data.map(o => {
-        const safeOrderId = escapeHtml(String(o.id)).replace(/'/g, '&#39;');
-        const safeStatus = allowedStatuses.includes(o.status) ? o.status : '입금대기';
-        const profileCustoms = o.user_id ? (customsMap.get(String(o.user_id)) || '') : '';
-        const displayCustoms = o.customs_id || o.customsId || profileCustoms || (o.user_id && currentUser && o.user_id === currentUser.id ? currentUser?.user_metadata?.customsId : '') || '-';
+        const displayCustoms = o.customs_id || o.customsId || customsMap.get(String(o.user_id || '')) || '-';
         return `
         <div class="order-card">
           <div class="order-num">주문번호: ${escapeHtml(o.order_number)}</div>
-          <div>주문자: ${escapeHtml(o.customer_name)} / 연락처: ${escapeHtml(o.customer_phone)} / 입금자: ${escapeHtml(o.depositor_name)}</div>
-          <div>주소: ${escapeHtml(o.customer_address)}</div>
-          <div>통관고유번호: <strong>${escapeHtml(displayCustoms)}</strong></div>
+          <div><strong>주문자:</strong> ${escapeHtml(o.customer_name)} / <strong>입금자명:</strong> ${escapeHtml(o.depositor_name)}</div>
+          <div><strong>연락처:</strong> ${escapeHtml(o.customer_phone)} / <strong>환불계좌:</strong> ${escapeHtml(o.refund_account || '-')}</div>
+          <div><strong>통관고유번호:</strong> <span style="font-weight:800; color:#000000;">${escapeHtml(displayCustoms)}</span></div>
+          <div><strong>주소:</strong> ${escapeHtml(o.customer_address)}</div>
           ${renderItemsListHtml(o.items)}
-          <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${escapeHtml(safeStatus)}</strong></div>
-          <div style="margin-top:0.5rem;">
-            <select class="admin-order-status-select" data-order-id="${safeOrderId}">
-              ${allowedStatuses.map(st =>
-                `<option value="${escapeHtml(st)}" ${safeStatus === st ? 'selected' : ''}>${escapeHtml(st)}</option>`
-              ).join('')}
+          <div style="margin-top:0.5rem;"><strong>결제금액:</strong> ${Number(o.total_amount).toLocaleString()}원</div>
+          <div style="margin-top:0.6rem;">
+            <strong>주문상태:</strong>
+            <select class="admin-status-select" data-order-id="${escapeHtml(o.id)}">
+              ${statuses.map(st => `<option value="${escapeHtml(st)}" ${o.status === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
             </select>
           </div>
         </div>
@@ -6504,77 +6577,579 @@
       }).join('');
     };
 
-    const updateOrderStatus = async function(orderId, status) {
+    window.updateOrderStatus = async function(orderId, status) {
       await syncAuthState();
       if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
-      const allowedStatuses = ['입금대기', '입금확인', '배송중', '완료', '취소'];
-      if (!allowedStatuses.includes(status)) {
-        return alert('허용되지 않은 주문 상태입니다.');
-      }
       const { error } = await supabase.from('orders').update({ status }).eq('id', orderId);
-      if (error) {
-        await loadAdminOrders();
-        return alert(`상태 변경 실패: ${error.message}`);
+      if (error) return alert(`상태 변경 실패: ${error.message}`);
+      alert(`주문 상태가 "${status}"(으)로 변경되었습니다.`);
+    };
+
+    function renderAdminStockList() {
+      const container = document.getElementById('adminStockList');
+      if (!container) return;
+      if (!groupedProducts || groupedProducts.length === 0) {
+        groupedProducts = buildProductGroups(products);
       }
-      await loadAdminOrders();
-      alert(`주문 상태가 '${status}'(으)로 적용되었습니다.`);
+
+      if (groupedProducts.length === 0) {
+        container.innerHTML = '등록된 상품이 없습니다.';
+        return;
+      }
+
+      container.innerHTML = groupedProducts.map((grp, gIdx) => {
+        const isEditingGroup = editingGroupKey === grp.groupKey;
+        const safeImg = sanitizeUrl(grp.img);
+        const safeName = escapeHtml(grp.name);
+        const isBest = isGroupBestSeller(grp);
+        const safeGroupKey = escapeHtml(grp.groupKey);
+        return `
+          <div class="stock-group-card" data-group-key="${safeGroupKey}">
+            <div class="admin-group-header">
+              <div style="display:flex; gap:0.75rem; align-items:center;">
+                <div class="product-img" style="width:64px; height:64px; margin:0; font-size:0.65rem;">
+                  ${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" decoding="async">` : `VINTAGECORE`}
+                </div>
+                <div>
+                  <div style="font-weight:bold; font-size:0.95rem;">
+                    ${safeName}
+                    <span style="font-size:0.72rem; color:#555; font-weight:600;">[${escapeHtml(grp.brand)} · ${escapeHtml(grp.subtype)}]</span>
+                    ${isBest ? `<span class="bestseller-admin-badge">BEST SELLER</span>` : ''}
+                  </div>
+                  <div style="font-size:0.88rem; color:#444;">${Number(grp.price).toLocaleString()}원</div>
+                </div>
+              </div>
+              <div class="admin-action-row">
+                <button type="button" class="btn btn-outline btn-sm toggle-bestseller-btn" data-group-idx="${gIdx}">${isBest ? '베스트 해제' : '베스트 지정'}</button>
+                <button type="button" class="btn btn-outline btn-sm toggle-group-edit-btn" data-group-idx="${gIdx}">${isEditingGroup ? '수정 닫기' : '상품 수정'}</button>
+                <button type="button" class="btn btn-danger btn-sm delete-group-btn" data-group-idx="${gIdx}">상품 삭제</button>
+              </div>
+            </div>
+
+            ${isEditingGroup ? `
+              <div class="admin-edit-box" data-group-edit-box="${gIdx}">
+                <div class="admin-edit-grid">
+                  <div>
+                    <label>브랜드</label>
+                    <select class="edit-grp-brand">
+                      ${BRAND_ORDER.map(b => `<option value="${escapeHtml(b)}" ${grp.brand === b ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label>세부 유형</label>
+                    <select class="edit-grp-subtype">
+                      ${SUBTYPE_LIST.map(st => `<option value="${escapeHtml(st)}" ${grp.subtype === st ? 'selected' : ''}>${escapeHtml(st)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label>상품명 (해당 상품군 전체 적용)</label>
+                    <input type="text" class="edit-grp-name" value="${safeName}">
+                  </div>
+                  <div>
+                    <label>가격 (원)</label>
+                    <input type="number" class="edit-grp-price" value="${Number(grp.price)}" min="0" step="1000">
+                  </div>
+                  <div style="grid-column:1 / -1;">
+                    <label>상품 이미지 파일 선택 (추가 선택 가능, ←/→로 대표 이미지 순서 변경)</label>
+                    <input type="file" class="edit-grp-img-file" data-group-idx="${gIdx}" accept="image/*" multiple style="margin-bottom:0.4rem;">
+                    <input type="text" class="edit-grp-img" value="${escapeHtml(grp.rawImg || grp.img || '')}" placeholder="이미지 경로(쉼표/줄바꿈으로 여러 장 구분)">
+                    <div class="admin-img-order-list edit-img-order-list"></div>
+                  </div>
+                </div>
+                <div class="admin-action-row" style="margin-top:0.75rem;">
+                  <button type="button" class="btn btn-sm save-group-edit-btn" data-group-idx="${gIdx}">변경사항 저장</button>
+                  <button type="button" class="btn btn-outline btn-sm cancel-group-edit-btn">취소</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="admin-action-row" style="margin:0.55rem 0 0.75rem;">
+              <input type="text" class="new-variant-size-input" data-group-idx="${gIdx}" placeholder="새 사이즈 (예: 4XL, FREE)" style="width:150px; padding:0.4rem 0.55rem; border:1px solid #ccc; font-size:0.78rem;">
+              <button type="button" class="btn btn-outline btn-sm add-variant-size-btn" data-group-idx="${gIdx}">+ 사이즈 추가</button>
+            </div>
+
+            ${grp.variants.map((v) => {
+              const isEditingVar = String(editingVariantId) === String(v.id);
+              const safeVarSize = escapeHtml(v.size);
+              return `
+                <div class="stock-size-row">
+                  ${isEditingVar ? `
+                    <div class="admin-action-row" style="flex:1;">
+                      <input type="text" class="edit-var-size" data-prod-id="${escapeHtml(v.id)}" value="${safeVarSize}" style="width:90px; padding:0.35rem 0.5rem; border:1px solid #000; font-size:0.78rem;">
+                      <input type="number" class="edit-var-price" data-prod-id="${escapeHtml(v.id)}" value="${Number(v.price)}" min="0" step="1000" style="width:120px; padding:0.35rem 0.5rem; border:1px solid #000; font-size:0.78rem;">
+                      <button type="button" class="btn btn-sm save-variant-edit-btn" data-prod-id="${escapeHtml(v.id)}">저장</button>
+                      <button type="button" class="btn btn-outline btn-sm cancel-variant-edit-btn">취소</button>
+                    </div>
+                  ` : `
+                    <div>
+                      <strong>사이즈 ${safeVarSize}</strong>
+                      <span style="margin-left:0.4rem; color:#555;">(${Number(v.price).toLocaleString()}원)</span>
+                      <span class="status-badge ${v.is_sold_out ? 'status-out' : 'status-in'}" style="margin-left:0.4rem;">
+                        ${v.is_sold_out ? '품절' : '판매중'}
+                      </span>
+                    </div>
+                    <div class="admin-action-row">
+                      <label style="display:flex; align-items:center; gap:0.35rem; cursor:pointer; font-size:0.78rem; margin-right:0.35rem;">
+                        <input type="checkbox" class="admin-soldout-toggle" data-prod-id="${escapeHtml(v.id)}" ${v.is_sold_out ? 'checked' : ''}>
+                        <span>품절</span>
+                      </label>
+                      <button type="button" class="btn btn-outline btn-sm edit-variant-btn" data-group-idx="${gIdx}" data-prod-id="${escapeHtml(v.id)}">옵션수정</button>
+                      <button type="button" class="btn btn-danger btn-sm delete-variant-btn" data-prod-id="${escapeHtml(v.id)}">옵션삭제</button>
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.toggleGroupBestSeller = async function(groupIndex) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const grp = groupedProducts[groupIndex];
+      if (!grp) return;
+
+      const currentBest = isGroupBestSeller(grp);
+      const nextBest = !currentBest;
+      const ids = grp.variants.map(v => v.id).filter(Boolean);
+
+      const savedKeys = new Set(loadBestSellerKeys());
+      if (nextBest) {
+        savedKeys.add(grp.groupKey);
+        savedKeys.add(grp.name);
+      } else {
+        savedKeys.delete(grp.groupKey);
+        savedKeys.delete(grp.name);
+      }
+      saveBestSellerKeys(Array.from(savedKeys));
+
+      grp.is_bestseller = nextBest;
+      products.forEach(p => {
+        if (ids.some(id => String(id) === String(p.id))) {
+          p.is_bestseller = nextBest;
+        }
+      });
+
+      if (!usingFallbackProducts && ids.length > 0) {
+        try {
+          await supabase.from('products').update({ is_bestseller: nextBest }).in('id', ids);
+        } catch (e) {}
+      }
+
+      window.renderProducts();
+      renderAdminStockList();
+      alert(`"${grp.name}" 상품이 베스트셀러에서 ${nextBest ? '지정' : '해제'}되었습니다.`);
+    };
+
+    window.toggleGroupEdit = function(groupIndex) {
+      const grp = groupedProducts[groupIndex];
+      if (!grp) return;
+      if (editingGroupKey === grp.groupKey) {
+        editingGroupKey = null;
+        editPendingImages = [];
+        editImageOrderList = [];
+      } else {
+        editingGroupKey = grp.groupKey;
+        editingVariantId = null;
+        editPendingImages = [];
+        const imgs = parseImageList(grp.rawImg || grp.img || '');
+        editImageOrderList = imgs.map(p => ({ path: p, previewUrl: p, isNew: false }));
+      }
+      renderAdminStockList();
+      if (editingGroupKey === grp.groupKey) {
+        renderEditImageOrderUI(groupIndex);
+      }
+    };
+
+    window.saveGroupEdit = async function(groupIndex) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const grp = groupedProducts[groupIndex];
+      if (!grp) return;
+
+      const box = document.querySelector(`[data-group-edit-box="${groupIndex}"]`);
+      if (!box) return;
+
+      const nextBrand = box.querySelector('.edit-grp-brand')?.value || grp.brand || 'BAPE';
+      const nextSubtype = normalizeSubtype(box.querySelector('.edit-grp-subtype')?.value || grp.subtype || 'HOODIES');
+      const nextName = (box.querySelector('.edit-grp-name')?.value || '').trim();
+      const nextPrice = Math.max(0, Number(box.querySelector('.edit-grp-price')?.value ?? grp.price));
+      const nextImg = (box.querySelector('.edit-grp-img')?.value || '').trim();
+
+      if (!nextName) return alert('상품명을 입력해 주세요.');
+
+      const ids = grp.variants.map(v => v.id).filter(Boolean);
+      if (ids.length === 0) return alert('수정할 상품 ID가 없습니다.');
+
+      let dbUpdated = false;
+      let dbErrMsg = '';
+      if (!usingFallbackProducts) {
+        let upRes = await supabase
+          .from('products')
+          .update({ brand: nextBrand, category: nextSubtype, name: nextName, price: nextPrice, img: nextImg })
+          .in('id', ids);
+        if (upRes.error && /column|schema cache|brand|category/i.test(upRes.error.message || '')) {
+          upRes = await supabase
+            .from('products')
+            .update({ name: nextName, price: nextPrice, img: nextImg })
+            .in('id', ids);
+        }
+        if (upRes.error) {
+          dbErrMsg = upRes.error.message;
+        } else {
+          dbUpdated = true;
+        }
+      }
+
+      products.forEach(p => {
+        if (ids.some(id => String(id) === String(p.id))) {
+          p.brand = nextBrand;
+          p.category = nextSubtype;
+          p.name = nextName;
+          p.price = nextPrice;
+          p.img = nextImg;
+        }
+      });
+
+      editingGroupKey = null;
+      await loadProducts({ forceGroupRebuild: true });
+      renderAdminStockList();
+      syncBrandJsPreview(nextBrand);
+
+      let ghMsg = '';
+      const ghCfg = getGhConfig();
+      if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
+        const statusEl = document.getElementById('ghStatusMsg');
+        const ghDone = [];
+        const ghFail = [];
+
+        if (editPendingImages.length > 0) {
+          for (const up of editPendingImages) {
+            if (up.dataUrl && up.dataUrl.includes(',') && up.filePath && !up.filePath.startsWith('data:')) {
+              try {
+                if (statusEl) statusEl.innerText = `${up.filePath} 이미지 업로드 중...`;
+                await upsertGithubFile({
+                  owner: ghCfg.owner,
+                  repo: ghCfg.repo,
+                  branch: ghCfg.branch,
+                  token: ghCfg.token,
+                  filePath: up.filePath,
+                  base64Content: up.dataUrl.split(',')[1],
+                  commitMessage: `Update product image ${up.filePath} from VintageCore Admin`
+                });
+                ghDone.push(up.filePath);
+              } catch (imgErr) {
+                ghFail.push(`이미지(${up.filePath}): ${imgErr.message}`);
+              }
+            }
+          }
+        }
+        editPendingImages = [];
+        editImageOrderList = [];
+
+        try {
+          const jsPath = `brands/${brandToFolderSlug(nextBrand)}/products.js`;
+          const jsCode = document.getElementById('adminBrandJsOutput')?.value || '';
+          if (statusEl) statusEl.innerText = `${jsPath} 자동 커밋 중...`;
+          await upsertGithubFile({
+            owner: ghCfg.owner,
+            repo: ghCfg.repo,
+            branch: ghCfg.branch,
+            token: ghCfg.token,
+            filePath: jsPath,
+            base64Content: utf8ToBase64(jsCode),
+            commitMessage: `Update ${jsPath} from VintageCore Admin`
+          });
+          ghDone.push(jsPath);
+        } catch (jsErr) {
+          ghFail.push(`products.js: ${jsErr.message}`);
+        }
+
+        const combined = [...ghDone.map(x => `${x} 반영완료`), ...ghFail].join(' / ');
+        if (statusEl) statusEl.innerText = combined;
+        ghMsg = `\n- GitHub: ${combined}`;
+      } else {
+        editPendingImages = [];
+        editImageOrderList = [];
+      }
+
+      alert(`${nextName} 상품 정보가 수정되었습니다.${dbUpdated ? '\n- DB: 반영 완료' : (dbErrMsg ? `\n- DB 오류: ${dbErrMsg}` : '')}${ghMsg}`);
+    };
+
+    window.deleteProductGroup = async function(groupIndex) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const grp = groupedProducts[groupIndex];
+      if (!grp) return;
+
+      if (!confirm(`"${grp.name}" 상품 및 모든 사이즈(${grp.variants.length}개)를 삭제하시겠습니까?`)) return;
+
+      const ids = grp.variants.map(v => v.id).filter(Boolean);
+      let dbDeleted = false;
+      let dbErrMsg = '';
+      if (!usingFallbackProducts && ids.length > 0) {
+        const { error } = await supabase.from('products').delete().in('id', ids);
+        if (error) {
+          dbErrMsg = error.message;
+        } else {
+          dbDeleted = true;
+        }
+      }
+
+      products = products.filter(p => !ids.some(id => String(id) === String(p.id)));
+      editingGroupKey = null;
+      await loadProducts({ forceGroupRebuild: true });
+      renderAdminStockList();
+      syncBrandJsPreview(grp.brand || 'BAPE');
+
+      let ghMsg = '';
+      const ghCfg = getGhConfig();
+      if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
+        const statusEl = document.getElementById('ghStatusMsg');
+        const jsPath = `brands/${brandToFolderSlug(grp.brand || 'BAPE')}/products.js`;
+        const jsCode = document.getElementById('adminBrandJsOutput')?.value || '';
+        try {
+          if (statusEl) statusEl.innerText = `${jsPath} 삭제 반영 커밋 중...`;
+          await upsertGithubFile({
+            owner: ghCfg.owner,
+            repo: ghCfg.repo,
+            branch: ghCfg.branch,
+            token: ghCfg.token,
+            filePath: jsPath,
+            base64Content: utf8ToBase64(jsCode),
+            commitMessage: `Delete ${grp.name} in ${jsPath} from VintageCore Admin`
+          });
+          if (statusEl) statusEl.innerText = `${jsPath} 삭제 반영 완료`;
+          ghMsg = `\n- GitHub: ${jsPath} 업데이트 완료`;
+        } catch (jsErr) {
+          if (statusEl) statusEl.innerText = `GitHub 반영 실패: ${jsErr.message}`;
+          ghMsg = `\n- GitHub 반영 실패: ${jsErr.message}`;
+        }
+      }
+
+      alert(`"${grp.name}" 상품이 삭제되었습니다.${dbDeleted ? '\n- DB: 삭제 완료' : (dbErrMsg ? `\n- DB 오류: ${dbErrMsg}` : '')}${ghMsg}`);
+    };
+
+    window.addVariantSizeToGroup = async function(groupIndex) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const grp = groupedProducts[groupIndex];
+      if (!grp) return;
+
+      const card = document.querySelector(`[data-group-key="${CSS.escape(grp.groupKey)}"]`);
+      const sizeInput = card?.querySelector('.new-variant-size-input');
+      const newSize = (sizeInput?.value || '').trim();
+      if (!newSize) return alert('추가할 사이즈를 입력해 주세요.');
+
+      const numericIds = products.map(p => Number(p.id)).filter(n => Number.isFinite(n));
+      const nextId = numericIds.length > 0 ? Math.max(...numericIds) + 1 : 101;
+      const newEntry = {
+        id: nextId,
+        brand: grp.brand,
+        category: grp.subtype,
+        name: grp.name,
+        price: Number(grp.price),
+        size: newSize,
+        img: grp.img,
+        is_sold_out: false
+      };
+
+      if (!usingFallbackProducts) {
+        let insRes = await supabase
+          .from('products')
+          .insert([{ brand: grp.brand, category: grp.subtype, name: grp.name, price: Number(grp.price), size: newSize, img: grp.img, is_sold_out: false }])
+          .select('*');
+        if (insRes.error && /column|schema cache|brand|category/i.test(insRes.error.message || '')) {
+          insRes = await supabase
+            .from('products')
+            .insert([{ name: grp.name, price: Number(grp.price), size: newSize, img: grp.img, is_sold_out: false }])
+            .select('*');
+        }
+        if (insRes.error) return alert(`사이즈 추가 실패: ${insRes.error.message}`);
+        if (Array.isArray(insRes.data) && insRes.data[0]) {
+          newEntry.id = insRes.data[0].id;
+        }
+      }
+
+      products.push(newEntry);
+      if (sizeInput) sizeInput.value = '';
+      await loadProducts({ forceGroupRebuild: true });
+      renderAdminStockList();
+      syncBrandJsPreview(grp.brand);
+      alert(`${grp.name} (${newSize}) 사이즈가 추가되었습니다.`);
+    };
+
+    window.startVariantEdit = function(groupIndex, prodId) {
+      const grp = groupedProducts[groupIndex];
+      if (grp) editingGroupKey = grp.groupKey;
+      editingVariantId = prodId;
+      renderAdminStockList();
+    };
+
+    window.saveVariantEdit = async function(prodId) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      const sizeEl = document.querySelector(`.edit-var-size[data-prod-id="${CSS.escape(String(prodId))}"]`);
+      const priceEl = document.querySelector(`.edit-var-price[data-prod-id="${CSS.escape(String(prodId))}"]`);
+
+      const nextSize = (sizeEl?.value || '').trim();
+      const nextPrice = Math.max(0, Number(priceEl?.value ?? 0));
+      if (!nextSize) return alert('사이즈를 입력해 주세요.');
+
+      if (!usingFallbackProducts) {
+        const { error } = await supabase
+          .from('products')
+          .update({ size: nextSize, price: nextPrice })
+          .eq('id', prodId);
+        if (error) return alert(`옵션 수정 실패: ${error.message}`);
+      }
+
+      products.forEach(p => {
+        if (String(p.id) === String(prodId)) {
+          p.size = nextSize;
+          p.price = nextPrice;
+        }
+      });
+
+      editingVariantId = null;
+      await loadProducts({ forceGroupRebuild: true });
+      renderAdminStockList();
+      alert(`옵션 (${nextSize}, ${nextPrice.toLocaleString()}원)이 저장되었습니다.`);
+    };
+
+    window.deleteVariantProduct = async function(prodId) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) return alert('관리자 권한이 없습니다.');
+      if (!confirm('이 사이즈 옵션을 삭제하시겠습니까?')) return;
+
+      if (!usingFallbackProducts) {
+        const { error } = await supabase.from('products').delete().eq('id', prodId);
+        if (error) return alert(`옵션 삭제 실패: ${error.message}`);
+      }
+
+      products = products.filter(p => String(p.id) !== String(prodId));
+      await loadProducts({ forceGroupRebuild: true });
+      renderAdminStockList();
+      alert('사이즈 옵션이 삭제되었습니다.');
+    };
+
+    window.toggleSoldOut = async function(productId, isSoldOut) {
+      await syncAuthState();
+      if (!currentUser || !adminProfile) {
+        alert('관리자 권한이 없습니다.');
+        return renderAdminStockList();
+      }
+
+      let dbSuccess = false;
+      let dbErrMsg = '';
+      if (!usingFallbackProducts) {
+        const { error } = await supabase
+          .from('products')
+          .update({ is_sold_out: isSoldOut })
+          .eq('id', productId);
+        if (error) {
+          dbErrMsg = error.message;
+        } else {
+          dbSuccess = true;
+        }
+      }
+
+      const targetProd = products.find(p => String(p.id) === String(productId));
+      if (targetProd) {
+        targetProd.is_sold_out = isSoldOut;
+      }
+
+      await loadProducts({ forceGroupRebuild: true });
+      renderAdminStockList();
+      if (targetProd) {
+        syncBrandJsPreview(targetProd.brand || 'BAPE');
+      }
+
+      let ghMsg = '';
+      const ghCfg = getGhConfig();
+      if (ghCfg.owner && ghCfg.repo && ghCfg.token && targetProd) {
+        const statusEl = document.getElementById('ghStatusMsg');
+        const brandName = targetProd.brand || 'BAPE';
+        const jsPath = `brands/${brandToFolderSlug(brandName)}/products.js`;
+        const jsCode = document.getElementById('adminBrandJsOutput')?.value || '';
+        try {
+          if (statusEl) statusEl.innerText = `${jsPath} 품절 상태 커밋 중...`;
+          await upsertGithubFile({
+            owner: ghCfg.owner,
+            repo: ghCfg.repo,
+            branch: ghCfg.branch,
+            token: ghCfg.token,
+            filePath: jsPath,
+            base64Content: utf8ToBase64(jsCode),
+            commitMessage: `Update sold_out(${isSoldOut}) in ${jsPath} from VintageCore Admin`
+          });
+          if (statusEl) statusEl.innerText = `${jsPath} 품절 상태 반영 완료`;
+          ghMsg = `\n- GitHub: ${jsPath} 업데이트 완료`;
+        } catch (jsErr) {
+          if (statusEl) statusEl.innerText = `GitHub 반영 실패: ${jsErr.message}`;
+          ghMsg = `\n- GitHub 반영 실패: ${jsErr.message}`;
+        }
+      }
+
+      if (dbSuccess) {
+        alert(`품절 상태가 "${isSoldOut ? '품절' : '판매중'}"(으)로 변경되었습니다.${ghMsg}`);
+      } else {
+        alert(`화면에는 반영되었으나 DB 저장 중 오류가 발생했습니다: ${dbErrMsg || '오류'}${ghMsg}`);
+      }
     };
 
     const POLICY_CONTENTS = {
+      inquiry: {
+        title: '1:1 문의하기',
+        body: `
+          <p>• 주문, 배송조회, 결제 및 기타 문의는 카카오톡 ID: <strong>vintage_core</strong> 로 문의해 주세요.</p>
+          <p>• 순차적으로 확인 후 안내해 드리고 있습니다.</p>
+        `
+      },
       privacy: {
         title: '개인정보 처리방침',
         body: `
-          <p>• <strong>수집 항목:</strong> 이메일, 이름, 전화번호, 배송지 주소, 환불계좌 정보</p>
-          <p>• <strong>이용 목적:</strong> 회원가입, 주문 접수 및 무통장입금 확인, 상품 배송, 환불 처리</p>
-          <p>• <strong>보관 및 파기:</strong> 회원 탈퇴 또는 이용 목적 달성 시 관련 법령에 따라 안전하게 파기됩니다.</p>
-          <p>• <strong>문의:</strong> 개인정보 관련 문의는 카카오톡 ID <strong>vintage_core</strong>로 연락해 주세요.</p>
+          <p>• VINTAGECORE는 회원가입, 주문 접수 및 배송 안내 목적에 한하여 이름, 연락처, 주소, 환불계좌, 개인통관고유부호 및 이메일 정보를 수집·이용합니다.</p>
+          <p>• 수집된 개인정보는 법령에 따른 보관 의무를 제외하고 목적 달성 후 지체 없이 파기하며, 제3자에게 무단 제공하지 않습니다.</p>
         `
       },
       refund: {
         title: '교환 및 환불 안내',
         body: `
-          <p>• 레플리카 제품 특성상 보증 및 A/S가 불가합니다.</p>
-          <p>• 단순 변심, 사이즈 미스, 미세한 봉제·마감 차이는 교환 및 환불이 어렵습니다.</p>
-          <p>• 오배송 또는 중대한 하자 확인 시 수령 후 카카오톡 ID <strong>vintage_core</strong>로 문의해 주세요.</p>
-          <p>• 환불이 승인된 경우 회원가입 시 등록하신 환불계좌로 순차 입금됩니다.</p>
+          <p>• 레플리카 상품 특성상 단순 변심에 의한 교환 및 환불은 제한됩니다.</p>
+          <p>• 직구대행 진행 중 현지 품절 등으로 배송이 불가한 경우 안내 후 등록하신 환불계좌로 환불 처리됩니다.</p>
         `
       },
       terms: {
         title: '서비스 약관',
         body: `
-          <p>• 본 사이트(vintagecore-blush.vercel.app)의 모든 주문은 무통장입금 확인 후 순차 진행됩니다.</p>
-          <p>• 주문 접수 후 품절 또는 재고 변동이 발생할 수 있으며, 이 경우 개별 안내 및 환불 처리됩니다.</p>
-          <p>• 이용 공지 및 필수 동의 사항을 숙지하신 후 서비스를 이용해 주시기 바랍니다.</p>
+          <p>• 본 사이트의 모든 상품은 레플리카이며 정품 보증 및 공식 A/S가 제공되지 않습니다.</p>
+          <p>• 모든 주문은 무통장입금 확인 후 순차 진행되며, 이용자는 정확한 주문정보 및 입금자명을 기재해야 합니다.</p>
+          <p>• <strong>[면책 조항]</strong> 본 사이트는 레플리카 직구대행 안내 및 주문 접수 환경을 제공할 뿐, 상품의 정품 보증·A/S, 해외 현지 사정 및 통관·세관 절차에 따른 배송 지연·분실·반송, 무통장입금 오기입 및 당사자 간 거래 분쟁 등 일체의 손해에 대하여 법적 책임을 지지 않습니다.</p>
         `
       },
       shipping: {
         title: '배송 정책',
         body: `
-          <p>• 직구대행 특성상 배송은 <strong>최대 2달 이내</strong>로 소요될 수 있습니다.</p>
-          <p>• 모든 주문은 무통장입금 확인 후 순차적으로 발송 준비가 시작됩니다.</p>
-          <p>• 배송 조회 및 관련 문의는 카카오톡 ID <strong>vintage_core</strong>로 부탁드립니다.</p>
-        `
-      },
-      inquiry: {
-        title: '1:1 문의하기',
-        body: `
-          <p>• 주문, 입금 확인, 배송 조회 및 상품 문의는 아래 카카오톡 ID로 연락해 주세요.</p>
-          <p>• <strong>카카오톡 ID:</strong> vintage_core</p>
-          <p>• 문의 시 주문번호(예: VC-20261222-XXXXXX)와 성함을 함께 남겨주시면 빠르게 확인해 드립니다.</p>
+          <p>• 직구대행 특성상 입금 확인 후 배송까지 최대 2달 이내 소요될 수 있습니다.</p>
+          <p>• 현지 사정 및 통관 일정에 따라 배송 기간이 달라질 수 있으며, 문의는 카카오톡 ID: <strong>vintage_core</strong> 로 부탁드립니다.</p>
         `
       }
     };
 
     window.openPolicyModal = function(key) {
-      const data = POLICY_CONTENTS[key];
-      const overlay = document.getElementById('policyModalOverlay');
+      const item = POLICY_CONTENTS[key] || POLICY_CONTENTS.terms;
       const titleEl = document.getElementById('policyModalTitle');
       const contentEl = document.getElementById('policyModalContent');
-      if (!data || !overlay || !titleEl || !contentEl) return;
-      titleEl.innerText = data.title;
-      contentEl.innerHTML = data.body;
-      overlay.classList.remove('hidden');
-      document.body.classList.add('modal-open');
+      const overlay = document.getElementById('policyModalOverlay');
+      if (titleEl) titleEl.innerText = item.title;
+      if (contentEl) contentEl.innerHTML = item.body;
+      if (overlay) {
+        overlay.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+      }
     };
 
     window.closePolicyModal = function() {
@@ -6582,608 +7157,37 @@
       if (overlay) overlay.classList.add('hidden');
       const noticeHidden = document.getElementById('noticeOverlay')?.classList.contains('hidden');
       const sizeHidden = document.getElementById('sizeModalOverlay')?.classList.contains('hidden');
-      if (noticeHidden && sizeHidden) {
+      const drawerHidden = document.getElementById('cartDrawer')?.classList.contains('hidden');
+      if (noticeHidden && sizeHidden && drawerHidden) {
         document.body.classList.remove('modal-open');
       }
     };
 
-    const ADMIN_PANEL_MARKUP = `
-      <h2>어드민 관리 (등록된 관리자 전용)</h2>
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
-        <p id="adminInfo" style="color:#555; font-size:0.82rem; margin:0;"></p>
-        <button id="refreshAdminBtn" type="button" class="btn btn-outline btn-sm">전체 새로고침</button>
-      </div>
+    function bindStaticUiEvents() {
+      document.getElementById('brandHomeBtn')?.addEventListener('click', () => window.goHome());
+      document.getElementById('openNoticeNavBtn')?.addEventListener('click', () => window.openNotice());
+      document.getElementById('myOrdersNavBtn')?.addEventListener('click', () => window.openMyOrders());
+      document.getElementById('accountNavBtn')?.addEventListener('click', () => window.openAccountSettings());
+      document.getElementById('cancelAccountSettingsBtn')?.addEventListener('click', () => window.goHome());
+      document.getElementById('accountSettingsForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentUser) return alert('로그인이 필요합니다.');
+        const btn = document.getElementById('saveAccountSettingsBtn');
+        const statusEl = document.getElementById('accountSettingsStatusMsg');
+        const nextName = (document.getElementById('accName')?.value || '').trim();
+        const nextPhone = (document.getElementById('accPhone')?.value || '').trim();
+        const nextAddress = (document.getElementById('accAddress')?.value || '').trim();
+        const nextRefund = (document.getElementById('accRefundAccount')?.value || '').trim();
+        const nextCustoms = (document.getElementById('accCustomsId')?.value || '').trim().toUpperCase();
 
-      <div class="admin-tabs-bar" role="tablist" aria-label="어드민 관리 카테고리">
-        <button type="button" class="admin-tab-btn active" data-admin-tab="banner" role="tab" aria-selected="true">배너 관리</button>
-        <button type="button" class="admin-tab-btn" data-admin-tab="catalog" role="tab" aria-selected="false">브랜드 / 카테고리</button>
-        <button type="button" class="admin-tab-btn" data-admin-tab="productAdd" role="tab" aria-selected="false">상품 등록 / GitHub</button>
-        <button type="button" class="admin-tab-btn" data-admin-tab="stock" role="tab" aria-selected="false">재고 / 품절 관리</button>
-        <button type="button" class="admin-tab-btn" data-admin-tab="orders" role="tab" aria-selected="false">주문 관리</button>
-      </div>
-
-      <!-- 탭 1: 배너 관리 -->
-      <div class="admin-tab-pane active" data-admin-pane="banner">
-        <div class="admin-panel-box" id="adminBannerManager">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
-            <h3 class="sub-heading" style="margin:0; border:none; padding:0;">프로모 배너 관리 (여러 개 추가 가능)</h3>
-            <button type="button" id="addAdminBannerBtn" class="btn btn-sm">+ 새 배너 추가</button>
-          </div>
-          <div id="adminBannerList" style="margin-bottom:1rem;"></div>
-          <div class="form-group" style="margin-bottom:0.85rem;">
-            <label style="display:flex; align-items:center; gap:0.5rem; text-transform:none; cursor:pointer;">
-              <input type="checkbox" id="adminBannerEnabled" checked style="width:auto; accent-color:#000000;">
-              <span>메인 화면에 배너 표시</span>
-            </label>
-          </div>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="adminBannerTitle">메인 글씨 (제목)</label>
-              <input type="text" id="adminBannerTitle" placeholder="예: VINTAGECORE 엄격한 검수">
-            </div>
-            <div class="form-group">
-              <label for="adminBannerSubtitle">서브 글씨 (부제목)</label>
-              <input type="text" id="adminBannerSubtitle" placeholder="예: 엄격한 가이드 바로 확인">
-            </div>
-          </div>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="adminBannerTitleSize">제목 글자 크기 (px)</label>
-              <input type="number" id="adminBannerTitleSize" min="12" max="64" value="26">
-            </div>
-            <div class="form-group">
-              <label for="adminBannerSubtitleSize">부제목 글자 크기 (px)</label>
-              <input type="number" id="adminBannerSubtitleSize" min="10" max="36" value="15">
-            </div>
-          </div>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="adminBannerTitleColor">제목 글자 색상</label>
-              <input type="color" id="adminBannerTitleColor" value="#ffffff" style="height:40px; padding:0.2rem;">
-            </div>
-            <div class="form-group">
-              <label for="adminBannerSubtitleColor">부제목 글자 색상</label>
-              <input type="color" id="adminBannerSubtitleColor" value="#cccccc" style="height:40px; padding:0.2rem;">
-            </div>
-          </div>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="adminBannerBgColor">배너 배경 색상</label>
-              <input type="color" id="adminBannerBgColor" value="#0b0b0b" style="height:40px; padding:0.2rem;">
-            </div>
-            <div class="form-group">
-              <label for="adminBannerLink">클릭 시 이동 링크 (선택)</label>
-              <input type="text" id="adminBannerLink" placeholder="예: https://... 또는 비워두기">
-            </div>
-          </div>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="adminBannerPosition">배너 노출 위치 (페이지 내)</label>
-              <select id="adminBannerPosition">
-                <option value="after-hero">히어로 슬라이더 바로 아래</option>
-                <option value="after-bestseller" selected>베스트셀러 아래 (기본)</option>
-                <option value="after-products">전체상품 아래</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="adminBannerTextAlign">배너 텍스트 정렬 위치</label>
-              <select id="adminBannerTextAlign">
-                <option value="left" selected>왼쪽 정렬</option>
-                <option value="center">가운데 정렬</option>
-                <option value="right">오른쪽 정렬</option>
-              </select>
-            </div>
-          </div>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="adminBannerImgPos">배경 이미지 초점 위치</label>
-              <select id="adminBannerImgPos">
-                <option value="left center">왼쪽 중앙</option>
-                <option value="center center">정중앙</option>
-                <option value="right center" selected>오른쪽 중앙 (기본)</option>
-              </select>
-            </div>
-            <div class="form-group"></div>
-          </div>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="adminBannerImgFile">배너 이미지 파일 업로드</label>
-              <input type="file" id="adminBannerImgFile" accept="image/*">
-              <div class="admin-img-preview" id="adminBannerImgPreview" style="width:160px; height:64px; margin-top:0.45rem;">미리보기</div>
-            </div>
-            <div class="form-group">
-              <label for="adminBannerImgPath">배너 이미지 경로 또는 URL</label>
-              <input type="text" id="adminBannerImgPath" placeholder="예: banner-promo.jpg 또는 https://...">
-            </div>
-          </div>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" id="saveAdminBannerBtn" class="btn btn-sm">배너 설정 저장 및 적용</button>
-            <button type="button" id="resetAdminBannerBtn" class="btn btn-outline btn-sm">기본값으로 초기화</button>
-          </div>
-          <p id="adminBannerStatusMsg" style="font-size:0.75rem; color:#555555; margin-top:0.5rem;"></p>
-        </div>
-      </div>
-
-      <!-- 탭 2: 브랜드 / 카테고리 관리 -->
-      <div class="admin-tab-pane" data-admin-pane="catalog">
-        <div class="admin-panel-box" id="adminBrandManager">
-          <h3 class="sub-heading" style="margin-top:0;">브랜드 및 카테고리 항목 추가 / index.html 자동 반영</h3>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="adminNewBrandInput">새 브랜드 이름</label>
-              <input type="text" id="adminNewBrandInput" placeholder="예: BALENCIAGA 또는 RICK OWENS">
-            </div>
-            <div class="form-group">
-              <label for="adminNewCategoryInput">새 상품 유형 (CATEGORY, 선택)</label>
-              <input type="text" id="adminNewCategoryInput" placeholder="예: JACKETS, PANTS 또는 비워두기">
-            </div>
-          </div>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
-            <button type="button" id="addBrandAndSyncIndexBtn" class="btn btn-sm">브랜드/유형 추가 및 index.html 자동 반영</button>
-            <button type="button" id="downloadUpdatedIndexBtn" class="btn btn-outline btn-sm">수정된 index.html 다운로드</button>
-          </div>
-          <div style="font-size:0.72rem; font-weight:700; color:#444; margin-bottom:0.25rem;">등록된 브랜드 (× 클릭 시 삭제)</div>
-          <div id="adminBrandListBadges" style="margin-bottom:0.65rem; display:flex; flex-wrap:wrap; gap:0.35rem;"></div>
-          <div style="font-size:0.72rem; font-weight:700; color:#444; margin-bottom:0.25rem;">등록된 카테고리/유형 (× 클릭 시 삭제)</div>
-          <div id="adminSubtypeListBadges" style="margin-bottom:0.5rem; display:flex; flex-wrap:wrap; gap:0.35rem;"></div>
-          <p id="indexSyncStatusMsg" style="font-size:0.75rem; color:#555555;"></p>
-          <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid #e5e5e5;">
-            <h4 style="font-size:0.78rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.45rem;">보안 응답 헤더 (vercel.json)</h4>
-            <p style="font-size:0.74rem; color:#555555; margin-bottom:0.55rem;">CSP·클릭재킹·MIME 스니핑·Referrer 정책을 HTTP 응답 헤더로 적용하려면 저장소 루트에 <code>vercel.json</code>을 추가하세요.</p>
-            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-              <button type="button" id="downloadVercelJsonBtn" class="btn btn-outline btn-sm">vercel.json 다운로드</button>
-              <button type="button" id="pushVercelJsonGithubBtn" class="btn btn-sm">GitHub에 vercel.json 커밋</button>
-            </div>
-            <p id="vercelJsonStatusMsg" style="font-size:0.74rem; color:#555555; margin-top:0.45rem;"></p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 탭 3: 상품 등록 / GitHub 연동 -->
-      <div class="admin-tab-pane" data-admin-pane="productAdd">
-        <div class="admin-panel-box" id="adminProductCreator">
-          <h3 class="sub-heading" style="margin-top:0;">상품 및 사이즈 등록 / 이미지 자동 적용</h3>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="adminProdBrand">브랜드</label>
-              <select id="adminProdBrand">
-                <option value="STONE ISLAND">STONE ISLAND</option>
-                <option value="BAPE" selected>BAPE</option>
-                <option value="POLO RALPH LAUREN">POLO RALPH LAUREN</option>
-                <option value="CHROME HEARTS">CHROME HEARTS</option>
-                <option value="C.P COMPANY">C.P COMPANY</option>
-                <option value="SUPREME">SUPREME</option>
-                <option value="THOM BROWNE">THOM BROWNE</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="adminProdPrice">가격 (원)</label>
-              <input type="number" id="adminProdPrice" min="0" step="1000" placeholder="150000">
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="adminProdName">상품명</label>
-            <input type="text" id="adminProdName" placeholder="예: BAPE ABC Camo Reversible Shark Full Zip Hoodie Green">
-          </div>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="adminProdCategory">상품 유형 (CATEGORY)</label>
-              <select id="adminProdCategory">
-                <option value="ACCESSORIES">ACCESSORIES</option>
-                <option value="HOODIES" selected>HOODIES</option>
-                <option value="T-SHIRTS">T-SHIRTS</option>
-                <option value="LONGSLEEVES">LONGSLEEVES</option>
-                <option value="SHORTS">SHORTS</option>
-                <option value="SOCKS">SOCKS</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label for="adminProdSizes">사이즈 목록 (쉼표로 구분, 예: S, M, L, XL)</label>
-              <input type="text" id="adminProdSizes" value="S, M, L, XL">
-            </div>
-          </div>
-          <div class="admin-grid-2">
-            <div class="form-group">
-              <label for="adminProdImageFile">이미지 파일 선택 (여러 장 가능)</label>
-              <input type="file" id="adminProdImageFile" accept="image/*" multiple>
-              <div class="admin-img-preview" id="adminImgPreview" style="width:auto; min-width:72px; height:auto; min-height:72px; flex-wrap:wrap; gap:0.35rem; padding:0.35rem;">미리보기</div>
-            </div>
-            <div class="form-group">
-              <label for="adminProdImagePath">이미지 경로 (쉼표 , 로 여러 장 구분)</label>
-              <input type="text" id="adminProdImagePath" placeholder="예: brands/bape/img1.jpg, brands/bape/img2.jpg">
-            </div>
-          </div>
-          <button type="button" id="addAdminProductBtn" class="btn">상품 및 사이즈별 항목 추가</button>
-
-          <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid #e5e5e5;">
-            <h4 style="font-size:0.8rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.65rem;">GitHub 저장소 바로 반영 (brands/&lt;brand&gt;/products.js &amp; 이미지)</h4>
-            <div class="admin-grid-2">
-              <div class="form-group">
-                <label for="ghOwner">GitHub Owner (유저/조직)</label>
-                <input type="text" id="ghOwner" value="leeyungeon" placeholder="예: leeyungeon">
-              </div>
-              <div class="form-group">
-                <label for="ghRepo">GitHub Repository</label>
-                <input type="text" id="ghRepo" value="vintagecore" placeholder="예: vintagecore">
-              </div>
-            </div>
-            <div class="admin-grid-2">
-              <div class="form-group">
-                <label for="ghBranch">Branch</label>
-                <input type="text" id="ghBranch" value="main" placeholder="main">
-              </div>
-              <div class="form-group">
-                <label for="ghToken">GitHub Personal Access Token (Contents RW)</label>
-                <input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_... 또는 ghp_... (브라우저에만 임시 저장)">
-              </div>
-            </div>
-            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
-              <button type="button" id="pushBrandJsGithubBtn" class="btn btn-sm">GitHub에 products.js 커밋</button>
-              <button type="button" id="pushImageGithubBtn" class="btn btn-outline btn-sm">선택 이미지 GitHub 업로드</button>
-            </div>
-            <p id="ghStatusMsg" style="font-size:0.75rem; color:#555555; margin-bottom:0.75rem;"></p>
-
-            <label for="adminBrandJsOutput" style="display:block; font-size:0.74rem; font-weight:700; text-transform:uppercase; margin-bottom:0.35rem;">브랜드 products.js 출력 (복사/다운로드)</label>
-            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-              <button type="button" id="copyBrandJsBtn" class="btn btn-outline btn-sm">products.js 복사</button>
-              <button type="button" id="downloadBrandJsBtn" class="btn btn-outline btn-sm">products.js 다운로드</button>
-            </div>
-            <textarea id="adminBrandJsOutput" class="admin-code-box" readonly></textarea>
-          </div>
-        </div>
-      </div>
-
-      <!-- 탭 4: 재고 / 품절 관리 -->
-      <div class="admin-tab-pane" data-admin-pane="stock">
-        <h3 class="sub-heading" style="margin-top:0;">상품 및 사이즈별 품절 관리</h3>
-        <div id="adminStockList">불러오는 중...</div>
-      </div>
-
-      <!-- 탭 5: 주문 내역 관리 -->
-      <div class="admin-tab-pane" data-admin-pane="orders">
-        <h3 class="sub-heading" style="margin-top:0;">주문 내역 관리</h3>
-        <div id="adminOrdersList">불러오는 중...</div>
-      </div>
-    `;
-
-    function teardownAdminPanel() {
-      const adminSec = document.getElementById('admin');
-      if (adminSec) {
-        adminSec.innerHTML = '';
-        adminSec.classList.remove('active');
-        adminSec.dataset.mounted = 'false';
-        adminSec.setAttribute('aria-hidden', 'true');
-      }
-      editingGroupKey = null;
-      editingVariantId = null;
-    }
-
-    function ensureAdminGate() {
-      if (!currentUser || !adminProfile) {
-        teardownAdminPanel();
-        const adminNavBtn = document.getElementById('adminNavBtn');
-        if (adminNavBtn) adminNavBtn.style.display = 'none';
-        return false;
-      }
-      return true;
-    }
-
-    function bindAdminPanelControls() {
-      const adminProdImgFile = document.getElementById('adminProdImageFile');
-      if (adminProdImgFile) adminProdImgFile.addEventListener('change', handleAdminImageFileChange);
-
-      const addAdminProdBtn = document.getElementById('addAdminProductBtn');
-      if (addAdminProdBtn) addAdminProdBtn.addEventListener('click', addAdminProductEntries);
-      const copyBrandJsBtn = document.getElementById('copyBrandJsBtn');
-      if (copyBrandJsBtn) copyBrandJsBtn.addEventListener('click', copyBrandJsCode);
-      const downloadBrandJsBtn = document.getElementById('downloadBrandJsBtn');
-      if (downloadBrandJsBtn) downloadBrandJsBtn.addEventListener('click', downloadBrandJsCode);
-      const pushBrandJsGithubBtn = document.getElementById('pushBrandJsGithubBtn');
-      if (pushBrandJsGithubBtn) pushBrandJsGithubBtn.addEventListener('click', pushBrandJsToGithub);
-      const pushImageGithubBtn = document.getElementById('pushImageGithubBtn');
-      if (pushImageGithubBtn) pushImageGithubBtn.addEventListener('click', pushSelectedImageToGithub);
-      const addBrandSyncBtn = document.getElementById('addBrandAndSyncIndexBtn');
-      if (addBrandSyncBtn) addBrandSyncBtn.addEventListener('click', addBrandAndSyncIndex);
-
-      const dlVercelJsonBtn = document.getElementById("downloadVercelJsonBtn");
-      if (dlVercelJsonBtn) dlVercelJsonBtn.addEventListener("click", downloadVercelJsonFile);
-      const pushVercelJsonBtn = document.getElementById("pushVercelJsonGithubBtn");
-      if (pushVercelJsonBtn) pushVercelJsonBtn.addEventListener("click", pushVercelJsonToGithub);
-
-      const dlIndexBtn = document.getElementById('downloadUpdatedIndexBtn');
-      if (dlIndexBtn) dlIndexBtn.addEventListener('click', downloadUpdatedIndexHtml);
-      const refreshAdminBtn = document.getElementById('refreshAdminBtn');
-      if (refreshAdminBtn) refreshAdminBtn.addEventListener('click', refreshAdminAll);
-
-      const addBannerBtn = document.getElementById('addAdminBannerBtn');
-      if (addBannerBtn) addBannerBtn.addEventListener('click', addNewAdminBanner);
-      const adminBannerListEl = document.getElementById('adminBannerList');
-      if (adminBannerListEl) {
-        adminBannerListEl.addEventListener('click', (e) => {
-          const moveBtn = e.target.closest('.move-banner-btn[data-banner-id]');
-          if (moveBtn) {
-            e.stopPropagation();
-            moveAdminBanner(moveBtn.dataset.bannerId, Number(moveBtn.dataset.dir));
-            return;
-          }
-          const delBtn = e.target.closest('.delete-banner-btn[data-banner-id]');
-          if (delBtn) {
-            e.stopPropagation();
-            deleteAdminBanner(delBtn.dataset.bannerId);
-            return;
-          }
-          const itemEl = e.target.closest('.admin-banner-list-item[data-banner-select-id]');
-          if (itemEl) {
-            activeEditingBannerId = itemEl.dataset.bannerSelectId;
-            populateAdminBannerForm();
-          }
-        });
-      }
-      const saveBannerBtn = document.getElementById('saveAdminBannerBtn');
-      if (saveBannerBtn) saveBannerBtn.addEventListener('click', saveAdminBannerFromForm);
-      const resetBannerBtn = document.getElementById('resetAdminBannerBtn');
-      if (resetBannerBtn) resetBannerBtn.addEventListener('click', resetAdminBannerToDefault);
-      const bannerFileInput = document.getElementById('adminBannerImgFile');
-      if (bannerFileInput) bannerFileInput.addEventListener('change', handleAdminBannerFileChange);
-      populateAdminBannerForm();
-
-      document.querySelectorAll('.admin-tab-btn[data-admin-tab]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tabKey = btn.dataset.adminTab;
-          document.querySelectorAll('.admin-tab-btn[data-admin-tab]').forEach(b => {
-            const active = b.dataset.adminTab === tabKey;
-            b.classList.toggle('active', active);
-            b.setAttribute('aria-selected', String(active));
-          });
-          document.querySelectorAll('.admin-tab-pane[data-admin-pane]').forEach(pane => {
-            pane.classList.toggle('active', pane.dataset.adminPane === tabKey);
-          });
-        });
-      });
-
-      loadGhConfig();
-      renderBrandAndSubtypeControls();
-      syncBrandJsPreview(document.getElementById('adminProdBrand')?.value);
-    }
-
-    function mountAdminPanelMarkup() {
-      if (!ensureAdminGate()) return false;
-      const adminSec = document.getElementById('admin');
-      if (!adminSec) return false;
-      if (adminSec.dataset.mounted === 'true') {
-        adminSec.setAttribute('aria-hidden', 'false');
-        return true;
-      }
-      adminSec.innerHTML = ADMIN_PANEL_MARKUP;
-      adminSec.dataset.mounted = 'true';
-      adminSec.setAttribute('aria-hidden', 'false');
-      bindAdminPanelControls();
-      return true;
-    }
-
-    function bindAllEvents() {
-      const noticeOverlayEl = document.getElementById('noticeOverlay');
-      if (noticeOverlayEl) {
-        noticeOverlayEl.addEventListener('change', (e) => {
-          if (e.target && e.target.classList && e.target.classList.contains('notice-checkbox')) {
-            window.updateNoticeButton();
-          }
-        });
-        noticeOverlayEl.addEventListener('click', (e) => {
-          const btn = e.target && e.target.closest ? e.target.closest('#enterShopBtn') : null;
-          if (btn && !btn.disabled) {
-            window.enterShop();
-          }
-        });
-      }
-
-      const sizeOverlay = document.getElementById('sizeModalOverlay');
-      if (sizeOverlay) sizeOverlay.addEventListener('click', window.handleSizeOverlayClick);
-      const confirmSizeBtn = document.getElementById('confirmSizeAddBtn');
-      if (confirmSizeBtn) confirmSizeBtn.addEventListener('click', window.confirmAddSelectedSize);
-      const closeSizeBtn = document.getElementById('closeSizeModalBtn');
-      if (closeSizeBtn) closeSizeBtn.addEventListener('click', window.closeSizeModal);
-
-
-      // PDP (상품 상세 페이지) 이벤트 바인딩
-      const pdpSizeOpts = document.getElementById('pdpSizeOptions');
-      if (pdpSizeOpts) {
-        pdpSizeOpts.addEventListener('click', (e) => {
-          const btn = e.target.closest('.pdp-size-btn[data-vidx]');
-          if (!btn || btn.disabled) return;
-          window.selectSizeOption(Number(btn.dataset.vidx));
-        });
-      }
-      const pdpThumbs = document.getElementById('pdpThumbs');
-      if (pdpThumbs) {
-        pdpThumbs.addEventListener('click', (e) => {
-          const btn = e.target.closest('.pdp-thumb-btn[data-pdp-img-idx]');
-          if (!btn) return;
-          pdpImgIndex = Number(btn.dataset.pdpImgIdx) || 0;
-          updatePdpGalleryUI();
-        });
-      }
-      const pdpPrevImgBtn = document.getElementById('pdpPrevImgBtn');
-      if (pdpPrevImgBtn) {
-        pdpPrevImgBtn.addEventListener('click', () => {
-          if (pdpImages.length === 0) return;
-          pdpImgIndex = (pdpImgIndex - 1 + pdpImages.length) % pdpImages.length;
-          updatePdpGalleryUI();
-        });
-      }
-      const pdpNextImgBtn = document.getElementById('pdpNextImgBtn');
-      if (pdpNextImgBtn) {
-        pdpNextImgBtn.addEventListener('click', () => {
-          if (pdpImages.length === 0) return;
-          pdpImgIndex = (pdpImgIndex + 1) % pdpImages.length;
-          updatePdpGalleryUI();
-        });
-      }
-      const pdpQtyMinusBtn = document.getElementById('pdpQtyMinusBtn');
-      if (pdpQtyMinusBtn) {
-        pdpQtyMinusBtn.addEventListener('click', () => {
-          pdpQty = Math.max(1, pdpQty - 1);
-          const qv = document.getElementById('pdpQtyVal');
-          if (qv) qv.innerText = String(pdpQty);
-        });
-      }
-      const pdpQtyPlusBtn = document.getElementById('pdpQtyPlusBtn');
-      if (pdpQtyPlusBtn) {
-        pdpQtyPlusBtn.addEventListener('click', () => {
-          pdpQty = Math.min(99, pdpQty + 1);
-          const qv = document.getElementById('pdpQtyVal');
-          if (qv) qv.innerText = String(pdpQty);
-        });
-      }
-      const pdpAddToCartBtn = document.getElementById('pdpAddToCartBtn');
-      if (pdpAddToCartBtn) {
-        pdpAddToCartBtn.addEventListener('click', () => window.confirmAddSelectedSize(false));
-      }
-      const pdpBuyNowBtn = document.getElementById('pdpBuyNowBtn');
-      if (pdpBuyNowBtn) {
-        pdpBuyNowBtn.addEventListener('click', () => window.confirmAddSelectedSize(true));
-      }
-
-      const sizeOptionsWrap = document.getElementById('sizeOptions');
-      if (sizeOptionsWrap) {
-        sizeOptionsWrap.addEventListener('click', (e) => {
-          const btn = e.target.closest('.size-btn[data-vidx]');
-          if (!btn || btn.disabled) return;
-          window.selectSizeOption(Number(btn.dataset.vidx));
-        });
-      }
-
-      let flyoutLeaveTimer = null;
-      function openDrawerBrandFlyout(brandName, toggleMode = false) {
-        clearTimeout(flyoutLeaveTimer);
-        document.querySelectorAll('.drawer-brand-item').forEach(item => {
-          const match = item.dataset.brandItem === brandName;
-          if (match) {
-            item.classList.toggle('open', toggleMode ? !item.classList.contains('open') : true);
-          } else {
-            item.classList.remove('open');
-          }
-        });
-      }
-      function scheduleCloseBrandFlyout() {
-        clearTimeout(flyoutLeaveTimer);
-        flyoutLeaveTimer = setTimeout(() => {
-          document.querySelectorAll('.drawer-brand-item').forEach(item => item.classList.remove('open'));
-        }, 280);
-      }
-
-      const drawerBrandListEl = document.getElementById('drawerBrandList');
-      if (drawerBrandListEl) {
-        drawerBrandListEl.addEventListener('mouseover', (e) => {
-          const item = e.target.closest('.drawer-brand-item[data-brand-item]');
-          if (item && item.dataset.brandItem) {
-            openDrawerBrandFlyout(item.dataset.brandItem, false);
-          }
-        });
-        drawerBrandListEl.addEventListener('mouseleave', scheduleCloseBrandFlyout);
-      }
-      document.addEventListener('mouseover', (e) => {
-        if (!document.body.classList.contains('drawer-open')) return;
-        const subMenu = e.target.closest && e.target.closest('.drawer-subtypes');
-        if (subMenu) {
-          clearTimeout(flyoutLeaveTimer);
-          const parentItem = subMenu.closest('.drawer-brand-item[data-brand-item]');
-          if (parentItem && parentItem.dataset.brandItem) {
-            openDrawerBrandFlyout(parentItem.dataset.brandItem, false);
-          }
+        if (!nextName || !nextPhone || !nextAddress || !nextRefund || !nextCustoms) {
+          return alert('모든 필수 항목과 통관고유번호를 입력해 주세요.');
         }
-      });
-      if (drawerBrandListEl) {
-        drawerBrandListEl.addEventListener('click', (e) => {
-          const subBtn = e.target.closest('.drawer-subtype-btn[data-brand][data-subtype]');
-          if (subBtn) {
-            e.preventDefault();
-            e.stopPropagation();
-            const b = subBtn.dataset.brand;
-            const s = subBtn.dataset.subtype;
-            window.selectBrandCategory(b, s);
-            return;
-          }
-          const toggleBtn = e.target.closest('.drawer-sub-toggle[data-toggle-brand]');
-          if (toggleBtn) {
-            e.preventDefault();
-            e.stopPropagation();
-            const brand = toggleBtn.dataset.toggleBrand;
-            if (brand) openDrawerBrandFlyout(brand, true);
-            return;
-          }
-          const brandBtn = e.target.closest('.drawer-cat-btn[data-brand]');
-          if (brandBtn) {
-            e.preventDefault();
-            e.stopPropagation();
-            const brand = brandBtn.dataset.brand;
-            if (brand === 'ALL') {
-              window.selectBrandCategory('ALL', 'ALL');
-              return;
-            }
-            openDrawerBrandFlyout(brand, true);
-          }
-        });
-      }
-      document.addEventListener('click', (e) => {
-        const subBtn = e.target.closest && e.target.closest('.drawer-subtype-btn[data-brand][data-subtype]');
-        if (subBtn) {
-          e.preventDefault();
-          e.stopPropagation();
-          window.selectBrandCategory(subBtn.dataset.brand, subBtn.dataset.subtype);
-          return;
-        }
-        const allBtn = e.target.closest && e.target.closest('.drawer-cat-btn[data-brand="ALL"]');
-        if (allBtn) {
-          e.preventDefault();
-          e.stopPropagation();
-          window.selectBrandCategory('ALL', 'ALL');
-        }
-      });
 
-      document.querySelectorAll('#sortMenu .sort-option[data-sort]').forEach(btn => {
-        btn.addEventListener('click', () => window.selectSortOption(btn.dataset.sort, btn.dataset.label));
-      });
+        if (btn) btn.disabled = true;
+        if (statusEl) statusEl.innerText = '저장 중...';
 
-      const homeBtn = document.getElementById('brandHomeBtn');
-      if (homeBtn) homeBtn.addEventListener('click', window.goHome);
-      const openNoticeNavBtn = document.getElementById('openNoticeNavBtn');
-      if (openNoticeNavBtn) openNoticeNavBtn.addEventListener('click', window.openNotice);
-      const cartNavBtn = document.getElementById('cartNavBtn');
-      if (cartNavBtn) cartNavBtn.addEventListener('click', () => window.openCartDrawer());
-      const closeCartDrawerBtn = document.getElementById('closeCartDrawerBtn');
-      if (closeCartDrawerBtn) closeCartDrawerBtn.addEventListener('click', () => window.closeCartDrawer());
-      const cartDrawerBackdrop = document.getElementById('cartDrawerBackdrop');
-      if (cartDrawerBackdrop) cartDrawerBackdrop.addEventListener('click', () => window.closeCartDrawer());
-      const drawerBuyNowBtn = document.getElementById('drawerBuyNowBtn');
-      if (drawerBuyNowBtn) {
-        drawerBuyNowBtn.addEventListener('click', async () => {
-          window.closeCartDrawer();
-          await window.goToCheckout();
-        });
-      }
-      const myOrdersNavBtn = document.getElementById('myOrdersNavBtn');
-      if (myOrdersNavBtn) myOrdersNavBtn.addEventListener('click', window.openMyOrders);
-      const accountNavBtn = document.getElementById('accountNavBtn');
-      if (accountNavBtn) accountNavBtn.addEventListener('click', window.openAccountSettings);
-
-      const accountForm = document.getElementById('accountSettingsForm');
-      if (accountForm) {
-        accountForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-          await syncAuthState();
-          if (!currentUser) return alert('로그인이 필요합니다.');
-
-          const nextName = (document.getElementById('accName')?.value || '').trim();
-          const nextPhone = (document.getElementById('accPhone')?.value || '').trim();
-          const nextAddress = (document.getElementById('accAddress')?.value || '').trim();
-          const nextRefund = (document.getElementById('accRefundAccount')?.value || '').trim();
-          const nextCustoms = (document.getElementById('accCustomsId')?.value || '').trim().toUpperCase().slice(0, 30);
-          const statusEl = document.getElementById('accountSettingsStatusMsg');
-
-          if (!nextName) return alert('이름을 입력해 주세요.');
-          if (!nextCustoms) return alert('통관고유번호를 입력해 주세요.');
-
+        try {
           const nextMeta = {
             ...(currentUser.user_metadata || {}),
             name: nextName,
@@ -7192,372 +7196,249 @@
             refundAccount: nextRefund,
             customsId: nextCustoms
           };
-
-          const { data: authUpd, error: authErr } = await supabase.auth.updateUser({
-            data: nextMeta
-          });
-          if (authErr) {
-            safeConsoleError('AUTH_METADATA_UPDATE', authErr);
-            if (statusEl) statusEl.innerText = `저장 실패: ${authErr.message}`;
-            return alert(`계정 메타데이터 저장 실패: ${authErr.message}`);
+          const { data: authData, error: authErr } = await supabase.auth.updateUser({ data: nextMeta });
+          if (authErr) throw authErr;
+          if (authData?.user) {
+            currentUser = authData.user;
           }
-          if (authUpd?.user) {
-            currentUser = authUpd.user;
-          }
-
-          let profSaved = false;
-          let profErrMsg = '';
-          try {
-            const { data: profData, error: profErr } = await supabase
-              .from('profiles')
-              .upsert({
-                user_id: currentUser.id,
-                email: currentUser.email || '',
-                name: nextName,
-                phone: nextPhone,
-                address: nextAddress,
-                refund_account: nextRefund,
-                customs_id: nextCustoms,
-                updated_at: new Date().toISOString()
-              }, { onConflict: 'user_id' })
-              .select('*')
-              .maybeSingle();
-
-            if (!profErr) {
-              profSaved = true;
-              if (profData) {
-                currentUserProfile = profData;
-              }
-            } else {
-              profErrMsg = profErr.message;
-              safeConsoleError('PROFILE_UPSERT_DENIED', profErr);
-            }
-          } catch (eProf) {
-            profErrMsg = eProf?.message || String(eProf);
-            safeConsoleError('PROFILE_UPSERT_EXCEPTION', eProf);
-          }
-
-          if (!profSaved) {
-            currentUserProfile = {
-              user_id: currentUser.id,
-              email: currentUser.email || '',
-              name: nextName,
-              phone: nextPhone,
-              address: nextAddress,
-              refund_account: nextRefund,
-              customs_id: nextCustoms
-            };
-          }
-
+          await syncProfileToSupabase(currentUser, nextMeta);
           updateUserUI();
-          if (profSaved) {
-            if (statusEl) {
-              statusEl.innerText = `저장 완료 (계정 + profiles 반영) — 통관고유번호: ${nextCustoms}`;
-            }
-            alert('프로필 및 개인통관고유부호가 저장되었습니다.');
-          } else {
-            if (statusEl) {
-              statusEl.innerText = `계정 메타데이터 저장 완료 (profiles 테이블 권한 대기: ${profErrMsg || 'permission denied'}) — 통관고유번호: ${nextCustoms}`;
-            }
-            alert(`계정 정보에 저장되었습니다. (참고: Supabase profiles 테이블 RLS 권한이 없어 DB 테이블 직접 기록은 건너뛰었습니다 — 통관고유번호: ${nextCustoms})`);
-          }
-        });
-      }
-
-      const cancelAccountBtn = document.getElementById('cancelAccountSettingsBtn');
-      if (cancelAccountBtn) {
-        cancelAccountBtn.addEventListener('click', () => window.goHome());
-      }
-      const authBtn = document.getElementById('authBtn');
-      if (authBtn) authBtn.addEventListener('click', () => window.showSection('signup'));
-      const openSignupTermsBtn = document.getElementById('openSignupTermsBtn');
-      if (openSignupTermsBtn) {
-        openSignupTermsBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          window.openPolicyModal('terms');
-        });
-      }
-      const loginOpenBtn = document.getElementById('loginOpenBtn');
-      if (loginOpenBtn) loginOpenBtn.addEventListener('click', () => window.showSection('login'));
-      const adminNavBtn = document.getElementById('adminNavBtn');
-      if (adminNavBtn) adminNavBtn.addEventListener('click', window.openAdminPanel);
-      const logoutBtn = document.getElementById('logoutBtn');
-      if (logoutBtn) logoutBtn.addEventListener('click', window.logout);
-
-      const heroPrevBtn = document.getElementById('heroPrevBtn');
-      if (heroPrevBtn) heroPrevBtn.addEventListener('click', () => window.moveHeroSlide(-1));
-      const heroNextBtn = document.getElementById('heroNextBtn');
-      if (heroNextBtn) heroNextBtn.addEventListener('click', () => window.moveHeroSlide(1));
-      const bestsellerMoreBtn = document.getElementById('bestsellerMoreBtn');
-      if (bestsellerMoreBtn) bestsellerMoreBtn.addEventListener('click', () => window.selectBrandCategory('ALL'));
-
-      const goToCheckoutBtn = document.getElementById('goToCheckoutBtn');
-      if (goToCheckoutBtn) goToCheckoutBtn.addEventListener('click', window.goToCheckout);
-      const completeOrderBtn = document.getElementById('completeOrderBtn');
-      if (completeOrderBtn) completeOrderBtn.addEventListener('click', window.completeOrder);
-      const backToCartBtn = document.getElementById('backToCartBtn');
-      if (backToCartBtn) backToCartBtn.addEventListener('click', () => window.showSection('cart'));
-
-      const closePolicyBtn = document.getElementById('closePolicyModalBtn');
-      if (closePolicyBtn) closePolicyBtn.addEventListener('click', window.closePolicyModal);
-      const policyOverlay = document.getElementById('policyModalOverlay');
-      if (policyOverlay) {
-        policyOverlay.addEventListener('click', (e) => {
-          if (e.target.id === 'policyModalOverlay') window.closePolicyModal();
-        });
-      }
-      document.querySelectorAll('[data-policy]').forEach(btn => {
-        btn.addEventListener('click', () => window.openPolicyModal(btn.dataset.policy));
+          if (statusEl) statusEl.innerText = `저장 완료! 등록된 통관고유번호: ${nextCustoms}`;
+          alert('프로필 및 통관고유번호가 저장되었습니다.');
+        } catch (err) {
+          safeConsoleError('ACCOUNT_SETTINGS_SAVE', err);
+          if (statusEl) statusEl.innerText = `저장 실패: ${err.message}`;
+          alert(`저장 중 오류가 발생했습니다: ${err.message}`);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+      document.getElementById('authBtn')?.addEventListener('click', () => window.showSection('signup'));
+      document.getElementById('loginOpenBtn')?.addEventListener('click', () => window.showSection('login'));
+      document.getElementById('adminNavBtn')?.addEventListener('click', () => window.showSection('admin'));
+      document.getElementById('logoutBtn')?.addEventListener('click', () => window.logout());
+      document.getElementById('bestsellerMoreBtn')?.addEventListener('click', () => {
+        window.selectSortOption('bestseller', '베스트셀러');
+        const heading = document.querySelector('.collection-header');
+        if (heading) {
+          const topPos = heading.getBoundingClientRect().top + window.scrollY - 64;
+          window.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
+        }
       });
 
-      document.addEventListener('click', (e) => {
+      document.getElementById('completeOrderBtn')?.addEventListener('click', () => window.completeOrder());
+      document.getElementById('backToCartBtn')?.addEventListener('click', () => window.showSection('cart'));
+
+      document.getElementById('sizeModalOverlay')?.addEventListener('click', (e) => window.handleSizeOverlayClick(e));
+      document.getElementById('closeSizeModalBtn')?.addEventListener('click', () => window.closeSizeModal());
+      document.getElementById('confirmSizeAddBtn')?.addEventListener('click', () => window.confirmAddSelectedSize(false));
+      document.getElementById('sizeOptions')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.size-btn');
+        if (btn && !btn.disabled) {
+          window.selectSizeOption(Number(btn.dataset.vidx));
+        }
+      });
+
+      document.getElementById('pdpSizeOptions')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pdp-size-btn');
+        if (btn && !btn.disabled) {
+          window.selectSizeOption(Number(btn.dataset.vidx));
+        }
+      });
+      document.getElementById('pdpQtyMinusBtn')?.addEventListener('click', () => {
+        pdpQty = Math.max(1, pdpQty - 1);
+        const qtyEl = document.getElementById('pdpQtyVal');
+        if (qtyEl) qtyEl.innerText = String(pdpQty);
+      });
+      document.getElementById('pdpQtyPlusBtn')?.addEventListener('click', () => {
+        pdpQty = Math.min(20, pdpQty + 1);
+        const qtyEl = document.getElementById('pdpQtyVal');
+        if (qtyEl) qtyEl.innerText = String(pdpQty);
+      });
+      document.getElementById('pdpAddToCartBtn')?.addEventListener('click', () => window.confirmAddSelectedSize(false));
+      document.getElementById('pdpBuyNowBtn')?.addEventListener('click', () => window.confirmAddSelectedSize(true));
+      document.getElementById('pdpThumbs')?.addEventListener('click', (e) => {
+        const btn = e.target.closest('.pdp-thumb-btn');
+        if (!btn) return;
+        pdpImgIndex = Number(btn.dataset.pdpImgIdx || 0);
+        updatePdpGalleryUI();
+      });
+      document.getElementById('pdpPrevImgBtn')?.addEventListener('click', () => {
+        if (pdpImages.length <= 1) return;
+        pdpImgIndex = (pdpImgIndex - 1 + pdpImages.length) % pdpImages.length;
+        updatePdpGalleryUI();
+      });
+      document.getElementById('pdpNextImgBtn')?.addEventListener('click', () => {
+        if (pdpImages.length <= 1) return;
+        pdpImgIndex = (pdpImgIndex + 1) % pdpImages.length;
+        updatePdpGalleryUI();
+      });
+
+      const handleProductCardClick = (e) => {
         const card = e.target.closest('.product-card[data-group-idx]');
         if (card) {
           window.openSizeModal(Number(card.dataset.groupIdx));
-          return;
         }
-        const qtyBtn = e.target.closest('.cart-qty-btn[data-qty-idx][data-qty-delta]');
-        if (qtyBtn) {
-          window.changeCartQty(Number(qtyBtn.dataset.qtyIdx), Number(qtyBtn.dataset.qtyDelta));
-          return;
-        }
-        const delCartBtn = e.target.closest('.remove-cart-btn[data-cart-idx]');
-        if (delCartBtn) {
-          window.removeFromCart(Number(delCartBtn.dataset.cartIdx));
-          return;
-        }
-        const soldoutBtn = e.target.closest('.toggle-soldout-btn[data-product-id]');
-        if (soldoutBtn) {
-          if (!ensureAdminGate()) return;
-          const nextVal = soldoutBtn.dataset.nextSoldout === 'true';
-          toggleSizeSoldOut(soldoutBtn.dataset.productId, nextVal);
-          return;
-        }
-        const toggleBsBtn = e.target.closest('.toggle-bestseller-btn[data-group-idx]');
-        if (toggleBsBtn) {
-          if (!ensureAdminGate()) return; toggleBestSellerGroup(Number(toggleBsBtn.dataset.groupIdx));
-          return;
-        }
-        const editGroupBtn = e.target.closest('.edit-group-btn[data-group-idx]');
-        if (editGroupBtn) {
-          if (!ensureAdminGate()) return; startGroupEdit(Number(editGroupBtn.dataset.groupIdx));
-          return;
-        }
-        const saveGroupBtn = e.target.closest('.save-group-edit-btn[data-group-idx]');
-        if (saveGroupBtn) {
-          if (!ensureAdminGate()) return; saveGroupEdit(Number(saveGroupBtn.dataset.groupIdx));
-          return;
-        }
-        const deleteGroupBtn = e.target.closest('.delete-group-btn[data-group-idx]');
-        if (deleteGroupBtn) {
-          if (!ensureAdminGate()) return; deleteGroupProduct(Number(deleteGroupBtn.dataset.groupIdx));
-          return;
-        }
-        const editVarBtn = e.target.closest('.edit-variant-btn[data-product-id]');
-        if (editVarBtn) {
-          if (!ensureAdminGate()) return; startVariantEdit(editVarBtn.dataset.productId);
-          return;
-        }
-        const saveVarBtn = e.target.closest('.save-variant-edit-btn[data-product-id]');
-        if (saveVarBtn) {
-          if (!ensureAdminGate()) return; saveVariantEdit(saveVarBtn.dataset.productId);
-          return;
-        }
-        const deleteVarBtn = e.target.closest('.delete-variant-btn[data-product-id]');
-        if (deleteVarBtn) {
-          if (!ensureAdminGate()) return; deleteVariantProduct(
-            deleteVarBtn.dataset.productId,
-            deleteVarBtn.dataset.productName || '',
-            deleteVarBtn.dataset.productSize || ''
-          );
-          return;
-        }
-        const delBrandBtn = e.target.closest('.delete-brand-btn[data-brand-name]');
-        if (delBrandBtn) {
-          if (!ensureAdminGate()) return; deleteBrandAndSyncIndex(delBrandBtn.dataset.brandName);
-          return;
-        }
-        const delSubBtn = e.target.closest('.delete-subtype-btn[data-subtype-name]');
-        if (delSubBtn) {
-          if (!ensureAdminGate()) return; deleteSubtypeAndSyncIndex(delSubBtn.dataset.subtypeName);
-          return;
-        }
-        const moveAddImgBtn = e.target.closest('.move-add-img-btn[data-idx]');
-        if (moveAddImgBtn) {
-          const idx = Number(moveAddImgBtn.dataset.idx);
-          const dir = Number(moveAddImgBtn.dataset.dir);
-          const targetIdx = idx + dir;
-          if (targetIdx >= 0 && targetIdx < addImageOrderList.length) {
-            const temp = addImageOrderList[idx];
-            addImageOrderList[idx] = addImageOrderList[targetIdx];
-            addImageOrderList[targetIdx] = temp;
-            renderAddImageOrderUI();
-          }
-          return;
-        }
-        const removeAddImgBtn = e.target.closest('.remove-add-img-btn[data-idx]');
-        if (removeAddImgBtn) {
-          const idx = Number(removeAddImgBtn.dataset.idx);
-          const removed = addImageOrderList.splice(idx, 1)[0];
-          if (removed) {
-            pendingUploadedImages = pendingUploadedImages.filter(u => u.filePath !== removed.path);
-          }
-          renderAddImageOrderUI();
-          return;
-        }
-        const moveEditImgBtn = e.target.closest('.move-edit-img-btn[data-idx]');
-        if (moveEditImgBtn) {
-          const gIdx = Number(moveEditImgBtn.dataset.groupIdx);
-          const idx = Number(moveEditImgBtn.dataset.idx);
-          const dir = Number(moveEditImgBtn.dataset.dir);
-          const targetIdx = idx + dir;
-          if (targetIdx >= 0 && targetIdx < editImageOrderList.length) {
-            const temp = editImageOrderList[idx];
-            editImageOrderList[idx] = editImageOrderList[targetIdx];
-            editImageOrderList[targetIdx] = temp;
-            renderEditImageOrderUI(gIdx);
-          }
-          return;
-        }
-        const removeEditImgBtn = e.target.closest('.remove-edit-img-btn[data-idx]');
-        if (removeEditImgBtn) {
-          const gIdx = Number(removeEditImgBtn.dataset.groupIdx);
-          const idx = Number(removeEditImgBtn.dataset.idx);
-          const removed = editImageOrderList.splice(idx, 1)[0];
-          if (removed) {
-            editPendingImages = editPendingImages.filter(u => u.filePath !== removed.path);
-          }
-          renderEditImageOrderUI(gIdx);
-          return;
-        }
-        const cancelEditBtn = e.target.closest('.cancel-edit-btn');
-        if (cancelEditBtn) {
-          if (!ensureAdminGate()) return; cancelAdminEdit();
+      };
+      document.getElementById('productList')?.addEventListener('click', handleProductCardClick);
+      document.getElementById('bestsellerList')?.addEventListener('click', handleProductCardClick);
+      document.getElementById('pdpRelatedList')?.addEventListener('click', handleProductCardClick);
+
+      document.getElementById('sortMenu')?.addEventListener('click', (e) => {
+        const opt = e.target.closest('.sort-option');
+        if (opt) {
+          window.selectSortOption(opt.dataset.sort, opt.dataset.label);
         }
       });
 
-      document.addEventListener('keydown', (e) => {
-        const card = e.target.closest('.product-card[data-group-idx]');
-        if (card && (e.key === 'Enter' || e.key === ' ')) {
-          e.preventDefault();
-          window.openSizeModal(Number(card.dataset.groupIdx));
-        }
-      });
-
-      document.addEventListener('change', (e) => {
-        const sel = e.target.closest('.admin-order-status-select[data-order-id]');
-        if (sel) {
-          if (!ensureAdminGate()) return; updateOrderStatus(sel.dataset.orderId, sel.value);
-          return;
-        }
-        const editFileInput = e.target.closest('.edit-grp-img-file[data-group-idx]');
-        if (editFileInput) {
-          const gIdx = Number(editFileInput.dataset.groupIdx);
-          const grp = groupedProducts[gIdx];
-          const box = document.querySelector(`[data-group-edit-box="${gIdx}"]`);
-          const brand = box?.querySelector('.edit-grp-brand')?.value || grp?.brand || 'BAPE';
-          const files = Array.from(editFileInput.files || []);
-          files.forEach((file) => {
-            const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
-            const autoPath = `brands/${brandToFolderSlug(brand)}/${safeFileName}`;
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              const dataUrl = String(ev.target?.result || '');
-              editPendingImages.push({ filePath: autoPath, dataUrl });
-              editImageOrderList.push({ path: autoPath, previewUrl: dataUrl, isNew: true });
-              renderEditImageOrderUI(gIdx);
-            };
-            reader.readAsDataURL(file);
+      const drawer = document.getElementById('categoryDrawer');
+      if (drawer) {
+        let flyoutTimer = null;
+        const setActiveFlyout = (itemEl) => {
+          clearTimeout(flyoutTimer);
+          drawer.querySelectorAll('.drawer-brand-item').forEach(el => {
+            el.classList.toggle('open', el === itemEl);
           });
-          editFileInput.value = '';
-        }
+        };
+        const scheduleFlyoutClose = () => {
+          clearTimeout(flyoutTimer);
+          flyoutTimer = setTimeout(() => {
+            drawer.querySelectorAll('.drawer-brand-item').forEach(el => el.classList.remove('open'));
+          }, 220);
+        };
+
+        drawer.addEventListener('mouseover', (e) => {
+          const itemEl = e.target.closest('.drawer-brand-item');
+          if (itemEl && drawer.contains(itemEl)) {
+            setActiveFlyout(itemEl);
+          }
+        });
+
+        drawer.addEventListener('mouseleave', scheduleFlyoutClose);
+
+        drawer.addEventListener('click', (e) => {
+          const subBtn = e.target.closest('.drawer-subtype-btn');
+          if (subBtn) {
+            e.stopPropagation();
+            window.selectBrandCategory(subBtn.dataset.brand || 'ALL', subBtn.dataset.subtype || 'ALL');
+            return;
+          }
+          const toggleBtn = e.target.closest('.drawer-sub-toggle');
+          if (toggleBtn) {
+            e.stopPropagation();
+            const itemEl = toggleBtn.closest('.drawer-brand-item');
+            if (itemEl) {
+              const willOpen = !itemEl.classList.contains('open');
+              setActiveFlyout(willOpen ? itemEl : null);
+            }
+            return;
+          }
+          const catBtn = e.target.closest('.drawer-cat-btn');
+          if (catBtn) {
+            e.stopPropagation();
+            const brandName = catBtn.dataset.brand || 'ALL';
+            if (brandName === 'ALL') {
+              window.selectBrandCategory('ALL', 'ALL');
+            } else {
+              const itemEl = catBtn.closest('.drawer-brand-item');
+              if (itemEl && !itemEl.classList.contains('open')) {
+                setActiveFlyout(itemEl);
+              }
+              window.selectBrandCategory(brandName, 'ALL');
+            }
+          }
+        });
+      }
+
+      document.getElementById('openSignupTermsBtn')?.addEventListener('click', () => window.openPolicyModal('terms'));
+      document.querySelectorAll('[data-policy]').forEach(el => {
+        el.addEventListener('click', () => window.openPolicyModal(el.dataset.policy));
+      });
+      document.getElementById('closePolicyModalBtn')?.addEventListener('click', () => window.closePolicyModal());
+      document.getElementById('policyModalOverlay')?.addEventListener('click', (e) => {
+        if (e.target.id === 'policyModalOverlay') window.closePolicyModal();
       });
     }
 
-    if (window.location.search && /[?&](password|token|email|customs|phone|account)=/i.test(window.location.search)) {
-      try {
-        window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
-      } catch (_) {}
-    }
-
-    bindAllEvents();
-
-    supabase.auth.onAuthStateChange(async () => {
-      await syncAuthState();
-    });
-
-    groupedProducts = buildProductGroups(products);
-    window.renderProducts();
-    renderCart();
-    window.updateNoticeButton();
-    loadProducts({ silent: true });
-    subscribeProductsRealtime();
-    syncAuthState();
-
-    // 배너 무한 슬라이드 (10초 간격)
     (function initHeroSlider() {
       const track = document.getElementById('heroTrack');
-      if (!track || track.children.length === 0) return;
+      const prevBtn = document.getElementById('heroPrevBtn');
+      const nextBtn = document.getElementById('heroNextBtn');
+      if (!track) return;
 
-      const originalSlides = Array.from(track.children);
-      const total = originalSlides.length;
+      const totalSlides = track.children.length;
+      if (totalSlides <= 1) return;
 
-      const firstClone = originalSlides[0].cloneNode(true);
-      const lastClone = originalSlides[total - 1].cloneNode(true);
-      track.appendChild(firstClone);
-      track.insertBefore(lastClone, originalSlides[0]);
+      let currentIndex = 0;
+      let timerId = null;
 
-      let currentIndex = 1;
-      let isTransitioning = false;
-      let autoTimer = null;
-
-      track.style.transition = 'none';
-      track.style.transform = `translateX(-${currentIndex * 100}%)`;
-
-      function updateSlide() {
-        track.style.transition = 'transform 0.8s ease-in-out';
+      function applySlide(index) {
+        currentIndex = ((index % totalSlides) + totalSlides) % totalSlides;
         track.style.transform = `translateX(-${currentIndex * 100}%)`;
       }
 
-      function startAutoSlide() {
-        clearInterval(autoTimer);
-        autoTimer = setInterval(() => {
-          window.moveHeroSlide(1);
-        }, 10000);
+      function startAutoPlay() {
+        stopAutoPlay();
+        timerId = setInterval(() => {
+          applySlide(currentIndex + 1);
+        }, 4500);
       }
 
-      window.moveHeroSlide = function(step) {
-        if (isTransitioning) return;
-        isTransitioning = true;
-        currentIndex += step;
-        updateSlide();
-        startAutoSlide();
-      };
+      function stopAutoPlay() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+          applySlide(currentIndex - 1);
+          startAutoPlay();
+        });
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          applySlide(currentIndex + 1);
+          startAutoPlay();
+        });
+      }
 
       window.resetHeroSlider = function() {
-        isTransitioning = false;
-        currentIndex = 1;
-        track.style.transition = 'none';
-        track.style.transform = `translateX(-${currentIndex * 100}%)`;
-        void track.offsetWidth;
-        startAutoSlide();
+        applySlide(0);
+        startAutoPlay();
       };
 
-      track.addEventListener('transitionend', () => {
-        isTransitioning = false;
-        if (currentIndex === total + 1) {
-          track.style.transition = 'none';
-          currentIndex = 1;
-          track.style.transform = `translateX(-${currentIndex * 100}%)`;
-        } else if (currentIndex === 0) {
-          track.style.transition = 'none';
-          currentIndex = total;
-          track.style.transform = `translateX(-${currentIndex * 100}%)`;
-        }
-      });
+      startAutoPlay();
+    })();
 
-      startAutoSlide();
+    supabase.auth.onAuthStateChange(async (event) => {
+      if (event === 'SIGNED_OUT') {
+        currentUser = null;
+        currentUserProfile = null;
+        adminProfile = null;
+        teardownAdminPanel();
+        adminCheckError = null;
+        updateUserUI();
+        return;
+      }
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') {
+        await syncAuthState();
+      }
+    });
+
+    (async function init() {
+      bindStaticUiEvents();
+      refreshBrandAndSubtypeLists([]);
+      renderBrandAndSubtypeControls();
+      renderPromoBanner();
+      renderCart();
+      window.renderProducts();
+      await syncAuthState();
+      await loadProducts({ forceGroupRebuild: true });
+      subscribeProductsRealtime();
+      setInterval(() => loadProducts({ silent: true }), 15000);
     })();
   </script>
 </body>
