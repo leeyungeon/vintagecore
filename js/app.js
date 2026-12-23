@@ -183,6 +183,20 @@ window.selectSortOption = function (sortKey, labelText) {
   window.closeCategoryDrawer = () => scheduleClose(0);
 })();
 
+function hideNonTargetSections(activeId) {
+  document.querySelectorAll("section").forEach((sec) => {
+    if (sec.id === activeId) {
+      sec.hidden = false;
+      sec.style.display = "";
+      sec.classList.add("active");
+    } else {
+      sec.classList.remove("active", "open");
+      sec.hidden = true;
+      sec.style.display = "none";
+    }
+  });
+}
+
 let goHomeGeneration = 0;
 
 window.goHome = async function () {
@@ -202,14 +216,20 @@ window.goHome = async function () {
   window.closeSizeModal?.();
   window.closeCartDrawer?.();
   window.closeCategoryDrawer?.();
+  try {
+    closeProductDetail?.();
+  } catch (_) {}
+  teardownAdminPanel();
 
   const shopSec = document.getElementById("shop");
   const heading = document.getElementById("shopSectionHeading");
   shopSec?.classList.remove("brand-view");
   if (heading) heading.textContent = "전체 상품";
 
+  hideNonTargetSections("shop");
   await window.showSection("shop", { forceBrandView: false, skipLoad: true, skipBannerFetch: true });
   if (myGen !== goHomeGeneration) return;
+  hideNonTargetSections("shop");
 
   window.resetHeroSlider?.();
   window.scrollTo(0, 0);
@@ -325,7 +345,13 @@ export function updateUserUI() {
 window.showSection = async function (id, options = {}) {
   const { forceBrandView = false, skipLoad = false, skipBannerFetch = false } = options;
   window.closeCategoryDrawer?.();
-  if (id !== "productDetail") closeProductDetail();
+  window.closeSizeModal?.();
+  window.closeCartDrawer?.();
+  if (id !== "productDetail") {
+    try {
+      closeProductDetail?.();
+    } catch (_) {}
+  }
 
   if (id === "admin") {
     if (!store.currentUser || !store.adminProfile) {
@@ -335,14 +361,13 @@ window.showSection = async function (id, options = {}) {
     if (!mountAdminPanelMarkup()) {
       return window.goHome?.();
     }
-  } else if (document.getElementById("admin")?.classList.contains("active")) {
+  } else {
     teardownAdminPanel();
   }
 
   const targetSec = document.getElementById(id);
   if (!targetSec) return;
-  document.querySelectorAll("section").forEach((s) => s.classList.remove("active"));
-  targetSec.classList.add("active");
+  hideNonTargetSections(id);
 
   if (id === "shop") {
     const shopSec = document.getElementById("shop");
