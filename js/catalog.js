@@ -311,6 +311,50 @@ export function normalizeBannerItem(item, index = 0) {
   return base;
 }
 
+function dbRowToBannerItem(row, index = 0) {
+  return normalizeBannerItem(
+    {
+      id: row?.id || `banner-${index + 1}`,
+      enabled: row?.enabled !== false,
+      title: row?.title ?? "",
+      subtitle: row?.subtitle ?? "",
+      titleColor: row?.title_color ?? row?.titleColor ?? "#ffffff",
+      subtitleColor: row?.subtitle_color ?? row?.subtitleColor ?? "#cccccc",
+      bgColor: row?.bg_color ?? row?.bgColor ?? "#0b0b0b",
+      titleSize: Number(row?.title_size ?? row?.titleSize ?? 26),
+      subtitleSize: Number(row?.subtitle_size ?? row?.subtitleSize ?? 15),
+      img: row?.img ?? "",
+      link: row?.link ?? "",
+      position: row?.position ?? "after-bestseller",
+      textAlign: row?.text_align ?? row?.textAlign ?? "left",
+      imgPosition: row?.img_position ?? row?.imgPosition ?? "right center"
+    },
+    index
+  );
+}
+
+function bannerItemToDbRow(item, index = 0) {
+  const b = normalizeBannerItem(item, index);
+  return {
+    id: String(b.id || `banner-${index + 1}`),
+    sort_order: Number(index),
+    enabled: Boolean(b.enabled !== false),
+    title: String(b.title ?? ""),
+    subtitle: String(b.subtitle ?? ""),
+    title_color: String(b.titleColor || "#ffffff"),
+    subtitle_color: String(b.subtitleColor || "#cccccc"),
+    bg_color: String(b.bgColor || "#0b0b0b"),
+    title_size: Number(b.titleSize || 26),
+    subtitle_size: Number(b.subtitleSize || 15),
+    img: String(b.img ?? ""),
+    link: String(b.link ?? ""),
+    position: String(b.position || "after-bestseller"),
+    text_align: String(b.textAlign || "left"),
+    img_position: String(b.imgPosition || "right center"),
+    updated_at: new Date().toISOString()
+  };
+}
+
 export function loadPromoBannersList() {
   try {
     const raw = localStorage.getItem("vc_promo_banners");
@@ -330,14 +374,68 @@ export function loadPromoBannersList() {
   return [normalizeBannerItem(DEFAULT_PROMO_BANNER_ITEM, 0)];
 }
 
-export function savePromoBannersList(list) {
+export async function fetchPromoBannersFromSupabase() {
+  try {
+    const { data, error } = await supabase
+      .from("promo_banners")
+      .select("*")
+      .order("sort_order", { ascending: true });
+    if (error) {
+      safeConsoleError("PROMO_BANNERS_FETCH", error);
+      return loadPromoBannersList();
+    }
+    if (Array.isArray(data) && data.length > 0) {
+      const mapped = data.map((row, i) => dbRowToBannerItem(row, i));
+      try {
+        localStorage.setItem("vc_promo_banners", JSON.stringify(mapped));
+        localStorage.setItem("vc_promo_banner", JSON.stringify(mapped[0]));
+      } catch (e) {}
+      return mapped;
+    }
+    return loadPromoBannersList();
+  } catch (e) {
+    safeConsoleError("PROMO_BANNERS_FETCH_ERR", e);
+    return loadPromoBannersList();
+  }
+}
+
+export async function savePromoBannersList(list, deletedIds = []) {
   const normalized = (Array.isArray(list) && list.length > 0 ? list : [DEFAULT_PROMO_BANNER_ITEM])
     .map((b, i) => normalizeBannerItem(b, i));
   try {
     localStorage.setItem("vc_promo_banners", JSON.stringify(normalized));
     localStorage.setItem("vc_promo_banner", JSON.stringify(normalized[0]));
   } catch (e) {}
-  return normalized;
+
+  try {
+    if (Array.isArray(deletedIds) && deletedIds.length > 0) {
+      const { error: delErr } = await supabase.from("promo_banners").delete().in("id", deletedIds);
+      if (delErr) {
+        safeConsoleError("PROMO_BANNERS_DELETE", delErr);
+        return { ok: false, list: normalized, error: delErr.message };
+      }
+    }
+    const rows = normalized.map((item, idx) => bannerItemToDbRow(item, idx));
+    const { data, error: upsErr } = await supabase
+      .from("promo_banners")
+      .upsert(rows, { onConflict: "id" })
+      .select("*");
+    if (upsErr) {
+      safeConsoleError("PROMO_BANNERS_UPSERT", upsErr);
+      return { ok: false, list: normalized, error: upsErr.message };
+    }
+    const savedList = Array.isArray(data) && data.length > 0
+      ? data.map((row, idx) => dbRowToBannerItem(row, idx))
+      : normalized;
+    try {
+      localStorage.setItem("vc_promo_banners", JSON.stringify(savedList));
+      localStorage.setItem("vc_promo_banner", JSON.stringify(savedList[0]));
+    } catch (e) {}
+    return { ok: true, list: savedList, error: null };
+  } catch (e) {
+    safeConsoleError("PROMO_BANNERS_SAVE_ERR", e);
+    return { ok: false, list: normalized, error: e?.message || "알 수 없는 DB 저장 오류" };
+  }
 }
 
 export function loadPromoBannerConfig() {
@@ -345,14 +443,14 @@ export function loadPromoBannerConfig() {
   return list.find((b) => b.id === activeEditingBannerId) || list[0];
 }
 
-export function savePromoBannerConfig(cfg) {
+export async function savePromoBannerConfig(cfg) {
   const list = loadPromoBannersList();
   const target = normalizeBannerItem(cfg, list.length);
   const idx = list.findIndex((b) => b.id === target.id);
   if (idx >= 0) list[idx] = target;
   else list.push(target);
   activeEditingBannerId = target.id;
-  return savePromoBannersList(list);
+  return await savePromoBannersList(list);
 }
 
 function hexToRgba(hex, alpha = 1) {
