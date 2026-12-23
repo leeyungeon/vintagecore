@@ -2,93 +2,111 @@
 window.VINTAGECORE_BRAND_PRODUCTS = window.VINTAGECORE_BRAND_PRODUCTS || {};
 window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
   {
-    "id": 662,
+    "id": 807,
     "category": "HOODIES",
     "name": "BAPE 1st Camo Shark Full Zip Hoodie Army Green",
-    "price": 54800,
+    "price": 49800,
     "size": "S",
-    "img": "brands/bape/a_0b652144c8c94d7787efa569f2d8f7ee.jpg",
+    "img": "brands/bape/20251015_bap_ddbfje_1_fd78d44a-241e-4844-85c5-cbaf80d7c61f.jpg, brands/bape/20251015_bap_ddbfje_2_ab60c4a2-4657-4e48-85f3-e5af960843ab.jpg, brands/bape/20251015_bap_ddbfje_3_a403c552-4a2b-4eff-b81d-279d30d8adc7.jpg",
     "is_sold_out": false
   },
   {
-    "id": 663,
+    "id": 808,
     "category": "HOODIES",
     "name": "BAPE 1st Camo Shark Full Zip Hoodie Army Green",
-    "price": 54800,
+    "price": 49800,
     "size": "M",
-    "img": "brands/bape/a_0b652144c8c94d7787efa569f2d8f7ee.jpg",
+    "img": "brands/bape/20251015_bap_ddbfje_1_fd78d44a-241e-4844-85c5-cbaf80d7c61f.jpg, brands/bape/20251015_bap_ddbfje_2_ab60c4a2-4657-4e48-85f3-e5af960843ab.jpg, brands/bape/20251015_bap_ddbfje_3_a403c552-4a2b-4eff-b81d-279d30d8adc7.jpg",
     "is_sold_out": false
   },
   {
-    "id": 664,
+    "id": 809,
     "category": "HOODIES",
     "name": "BAPE 1st Camo Shark Full Zip Hoodie Army Green",
-    "price": 54800,
+    "price": 49800,
     "size": "L",
-    "img": "brands/bape/a_0b652144c8c94d7787efa569f2d8f7ee.jpg",
+    "img": "brands/bape/20251015_bap_ddbfje_1_fd78d44a-241e-4844-85c5-cbaf80d7c61f.jpg, brands/bape/20251015_bap_ddbfje_2_ab60c4a2-4657-4e48-85f3-e5af960843ab.jpg, brands/bape/20251015_bap_ddbfje_3_a403c552-4a2b-4eff-b81d-279d30d8adc7.jpg",
     "is_sold_out": false
   },
   {
-    "id": 665,
+    "id": 810,
     "category": "HOODIES",
     "name": "BAPE 1st Camo Shark Full Zip Hoodie Army Green",
-    "price": 54800,
+    "price": 49800,
     "size": "XL",
-    "img": "brands/bape/a_0b652144c8c94d7787efa569f2d8f7ee.jpg",
+    "img": "brands/bape/20251015_bap_ddbfje_1_fd78d44a-241e-4844-85c5-cbaf80d7c61f.jpg, brands/bape/20251015_bap_ddbfje_2_ab60c4a2-4657-4e48-85f3-e5af960843ab.jpg, brands/bape/20251015_bap_ddbfje_3_a403c552-4a2b-4eff-b81d-279d30d8adc7.jpg",
     "is_sold_out": false
   },
   {
-    "id": 666,
+    "id": 811,
     "category": "HOODIES",
     "name": "BAPE 1st Camo Shark Full Zip Hoodie Army Green",
-    "price": 54800,
+    "price": 49800,
     "size": "2XL",
-    "img": "brands/bape/a_0b652144c8c94d7787efa569f2d8f7ee.jpg",
+    "img": "brands/bape/20251015_bap_ddbfje_1_fd78d44a-241e-4844-85c5-cbaf80d7c61f.jpg, brands/bape/20251015_bap_ddbfje_2_ab60c4a2-4657-4e48-85f3-e5af960843ab.jpg, brands/bape/20251015_bap_ddbfje_3_a403c552-4a2b-4eff-b81d-279d30d8adc7.jpg",
     "is_sold_out": false
   },
   {
-    "id": 667,
+    "id": 812,
     "category": "HOODIES",
     "name": "BAPE 1st Camo Shark Full Zip Hoodie Army Green",
-    "price": 54800,
+    "price": 49800,
     "size": "3XL",
-    "img": "brands/bape/a_0b652144c8c94d7787efa569f2d8f7ee.jpg",
+    "img": "brands/bape/20251015_bap_ddbfje_1_fd78d44a-241e-4844-85c5-cbaf80d7c61f.jpg, brands/bape/20251015_bap_ddbfje_2_ab60c4a2-4657-4e48-85f3-e5af960843ab.jpg, brands/bape/20251015_bap_ddbfje_3_a403c552-4a2b-4eff-b81d-279d30d8adc7.jpg",
     "is_sold_out": false
   },
   {
-    "id": 725,
+    "id": 861,
     "category": "HOODIES",
-    "name": "ㅅㅅ",
-    "price": 2323,
+    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
+    "price": 88300,
     "size": "S",
-    "img": "brands/bape/a_e88465e47de44241a9a7f2f80ad9df47.jpg",
+    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
     "is_sold_out": false
   },
   {
-    "id": 726,
+    "id": 862,
     "category": "HOODIES",
-    "name": "ㅅㅅ",
-    "price": 2323,
+    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
+    "price": 88300,
     "size": "M",
-    "img": "brands/bape/a_e88465e47de44241a9a7f2f80ad9df47.jpg",
+    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
     "is_sold_out": false
   },
   {
-    "id": 727,
+    "id": 863,
     "category": "HOODIES",
-    "name": "ㅅㅅ",
-    "price": 2323,
+    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
+    "price": 88300,
     "size": "L",
-    "img": "brands/bape/a_e88465e47de44241a9a7f2f80ad9df47.jpg",
+    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
     "is_sold_out": false
   },
   {
-    "id": 728,
+    "id": 864,
     "category": "HOODIES",
-    "name": "ㅅㅅ",
-    "price": 2323,
+    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
+    "price": 88300,
     "size": "XL",
-    "img": "brands/bape/a_e88465e47de44241a9a7f2f80ad9df47.jpg",
+    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
+    "is_sold_out": false
+  },
+  {
+    "id": 865,
+    "category": "HOODIES",
+    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
+    "price": 88300,
+    "size": "2XL",
+    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
+    "is_sold_out": false
+  },
+  {
+    "id": 866,
+    "category": "HOODIES",
+    "name": "Adidas x BAPE Shark Track Hoodie Jacket Crew Green",
+    "price": 88300,
+    "size": "3XL",
+    "img": "brands/bape/a_279fdf357a0847f78d73c2c619d6b333.webp, brands/bape/a_2cb99626e4fe45208dff61449c236679.webp, brands/bape/a_598ff78fd39e4a6ca54aa8c3bb1c16b2.webp",
     "is_sold_out": false
   }
 ];
