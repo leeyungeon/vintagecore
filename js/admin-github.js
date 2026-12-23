@@ -937,6 +937,151 @@ function subtypeOptionsHtml(selectedSub) {
   ).join("");
 }
 
+let adminStockBrandFilter = "ALL";
+let adminStockSubtypeFilter = "ALL";
+
+function getAdminGroupThumbHtml(grp) {
+  const candidates = [
+    ...parseImageList(grp.rawImg || grp.img || ""),
+    grp.img || "",
+    grp.image || "",
+    Array.isArray(grp.images) ? grp.images[0] || "" : ""
+  ]
+    .map((s) => String(s || "").trim())
+    .filter(Boolean);
+
+  let chosenUrl = "";
+  for (const cand of candidates) {
+    if (cand.startsWith("data:image/")) {
+      chosenUrl = cand;
+      break;
+    }
+    const sanitized = sanitizeUrl(cand);
+    if (sanitized) {
+      chosenUrl = sanitized;
+      break;
+    }
+  }
+
+  const label = escapeHtml(String(grp.brand || "VC").slice(0, 12));
+  if (!chosenUrl) {
+    return `<div style="width:60px; height:60px; flex:0 0 60px; display:flex; align-items:center; justify-content:center; border:1px solid #e5e5e5; border-radius:4px; background:#f5f5f5; color:#888; font-size:0.65rem; font-weight:700; text-align:center;">${label}</div>`;
+  }
+
+  return `
+    <div style="width:60px; height:60px; flex:0 0 60px; position:relative; border:1px solid #e5e5e5; border-radius:4px; background:#f7f7f7; overflow:hidden; display:flex; align-items:center; justify-content:center;">
+      <img
+        src="${escapeHtml(chosenUrl)}"
+        alt="${escapeHtml(grp.name || "")}"
+        loading="lazy"
+        style="width:100%; height:100%; object-fit:cover; display:block;"
+        onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"
+      >
+      <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#888; font-size:0.65rem; font-weight:700; text-align:center; padding:2px;">${label}</span>
+    </div>
+  `;
+}
+
+function renderAdminGroupCardHtml(grp, gIdx) {
+  const isEditingGroup = store.editingGroupKey === grp.groupKey;
+  const variants = getSafeVariants(grp);
+  const thumbHtml = getAdminGroupThumbHtml(grp);
+
+  const groupEditFormHtml = isEditingGroup
+    ? `
+      <div class="admin-edit-box" data-group-edit-box="${gIdx}">
+        <div style="font-weight:800; font-size:0.8rem; margin-bottom:0.65rem;">상품 정보 수정</div>
+        <div class="admin-edit-grid">
+          <div><label>상품명</label><input type="text" class="edit-grp-name" value="${escapeHtml(grp.name)}"></div>
+          <div><label>가격 (원)</label><input type="number" class="edit-grp-price" min="0" step="1000" value="${Number(grp.price || 0)}"></div>
+          <div><label>브랜드</label><select class="edit-grp-brand">${brandOptionsHtml(grp.brand)}</select></div>
+          <div><label>유형</label><select class="edit-grp-subtype">${subtypeOptionsHtml(grp.subtype)}</select></div>
+        </div>
+        <div style="margin-top:0.6rem;">
+          <label>이미지 경로</label>
+          <input type="text" class="edit-grp-img" value="${escapeHtml(grp.rawImg || grp.img || "")}">
+        </div>
+        <div style="margin-top:0.55rem;">
+          <label>이미지 추가 선택</label>
+          <input type="file" class="edit-grp-img-file" data-group-idx="${gIdx}" accept="image/*" multiple>
+          <div class="admin-img-order-list edit-img-order-list"></div>
+        </div>
+        <div class="admin-action-row" style="margin-top:0.75rem;">
+          <button type="button" class="btn btn-sm save-group-edit-btn" data-group-idx="${gIdx}">저장</button>
+          <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">닫기</button>
+        </div>
+      </div>
+    `
+    : "";
+
+  const variantRowsHtml = variants
+    .map((v) => {
+      const safeVid = escapeHtml(String(v.id)).replace(/'/g, "&#39;");
+      const isEditingVariant = String(store.editingVariantId) === String(v.id);
+      const variantEditHtml = isEditingVariant
+        ? `
+          <div class="admin-edit-box" style="width:100%; margin:0.5rem 0 0.25rem;" data-variant-edit-box="${safeVid}">
+            <div class="admin-edit-grid">
+              <div><label>상품명</label><input type="text" class="edit-var-name" value="${escapeHtml(v.name || grp.name || "")}"></div>
+              <div><label>가격 (원)</label><input type="number" class="edit-var-price" min="0" step="1000" value="${Number(v.price ?? grp.price ?? 0)}"></div>
+              <div><label>사이즈</label><input type="text" class="edit-var-size" value="${escapeHtml(v.size)}"></div>
+              <div>
+                <label>상태</label>
+                <select class="edit-var-soldout">
+                  <option value="false" ${!v.is_sold_out ? "selected" : ""}>판매중</option>
+                  <option value="true" ${v.is_sold_out ? "selected" : ""}>품절</option>
+                </select>
+              </div>
+            </div>
+            <div class="admin-action-row" style="margin-top:0.6rem;">
+              <button type="button" class="btn btn-sm save-variant-edit-btn" data-product-id="${safeVid}">저장</button>
+              <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">닫기</button>
+            </div>
+          </div>
+        `
+        : "";
+
+      return `
+        <div class="stock-size-row" style="flex-wrap:wrap;">
+          <div>
+            <strong>${escapeHtml(v.size)}</strong>
+            <span style="font-size:0.75rem; color:#555; margin-left:0.4rem;">${Number(v.price ?? grp.price ?? 0).toLocaleString()}원</span>
+            <span class="status-badge ${v.is_sold_out ? "status-out" : "status-in"}" style="margin-left:0.4rem;">${v.is_sold_out ? "품절" : "판매중"}</span>
+          </div>
+          <div class="admin-action-row">
+            <button type="button" class="btn btn-sm ${v.is_sold_out ? "btn-outline" : "btn-danger"} toggle-soldout-btn" data-product-id="${safeVid}" data-next-soldout="${!v.is_sold_out}">${v.is_sold_out ? "판매중 변경" : "품절 처리"}</button>
+            <button type="button" class="btn btn-outline btn-sm edit-variant-btn" data-product-id="${safeVid}">수정</button>
+            <button type="button" class="btn btn-danger btn-sm delete-variant-btn" data-product-id="${safeVid}" data-product-name="${escapeHtml(grp.name)}" data-product-size="${escapeHtml(v.size)}">삭제</button>
+          </div>
+          ${variantEditHtml}
+        </div>
+      `;
+    })
+    .join("");
+
+  const isBest = isGroupBestSeller(grp);
+  return `
+    <div class="stock-group-card">
+      <div class="admin-group-header" style="align-items:center; gap:0.85rem;">
+        <div style="display:flex; align-items:center; gap:0.8rem; min-width:0; flex:1;">
+          ${thumbHtml}
+          <div style="min-width:0;">
+            <div style="font-weight:bold;">[${escapeHtml(grp.brand)} · ${escapeHtml(grp.subtype)}] ${escapeHtml(grp.name)} (${Number(grp.price).toLocaleString()}원)${isBest ? '<span class="bestseller-admin-badge">BEST</span>' : ""}</div>
+            ${grp.img ? `<div style="font-size:0.72rem; color:#666; margin-top:0.15rem; word-break:break-all;">이미지: ${escapeHtml(grp.img)}</div>` : ""}
+          </div>
+        </div>
+        <div class="admin-action-row">
+          <button type="button" class="btn btn-sm ${isBest ? "" : "btn-outline"} toggle-bestseller-btn" data-group-idx="${gIdx}">${isBest ? "추천 해제" : "추천 지정"}</button>
+          <button type="button" class="btn btn-outline btn-sm edit-group-btn" data-group-idx="${gIdx}">제품 수정</button>
+          <button type="button" class="btn btn-danger btn-sm delete-group-btn" data-group-idx="${gIdx}">상품 삭제</button>
+        </div>
+      </div>
+      ${groupEditFormHtml}
+      ${variantRowsHtml}
+    </div>
+  `;
+}
+
 export function renderAdminStockList() {
   const container = document.getElementById("adminStockList");
   if (!store.adminProfile || !container) return;
@@ -947,110 +1092,106 @@ export function renderAdminStockList() {
 
   syncBrandJsPreview(document.getElementById("adminProdBrand")?.value);
 
-  if (!store.groupedProducts || store.groupedProducts.length === 0) {
+  const allGroups = Array.isArray(store.groupedProducts) ? store.groupedProducts : [];
+  if (allGroups.length === 0) {
     container.innerHTML = noticeHtml + '<p style="color:#666; font-size:0.85rem;">등록된 상품이 없습니다.</p>';
     return;
   }
 
-  container.innerHTML =
-    noticeHtml +
-    store.groupedProducts
-      .map((grp, gIdx) => {
-        const isEditingGroup = store.editingGroupKey === grp.groupKey;
-        const variants = getSafeVariants(grp);
+  const indexedGroups = allGroups.map((grp, gIdx) => ({
+    grp,
+    gIdx,
+    brand: String(resolveBrand(grp) || "OTHER").trim().toUpperCase(),
+    subtype: String(normalizeSubtype(resolveItemSubtype(grp)) || "ETC").trim().toUpperCase()
+  }));
 
-        const groupEditFormHtml = isEditingGroup
-          ? `
-            <div class="admin-edit-box" data-group-edit-box="${gIdx}">
-              <div style="font-weight:800; font-size:0.8rem; margin-bottom:0.65rem;">상품 정보 수정</div>
-              <div class="admin-edit-grid">
-                <div><label>상품명</label><input type="text" class="edit-grp-name" value="${escapeHtml(grp.name)}"></div>
-                <div><label>가격 (원)</label><input type="number" class="edit-grp-price" min="0" step="1000" value="${Number(grp.price || 0)}"></div>
-                <div><label>브랜드</label><select class="edit-grp-brand">${brandOptionsHtml(grp.brand)}</select></div>
-                <div><label>유형</label><select class="edit-grp-subtype">${subtypeOptionsHtml(grp.subtype)}</select></div>
-              </div>
-              <div style="margin-top:0.6rem;">
-                <label>이미지 경로</label>
-                <input type="text" class="edit-grp-img" value="${escapeHtml(grp.rawImg || grp.img || "")}">
-              </div>
-              <div style="margin-top:0.55rem;">
-                <label>이미지 추가 선택</label>
-                <input type="file" class="edit-grp-img-file" data-group-idx="${gIdx}" accept="image/*" multiple>
-                <div class="admin-img-order-list edit-img-order-list"></div>
-              </div>
-              <div class="admin-action-row" style="margin-top:0.75rem;">
-                <button type="button" class="btn btn-sm save-group-edit-btn" data-group-idx="${gIdx}">저장</button>
-                <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">닫기</button>
-              </div>
-            </div>
-          `
-          : "";
+  const brandCounts = new Map();
+  indexedGroups.forEach(({ brand }) => {
+    brandCounts.set(brand, (brandCounts.get(brand) || 0) + 1);
+  });
 
-        const variantRowsHtml = variants
-          .map((v) => {
-            const safeVid = escapeHtml(String(v.id)).replace(/'/g, "&#39;");
-            const isEditingVariant = String(store.editingVariantId) === String(v.id);
-            const variantEditHtml = isEditingVariant
-              ? `
-                <div class="admin-edit-box" style="width:100%; margin:0.5rem 0 0.25rem;" data-variant-edit-box="${safeVid}">
-                  <div class="admin-edit-grid">
-                    <div><label>상품명</label><input type="text" class="edit-var-name" value="${escapeHtml(v.name || grp.name || "")}"></div>
-                    <div><label>가격 (원)</label><input type="number" class="edit-var-price" min="0" step="1000" value="${Number(v.price ?? grp.price ?? 0)}"></div>
-                    <div><label>사이즈</label><input type="text" class="edit-var-size" value="${escapeHtml(v.size)}"></div>
-                    <div>
-                      <label>상태</label>
-                      <select class="edit-var-soldout">
-                        <option value="false" ${!v.is_sold_out ? "selected" : ""}>판매중</option>
-                        <option value="true" ${v.is_sold_out ? "selected" : ""}>품절</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div class="admin-action-row" style="margin-top:0.6rem;">
-                    <button type="button" class="btn btn-sm save-variant-edit-btn" data-product-id="${safeVid}">저장</button>
-                    <button type="button" class="btn btn-outline btn-sm cancel-edit-btn">닫기</button>
-                  </div>
-                </div>
-              `
-              : "";
+  const orderedBrands = [
+    ...BRAND_ORDER.map((b) => String(b).toUpperCase()).filter((b) => brandCounts.has(b)),
+    ...Array.from(brandCounts.keys()).filter((b) => !BRAND_ORDER.map((x) => String(x).toUpperCase()).includes(b))
+  ];
 
-            return `
-              <div class="stock-size-row" style="flex-wrap:wrap;">
-                <div>
-                  <strong>${escapeHtml(v.size)}</strong>
-                  <span style="font-size:0.75rem; color:#555; margin-left:0.4rem;">${Number(v.price ?? grp.price ?? 0).toLocaleString()}원</span>
-                  <span class="status-badge ${v.is_sold_out ? "status-out" : "status-in"}" style="margin-left:0.4rem;">${v.is_sold_out ? "품절" : "판매중"}</span>
-                </div>
-                <div class="admin-action-row">
-                  <button type="button" class="btn btn-sm ${v.is_sold_out ? "btn-outline" : "btn-danger"} toggle-soldout-btn" data-product-id="${safeVid}" data-next-soldout="${!v.is_sold_out}">${v.is_sold_out ? "판매중 변경" : "품절 처리"}</button>
-                  <button type="button" class="btn btn-outline btn-sm edit-variant-btn" data-product-id="${safeVid}">수정</button>
-                  <button type="button" class="btn btn-danger btn-sm delete-variant-btn" data-product-id="${safeVid}" data-product-name="${escapeHtml(grp.name)}" data-product-size="${escapeHtml(v.size)}">삭제</button>
-                </div>
-                ${variantEditHtml}
-              </div>
-            `;
-          })
-          .join("");
+  if (adminStockBrandFilter !== "ALL" && !brandCounts.has(adminStockBrandFilter)) {
+    adminStockBrandFilter = "ALL";
+  }
 
-        const isBest = isGroupBestSeller(grp);
+  const brandFiltered = adminStockBrandFilter === "ALL"
+    ? indexedGroups
+    : indexedGroups.filter((item) => item.brand === adminStockBrandFilter);
+
+  const subtypeCounts = new Map();
+  brandFiltered.forEach(({ subtype }) => {
+    subtypeCounts.set(subtype, (subtypeCounts.get(subtype) || 0) + 1);
+  });
+
+  if (adminStockSubtypeFilter !== "ALL" && !subtypeCounts.has(adminStockSubtypeFilter)) {
+    adminStockSubtypeFilter = "ALL";
+  }
+
+  const finalFiltered = adminStockSubtypeFilter === "ALL"
+    ? brandFiltered
+    : brandFiltered.filter((item) => item.subtype === adminStockSubtypeFilter);
+
+  const brandTabsHtml = `
+    <div class="admin-stock-brand-tabs" style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.65rem;">
+      <button type="button" class="btn btn-sm ${adminStockBrandFilter === "ALL" ? "" : "btn-outline"} admin-stock-brand-btn" data-stock-brand="ALL">전체 (${indexedGroups.length})</button>
+      ${orderedBrands
+        .map((b) => {
+          const active = adminStockBrandFilter === b;
+          return `<button type="button" class="btn btn-sm ${active ? "" : "btn-outline"} admin-stock-brand-btn" data-stock-brand="${escapeHtml(b)}">${escapeHtml(b)} (${brandCounts.get(b) || 0})</button>`;
+        })
+        .join("")}
+    </div>
+  `;
+
+  const subtypeTabsHtml = `
+    <div class="admin-stock-subtype-tabs" style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-bottom:1rem; padding-bottom:0.65rem; border-bottom:1px solid #e5e5e5;">
+      <button type="button" class="btn btn-sm ${adminStockSubtypeFilter === "ALL" ? "" : "btn-outline"} admin-stock-subtype-btn" data-stock-subtype="ALL">카테고리 전체 (${brandFiltered.length})</button>
+      ${Array.from(subtypeCounts.entries())
+        .map(([st, cnt]) => {
+          const active = adminStockSubtypeFilter === st;
+          return `<button type="button" class="btn btn-sm ${active ? "" : "btn-outline"} admin-stock-subtype-btn" data-stock-subtype="${escapeHtml(st)}">${escapeHtml(st)} (${cnt})</button>`;
+        })
+        .join("")}
+    </div>
+  `;
+
+  let bodyHtml = "";
+  if (finalFiltered.length === 0) {
+    bodyHtml = '<p style="color:#666; font-size:0.85rem;">선택한 브랜드/카테고리에 해당하는 상품이 없습니다.</p>';
+  } else if (adminStockBrandFilter === "ALL") {
+    const groupsByBrand = new Map();
+    finalFiltered.forEach((entry) => {
+      if (!groupsByBrand.has(entry.brand)) groupsByBrand.set(entry.brand, []);
+      groupsByBrand.get(entry.brand).push(entry);
+    });
+    const sectionBrands = [
+      ...BRAND_ORDER.map((b) => String(b).toUpperCase()).filter((b) => groupsByBrand.has(b)),
+      ...Array.from(groupsByBrand.keys()).filter((b) => !BRAND_ORDER.map((x) => String(x).toUpperCase()).includes(b))
+    ];
+    bodyHtml = sectionBrands
+      .map((b) => {
+        const list = groupsByBrand.get(b) || [];
         return `
-          <div class="stock-group-card">
-            <div class="admin-group-header">
-              <div>
-                <div style="font-weight:bold;">[${escapeHtml(grp.brand)} · ${escapeHtml(grp.subtype)}] ${escapeHtml(grp.name)} (${Number(grp.price).toLocaleString()}원)${isBest ? '<span class="bestseller-admin-badge">BEST</span>' : ""}</div>
-                ${grp.img ? `<div style="font-size:0.72rem; color:#666; margin-top:0.15rem;">이미지: ${escapeHtml(grp.img)}</div>` : ""}
-              </div>
-              <div class="admin-action-row">
-                <button type="button" class="btn btn-sm ${isBest ? "" : "btn-outline"} toggle-bestseller-btn" data-group-idx="${gIdx}">${isBest ? "추천 해제" : "추천 지정"}</button>
-                <button type="button" class="btn btn-outline btn-sm edit-group-btn" data-group-idx="${gIdx}">제품 수정</button>
-                <button type="button" class="btn btn-danger btn-sm delete-group-btn" data-group-idx="${gIdx}">상품 삭제</button>
-              </div>
+          <div class="admin-stock-brand-section" style="margin-bottom:1.6rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:0.4rem; margin-bottom:0.75rem; border-bottom:2px solid #111;">
+              <h4 style="margin:0; font-size:0.92rem; font-weight:800; letter-spacing:0.04em;">${escapeHtml(b)}</h4>
+              <span style="font-size:0.76rem; color:#666; font-weight:600;">${list.length}개 상품</span>
             </div>
-            ${groupEditFormHtml}
-            ${variantRowsHtml}
+            ${list.map(({ grp, gIdx }) => renderAdminGroupCardHtml(grp, gIdx)).join("")}
           </div>
         `;
       })
       .join("");
+  } else {
+    bodyHtml = finalFiltered.map(({ grp, gIdx }) => renderAdminGroupCardHtml(grp, gIdx)).join("");
+  }
+
+  container.innerHTML = noticeHtml + brandTabsHtml + subtypeTabsHtml + bodyHtml;
 }
 
 function startGroupEdit(groupIndex) {
@@ -1594,6 +1735,18 @@ function bindManagementEvents(adminSec) {
         renderEditImageOrderUI(gIdx);
       }
       return;
+    }
+
+    const stockBrandBtn = e.target.closest(".admin-stock-brand-btn");
+    if (stockBrandBtn) {
+      adminStockBrandFilter = stockBrandBtn.dataset.stockBrand || "ALL";
+      adminStockSubtypeFilter = "ALL";
+      return renderAdminStockList();
+    }
+    const stockSubtypeBtn = e.target.closest(".admin-stock-subtype-btn");
+    if (stockSubtypeBtn) {
+      adminStockSubtypeFilter = stockSubtypeBtn.dataset.stockSubtype || "ALL";
+      return renderAdminStockList();
     }
 
     const toggleBestBtn = e.target.closest(".toggle-bestseller-btn");
