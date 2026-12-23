@@ -88,6 +88,9 @@
 <script>
 (function() {
   var isResetting = false;
+  var resetTimer = null;
+  var homeRequestSeq = 0;
+  var lastHomeExecutedAt = 0;
 
   function resetHeroTrackToFirstSlide() {
     var track = document.getElementById("heroTrack");
@@ -104,28 +107,44 @@
     track.style.webkitTransition = "";
   }
 
+  function showHomeSectionFallback() {
+    var shopSec = document.getElementById("shop");
+    if (!shopSec) return;
+    var activeSections = document.querySelectorAll("section.active");
+    for (var i = 0; i < activeSections.length; i++) {
+      activeSections[i].classList.remove("active");
+    }
+    shopSec.classList.remove("brand-view");
+    shopSec.classList.add("active");
+  }
+
   function goToFirstHeroScreen(e) {
     if (e) {
       e.preventDefault();
       e.stopImmediatePropagation();
     }
-    if (isResetting) return;
+
+    var now = Date.now();
+    // 1초 내 중복/연쇄 호출 방지
+    if (isResetting || (now - lastHomeExecutedAt < 350)) return;
+
     isResetting = true;
+    lastHomeExecutedAt = now;
+    var currentSeq = ++homeRequestSeq;
+
+    if (resetTimer) {
+      clearTimeout(resetTimer);
+      resetTimer = null;
+    }
 
     if (typeof window.goHome === "function") {
       try {
         window.goHome();
-      } catch (err) {}
-    } else {
-      var shopSec = document.getElementById("shop");
-      if (shopSec) {
-        var activeSections = document.querySelectorAll("section.active");
-        for (var i = 0; i < activeSections.length; i++) {
-          activeSections[i].classList.remove("active");
-        }
-        shopSec.classList.remove("brand-view");
-        shopSec.classList.add("active");
+      } catch (err) {
+        showHomeSectionFallback();
       }
+    } else {
+      showHomeSectionFallback();
     }
 
     if (window.scrollY > 0) {
@@ -134,19 +153,40 @@
 
     resetHeroTrackToFirstSlide();
 
-    setTimeout(function() {
+    resetTimer = setTimeout(function() {
+      if (currentSeq !== homeRequestSeq) return;
       isResetting = false;
-    }, 150);
+      resetTimer = null;
+    }, 350);
   }
 
   window.resetHeroTrackToFirstSlide = resetHeroTrackToFirstSlide;
 
+  // 외부(app.js 등)에서 window.goHome이 뒤늦게 중복 호출되는 경우 방어
+  function wrapGlobalGoHome() {
+    if (typeof window.goHome !== "function" || window.goHome.__vcWrapped) return;
+    var originalGoHome = window.goHome;
+    var wrappedGoHome = function() {
+      var now = Date.now();
+      if (now - lastHomeExecutedAt < 350) {
+        return;
+      }
+      lastHomeExecutedAt = now;
+      return originalGoHome.apply(this, arguments);
+    };
+    wrappedGoHome.__vcWrapped = true;
+    window.goHome = wrappedGoHome;
+  }
+
   document.addEventListener("DOMContentLoaded", function() {
+    wrapGlobalGoHome();
     var brandBtn = document.getElementById("brandHomeBtn");
     if (!brandBtn) return;
     brandBtn.style.cursor = "pointer";
     brandBtn.addEventListener("click", goToFirstHeroScreen, { capture: true });
   });
+
+  window.addEventListener("load", wrapGlobalGoHome);
 })();
 </script>
   <div class="container">
