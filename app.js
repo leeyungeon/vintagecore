@@ -204,6 +204,7 @@ window.goHome = async function () {
   shopSec?.classList.remove("brand-view");
   if (heading) heading.textContent = "전체 상품";
 
+  window.resetHeroSlider?.();
   await window.showSection("shop", { forceBrandView: false, skipLoad: true });
   window.resetHeroSlider?.();
   await fetchPromoBannersFromSupabase();
@@ -522,9 +523,15 @@ window.stepPdpQty = stepPdpQty;
   startAutoSlide();
 
   window.resetHeroSlider = function () {
-    currentIndex = 1;
+    stopAutoSlide();
     isTransitioning = false;
-    setTranslate(currentIndex, false);
+    currentIndex = 1;
+    track.classList.add("no-transition");
+    track.style.transform = "translate3d(-100%, 0, 0)";
+    void track.offsetWidth;
+    requestAnimationFrame(() => {
+      track.classList.remove("no-transition");
+    });
     startAutoSlide();
   };
 })();
