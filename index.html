@@ -396,6 +396,122 @@
     .hero-prev { left: 1.8rem; }
     .hero-next { right: 1.8rem; }
 
+
+    /* Promo Banner Section (Below Best Sellers) */
+    .promo-banner-section {
+      max-width: 1380px;
+      margin: 0 auto 4rem;
+      padding: 0 2rem;
+    }
+    #shop.brand-view .promo-banner-section {
+      display: none;
+    }
+    .promo-banner-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 150px;
+      padding: 2rem 2.6rem;
+      background-color: #0b0b0b;
+      color: #ffffff;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .promo-banner-card.no-link {
+      cursor: default;
+    }
+    .promo-banner-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: right center;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .promo-banner-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .promo-banner-content {
+      position: relative;
+      z-index: 2;
+      max-width: 68%;
+      text-align: left;
+    }
+    .promo-banner-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.45rem;
+    }
+    .promo-banner-subtitle {
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.45;
+      opacity: 0.88;
+    }
+    .admin-banner-list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #d4d4d4;
+      background: #ffffff;
+      margin-bottom: 0.5rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .admin-banner-list-item.active {
+      border: 2px solid #000000;
+      background: #f5f5f5;
+    }
+    .admin-banner-list-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+    .admin-banner-list-title {
+      font-weight: 800;
+      color: #000000;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .admin-banner-list-sub {
+      font-size: 0.7rem;
+      color: #555555;
+    }
+    @media (max-width: 720px) {
+      .promo-banner-section {
+        padding: 0 1rem;
+        margin-bottom: 2.8rem;
+      }
+      .promo-banner-card {
+        min-height: 118px;
+        padding: 1.35rem 1.4rem;
+        border-radius: 10px;
+      }
+      .promo-banner-content {
+        max-width: 82%;
+      }
+      .promo-banner-title {
+        font-size: 1.15rem;
+      }
+      .promo-banner-subtitle {
+        font-size: 0.8rem;
+      }
+    }
+
     /* Best Sellers Section */
     .bestseller-section {
       max-width: 1380px;
@@ -1347,6 +1463,51 @@
     }
 
 /* Admin Panels, Orders & Stock */
+
+    /* Admin Category Tabs */
+    .admin-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    .admin-tab-btn {
+      background: #ffffff;
+      color: #333333;
+      border: 1px solid #d4d4d4;
+      padding: 0.55rem 1.05rem;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .admin-tab-btn:hover {
+      border-color: #000000;
+      color: #000000;
+    }
+    .admin-tab-btn.active {
+      background: #000000;
+      color: #ffffff;
+      border-color: #000000;
+    }
+    .admin-tab-pane {
+      display: none;
+    }
+    .admin-tab-pane.active {
+      display: block;
+    }
+    @media (max-width: 720px) {
+      .admin-tab-btn {
+        flex: 1 1 calc(50% - 0.45rem);
+        text-align: center;
+        padding: 0.5rem 0.6rem;
+        font-size: 0.72rem;
+      }
+    }
+
     .admin-panel-box {
       border: 1px solid #000000;
       background: #fafafa;
@@ -2505,6 +2666,9 @@
         <div class="product-grid" id="bestsellerList"></div>
       </div>
 
+      <!-- 프로모 배너 동적 렌더 컨테이너 (여러 개 추가 가능) -->
+      <div id="promoBannersDynamicContainer"></div>
+
       <div class="collection-header">
         <div class="collection-title" id="shopSectionHeading">전체상품</div>
         <div class="collection-toolbar">
@@ -2828,6 +2992,345 @@
       try {
         localStorage.setItem('vc_custom_brands', JSON.stringify(Array.from(new Set(list))));
       } catch (e) {}
+    }
+
+
+    const DEFAULT_PROMO_BANNER_ITEM = {
+      id: 'banner-1',
+      enabled: true,
+      title: 'VINTAGECORE 엄격한 검수',
+      subtitle: '엄격한 가이드 바로 확인',
+      titleColor: '#ffffff',
+      subtitleColor: '#cccccc',
+      bgColor: '#0b0b0b',
+      titleSize: 26,
+      subtitleSize: 15,
+      img: '',
+      link: '',
+      position: 'after-bestseller',
+      textAlign: 'left',
+      imgPosition: 'right center'
+    };
+
+    const DEFAULT_PROMO_BANNER = { ...DEFAULT_PROMO_BANNER_ITEM };
+
+    let activeEditingBannerId = 'banner-1';
+
+    function normalizeBannerItem(item, index = 0) {
+      const base = { ...DEFAULT_PROMO_BANNER_ITEM, ...(item && typeof item === 'object' ? item : {}) };
+      base.id = String(base.id || `banner-${index + 1}`);
+      base.enabled = base.enabled !== false;
+      base.titleSize = Math.max(12, Math.min(64, Number(base.titleSize || 26)));
+      base.subtitleSize = Math.max(10, Math.min(36, Number(base.subtitleSize || 15)));
+      base.position = base.position || 'after-bestseller';
+      base.textAlign = base.textAlign || 'left';
+      base.imgPosition = base.imgPosition || 'right center';
+      return base;
+    }
+
+    function loadPromoBannersList() {
+      try {
+        const raw = localStorage.getItem('vc_promo_banners');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map((b, i) => normalizeBannerItem(b, i));
+          }
+        }
+        const singleRaw = localStorage.getItem('vc_promo_banner');
+        if (singleRaw) {
+          const singleParsed = JSON.parse(singleRaw);
+          if (singleParsed && typeof singleParsed === 'object') {
+            return [normalizeBannerItem(singleParsed, 0)];
+          }
+        }
+        const seed = window.__VC_PERSISTED_BANNER__;
+        if (Array.isArray(seed) && seed.length > 0) {
+          return seed.map((b, i) => normalizeBannerItem(b, i));
+        }
+        if (seed && typeof seed === 'object') {
+          return [normalizeBannerItem(seed, 0)];
+        }
+      } catch (e) {}
+      return [normalizeBannerItem(DEFAULT_PROMO_BANNER_ITEM, 0)];
+    }
+
+    function savePromoBannersList(list) {
+      const normalized = (Array.isArray(list) && list.length > 0 ? list : [DEFAULT_PROMO_BANNER_ITEM])
+        .map((b, i) => normalizeBannerItem(b, i));
+      try {
+        localStorage.setItem('vc_promo_banners', JSON.stringify(normalized));
+        localStorage.setItem('vc_promo_banner', JSON.stringify(normalized[0]));
+      } catch (e) {}
+      return normalized;
+    }
+
+    function loadPromoBannerConfig() {
+      const list = loadPromoBannersList();
+      return list.find(b => b.id === activeEditingBannerId) || list[0];
+    }
+
+    function savePromoBannerConfig(cfg) {
+      const list = loadPromoBannersList();
+      const target = normalizeBannerItem(cfg, list.length);
+      const idx = list.findIndex(b => b.id === target.id);
+      if (idx >= 0) {
+        list[idx] = target;
+      } else {
+        list.push(target);
+      }
+      activeEditingBannerId = target.id;
+      return savePromoBannersList(list);
+    }
+
+    function hexToRgba(hex, alpha = 1) {
+      const clean = String(hex || '#0b0b0b').replace('#', '').trim();
+      if (clean.length === 6) {
+        const r = parseInt(clean.slice(0, 2), 16) || 0;
+        const g = parseInt(clean.slice(2, 4), 16) || 0;
+        const b = parseInt(clean.slice(4, 6), 16) || 0;
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+      return `rgba(11, 11, 11, ${alpha})`;
+    }
+
+    function ensurePositionSectionContainer(posKey, afterEl) {
+      const shopSec = document.getElementById('shop');
+      if (!shopSec || !afterEl) return null;
+      const secId = `promoBannerSec_${posKey.replace(/[^a-zA-Z0-9_-]/g, '_')}`;
+      let sec = document.getElementById(secId);
+      if (!sec) {
+        sec = document.createElement('div');
+        sec.id = secId;
+        sec.className = 'promo-banner-section';
+      }
+      if (afterEl.nextSibling !== sec) {
+        afterEl.after(sec);
+      }
+      return sec;
+    }
+
+    function renderPromoBanner() {
+      const list = loadPromoBannersList().filter(b => b.enabled !== false);
+      const shopSec = document.getElementById('shop');
+      const heroSlider = shopSec ? shopSec.querySelector('.hero-slider') : null;
+      const bestsellerSec = document.getElementById('bestsellerSection');
+      const productList = document.getElementById('productList');
+
+      document.querySelectorAll('.promo-banner-section').forEach(el => {
+        el.innerHTML = '';
+        el.style.display = 'none';
+      });
+
+      const posMap = {
+        'after-hero': ensurePositionSectionContainer('after-hero', heroSlider),
+        'after-bestseller': ensurePositionSectionContainer('after-bestseller', bestsellerSec),
+        'after-products': ensurePositionSectionContainer('after-products', productList)
+      };
+
+      list.forEach((cfg) => {
+        const targetContainer = posMap[cfg.position] || posMap['after-bestseller'] || document.getElementById('promoBannersDynamicContainer');
+        if (!targetContainer) return;
+        targetContainer.style.display = '';
+
+        const align = cfg.textAlign || 'left';
+        let justify = 'flex-start';
+        let contentStyle = 'text-align:left; margin:0 auto 0 0;';
+        if (align === 'center') {
+          justify = 'center';
+          contentStyle = 'text-align:center; margin:0 auto;';
+        } else if (align === 'right') {
+          justify = 'flex-end';
+          contentStyle = 'text-align:right; margin:0 0 0 auto;';
+        }
+
+        const safeImg = sanitizeUrl(cfg.img) || (String(cfg.img || '').startsWith('data:image/') ? String(cfg.img) : '');
+        const bgHex = cfg.bgColor || '#0b0b0b';
+        let overlayBg = 'none';
+        if (safeImg) {
+          if (align === 'right') {
+            overlayBg = `linear-gradient(270deg, ${hexToRgba(bgHex, 1)} 0%, ${hexToRgba(bgHex, 0.96)} 46%, ${hexToRgba(bgHex, 0.45)} 74%, ${hexToRgba(bgHex, 0.08)} 100%)`;
+          } else if (align === 'center') {
+            overlayBg = hexToRgba(bgHex, 0.62);
+          } else {
+            overlayBg = `linear-gradient(90deg, ${hexToRgba(bgHex, 1)} 0%, ${hexToRgba(bgHex, 0.96)} 46%, ${hexToRgba(bgHex, 0.45)} 74%, ${hexToRgba(bgHex, 0.08)} 100%)`;
+          }
+        }
+
+        const safeLink = sanitizeUrl(cfg.link);
+        const linkAttrs = safeLink
+          ? `href="${escapeHtml(safeLink)}"${/^https?:\/\//i.test(safeLink) ? ' target="_blank" rel="noopener noreferrer"' : ''}`
+          : `href="javascript:void(0);"`;
+
+        const cardHtml = `
+          <a class="promo-banner-card ${safeLink ? '' : 'no-link'}" ${linkAttrs} style="background-color:${escapeHtml(bgHex)}; justify-content:${justify}; margin-bottom:1rem;">
+            ${safeImg ? `<img class="promo-banner-bg-img" src="${escapeHtml(safeImg)}" alt="${escapeHtml(cfg.title || '프로모 배너')}" style="object-position:${escapeHtml(cfg.imgPosition || 'right center')};" decoding="async">` : ''}
+            <div class="promo-banner-overlay" style="background:${escapeHtml(overlayBg)};"></div>
+            <div class="promo-banner-content" style="${contentStyle}">
+              <div class="promo-banner-title" style="color:${escapeHtml(cfg.titleColor || '#ffffff')}; font-size:${cfg.titleSize}px;">${escapeHtml(cfg.title || '')}</div>
+              <div class="promo-banner-subtitle" style="color:${escapeHtml(cfg.subtitleColor || '#cccccc')}; font-size:${cfg.subtitleSize}px;">${escapeHtml(cfg.subtitle || '')}</div>
+            </div>
+          </a>
+        `;
+        targetContainer.insertAdjacentHTML('beforeend', cardHtml);
+      });
+    }
+
+    function renderAdminBannerList() {
+      const listEl = document.getElementById('adminBannerList');
+      if (!listEl) return;
+      const banners = loadPromoBannersList();
+      if (!banners.some(b => b.id === activeEditingBannerId)) {
+        activeEditingBannerId = banners[0]?.id || 'banner-1';
+      }
+      const posLabelMap = {
+        'after-hero': '히어로 아래',
+        'after-bestseller': '베스트셀러 아래',
+        'after-products': '전체상품 아래'
+      };
+      listEl.innerHTML = banners.map((b, idx) => {
+        const isActive = b.id === activeEditingBannerId;
+        const posText = posLabelMap[b.position] || b.position;
+        return `
+          <div class="admin-banner-list-item ${isActive ? 'active' : ''}" data-banner-select-id="${escapeHtml(b.id)}">
+            <div class="admin-banner-list-meta">
+              <span class="admin-banner-list-title">#${idx + 1} ${escapeHtml(b.title || '(제목 없음)')} ${b.enabled === false ? '[숨김]' : '[노출]'}</span>
+              <span class="admin-banner-list-sub">${escapeHtml(posText)} · ${escapeHtml(b.textAlign || 'left')} · ${escapeHtml(b.subtitle || '')}</span>
+            </div>
+            <div class="admin-action-row">
+              <button type="button" class="btn btn-outline btn-sm move-banner-btn" data-banner-id="${escapeHtml(b.id)}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
+              <button type="button" class="btn btn-outline btn-sm move-banner-btn" data-banner-id="${escapeHtml(b.id)}" data-dir="1" ${idx === banners.length - 1 ? 'disabled' : ''}>↓</button>
+              <button type="button" class="btn btn-danger btn-sm delete-banner-btn" data-banner-id="${escapeHtml(b.id)}" ${banners.length <= 1 ? 'disabled' : ''}>삭제</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function populateAdminBannerForm() {
+      renderAdminBannerList();
+      const cfg = loadPromoBannerConfig();
+      const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+      const enabledEl = document.getElementById('adminBannerEnabled');
+      if (enabledEl) enabledEl.checked = cfg.enabled !== false;
+      setVal('adminBannerTitle', cfg.title || '');
+      setVal('adminBannerSubtitle', cfg.subtitle || '');
+      setVal('adminBannerTitleColor', cfg.titleColor || '#ffffff');
+      setVal('adminBannerSubtitleColor', cfg.subtitleColor || '#cccccc');
+      setVal('adminBannerBgColor', cfg.bgColor || '#0b0b0b');
+      setVal('adminBannerTitleSize', cfg.titleSize || 26);
+      setVal('adminBannerSubtitleSize', cfg.subtitleSize || 15);
+      setVal('adminBannerImgPath', cfg.img || '');
+      setVal('adminBannerLink', cfg.link || '');
+      setVal('adminBannerPosition', cfg.position || 'after-bestseller');
+      setVal('adminBannerTextAlign', cfg.textAlign || 'left');
+      setVal('adminBannerImgPos', cfg.imgPosition || 'right center');
+
+      const preview = document.getElementById('adminBannerImgPreview');
+      if (preview) {
+        const sUrl = sanitizeUrl(cfg.img) || (String(cfg.img || '').startsWith('data:image/') ? String(cfg.img) : '');
+        preview.innerHTML = sUrl ? `<img src="${escapeHtml(sUrl)}" alt="배너 미리보기" style="width:100%; height:100%; object-fit:cover;">` : '미리보기';
+      }
+    }
+
+    function addNewAdminBanner() {
+      const list = loadPromoBannersList();
+      const newId = `banner-${Date.now()}`;
+      const created = normalizeBannerItem({
+        ...DEFAULT_PROMO_BANNER_ITEM,
+        id: newId,
+        title: `새 프로모 배너 ${list.length + 1}`,
+        subtitle: '추가 배너 안내 문구를 입력하세요',
+        position: 'after-bestseller'
+      }, list.length);
+      list.push(created);
+      savePromoBannersList(list);
+      activeEditingBannerId = newId;
+      populateAdminBannerForm();
+      renderPromoBanner();
+      const statusEl = document.getElementById('adminBannerStatusMsg');
+      if (statusEl) statusEl.innerText = `새 배너(#${list.length})가 추가되었습니다. 내용을 수정한 뒤 저장하세요.`;
+    }
+
+    function deleteAdminBanner(bannerId) {
+      let list = loadPromoBannersList();
+      if (list.length <= 1) {
+        return alert('최소 1개의 배너는 유지되어야 합니다. 숨기려면 "메인 화면에 배너 표시" 체크를 해제하세요.');
+      }
+      if (!confirm('선택한 배너를 삭제하시겠습니까?')) return;
+      list = list.filter(b => b.id !== bannerId);
+      savePromoBannersList(list);
+      if (activeEditingBannerId === bannerId) {
+        activeEditingBannerId = list[0]?.id || 'banner-1';
+      }
+      populateAdminBannerForm();
+      renderPromoBanner();
+      const statusEl = document.getElementById('adminBannerStatusMsg');
+      if (statusEl) statusEl.innerText = '배너가 삭제되었습니다.';
+    }
+
+    function moveAdminBanner(bannerId, dir) {
+      const list = loadPromoBannersList();
+      const idx = list.findIndex(b => b.id === bannerId);
+      const targetIdx = idx + Number(dir || 0);
+      if (idx < 0 || targetIdx < 0 || targetIdx >= list.length) return;
+      const temp = list[idx];
+      list[idx] = list[targetIdx];
+      list[targetIdx] = temp;
+      savePromoBannersList(list);
+      populateAdminBannerForm();
+      renderPromoBanner();
+    }
+
+    function saveAdminBannerFromForm() {
+      const cfg = {
+        id: activeEditingBannerId || 'banner-1',
+        enabled: Boolean(document.getElementById('adminBannerEnabled')?.checked),
+        title: (document.getElementById('adminBannerTitle')?.value || '').trim(),
+        subtitle: (document.getElementById('adminBannerSubtitle')?.value || '').trim(),
+        titleColor: document.getElementById('adminBannerTitleColor')?.value || '#ffffff',
+        subtitleColor: document.getElementById('adminBannerSubtitleColor')?.value || '#cccccc',
+        bgColor: document.getElementById('adminBannerBgColor')?.value || '#0b0b0b',
+        titleSize: Number(document.getElementById('adminBannerTitleSize')?.value || 26),
+        subtitleSize: Number(document.getElementById('adminBannerSubtitleSize')?.value || 15),
+        img: (document.getElementById('adminBannerImgPath')?.value || '').trim(),
+        link: (document.getElementById('adminBannerLink')?.value || '').trim(),
+        position: document.getElementById('adminBannerPosition')?.value || 'after-bestseller',
+        textAlign: document.getElementById('adminBannerTextAlign')?.value || 'left',
+        imgPosition: document.getElementById('adminBannerImgPos')?.value || 'right center'
+      };
+      savePromoBannerConfig(cfg);
+      renderAdminBannerList();
+      renderPromoBanner();
+      const statusEl = document.getElementById('adminBannerStatusMsg');
+      if (statusEl) statusEl.innerText = '배너 설정이 저장되어 메인 화면에 즉시 반영되었습니다.';
+      alert('배너 설정이 저장되었습니다.');
+    }
+
+    function resetAdminBannerToDefault() {
+      if (!confirm('현재 선택된 배너를 기본값으로 초기화하시겠습니까?')) return;
+      savePromoBannerConfig({ ...DEFAULT_PROMO_BANNER_ITEM, id: activeEditingBannerId || 'banner-1' });
+      populateAdminBannerForm();
+      renderPromoBanner();
+      const statusEl = document.getElementById('adminBannerStatusMsg');
+      if (statusEl) statusEl.innerText = '배너 설정이 기본값으로 초기화되었습니다.';
+    }
+
+    function handleAdminBannerFileChange(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = String(e.target?.result || '');
+        const pathInput = document.getElementById('adminBannerImgPath');
+        if (pathInput) pathInput.value = dataUrl;
+        const preview = document.getElementById('adminBannerImgPreview');
+        if (preview) {
+          preview.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="배너 미리보기" style="width:100%; height:100%; object-fit:cover;">`;
+        }
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
     }
 
     function loadBestSellerKeys() {
@@ -3323,6 +3826,7 @@
       if (triggerBtn) triggerBtn.setAttribute('aria-expanded', 'false');
 
       window.renderProducts();
+    renderPromoBanner();
     };
 
     (function initStickyHoverDrawer() {
@@ -6085,137 +6589,261 @@
 
     const ADMIN_PANEL_MARKUP = `
       <h2>어드민 관리 (등록된 관리자 전용)</h2>
-      <p id="adminInfo" style="margin-bottom:1rem; color:#555;"></p>
-      <button id="refreshAdminBtn" type="button" class="btn btn-outline btn-sm" style="margin-bottom:1rem;">전체 새로고침</button>
-
-      <div class="admin-panel-box" id="adminBrandManager">
-        <h3 class="sub-heading" style="margin-top:0;">브랜드 및 카테고리 항목 추가 / index.html 자동 반영</h3>
-        <div class="admin-grid-2">
-          <div class="form-group">
-            <label for="adminNewBrandInput">새 브랜드 이름</label>
-            <input type="text" id="adminNewBrandInput" placeholder="예: BALENCIAGA 또는 RICK OWENS">
-          </div>
-          <div class="form-group">
-            <label for="adminNewCategoryInput">새 상품 유형 (CATEGORY, 선택)</label>
-            <input type="text" id="adminNewCategoryInput" placeholder="예: JACKETS, PANTS 또는 비워두기">
-          </div>
-        </div>
-        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
-          <button type="button" id="addBrandAndSyncIndexBtn" class="btn btn-sm">브랜드/유형 추가 및 index.html 자동 반영</button>
-          <button type="button" id="downloadUpdatedIndexBtn" class="btn btn-outline btn-sm">수정된 index.html 다운로드</button>
-        </div>
-        <div style="font-size:0.72rem; font-weight:700; color:#444; margin-bottom:0.25rem;">등록된 브랜드 (× 클릭 시 삭제)</div>
-        <div id="adminBrandListBadges" style="margin-bottom:0.65rem; display:flex; flex-wrap:wrap; gap:0.35rem;"></div>
-        <div style="font-size:0.72rem; font-weight:700; color:#444; margin-bottom:0.25rem;">등록된 카테고리/유형 (× 클릭 시 삭제)</div>
-        <div id="adminSubtypeListBadges" style="margin-bottom:0.5rem; display:flex; flex-wrap:wrap; gap:0.35rem;"></div>
-        <p id="indexSyncStatusMsg" style="font-size:0.75rem; color:#555555;"></p>
-        <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid #e5e5e5;">
-          <h4 style="font-size:0.78rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.45rem;">보안 응답 헤더 (vercel.json)</h4>
-          <p style="font-size:0.74rem; color:#555555; margin-bottom:0.55rem;">CSP·클릭재킹·MIME 스니핑·Referrer 정책을 HTTP 응답 헤더로 적용하려면 저장소 루트에 <code>vercel.json</code>을 추가하세요.</p>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" id="downloadVercelJsonBtn" class="btn btn-outline btn-sm">vercel.json 다운로드</button>
-            <button type="button" id="pushVercelJsonGithubBtn" class="btn btn-sm">GitHub에 vercel.json 커밋</button>
-          </div>
-          <p id="vercelJsonStatusMsg" style="font-size:0.74rem; color:#555555; margin-top:0.45rem;"></p>
-        </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+        <p id="adminInfo" style="color:#555; font-size:0.82rem; margin:0;"></p>
+        <button id="refreshAdminBtn" type="button" class="btn btn-outline btn-sm">전체 새로고침</button>
       </div>
 
-      <div class="admin-panel-box" id="adminProductCreator">
-        <h3 class="sub-heading" style="margin-top:0;">상품 및 사이즈 등록 / 이미지 자동 적용</h3>
-        <div class="admin-grid-2">
-          <div class="form-group">
-            <label for="adminProdBrand">브랜드</label>
-            <select id="adminProdBrand">
-              <option value="STONE ISLAND">STONE ISLAND</option>
-              <option value="BAPE" selected>BAPE</option>
-              <option value="POLO RALPH LAUREN">POLO RALPH LAUREN</option>
-              <option value="CHROME HEARTS">CHROME HEARTS</option>
-              <option value="C.P COMPANY">C.P COMPANY</option>
-              <option value="SUPREME">SUPREME</option>
-              <option value="THOM BROWNE">THOM BROWNE</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="adminProdPrice">가격 (원)</label>
-            <input type="number" id="adminProdPrice" min="0" step="1000" placeholder="150000">
-          </div>
-        </div>
-        <div class="form-group">
-          <label for="adminProdName">상품명</label>
-          <input type="text" id="adminProdName" placeholder="예: BAPE ABC Camo Reversible Shark Full Zip Hoodie Green">
-        </div>
-        <div class="admin-grid-2">
-          <div class="form-group">
-            <label for="adminProdCategory">상품 유형 (CATEGORY)</label>
-            <select id="adminProdCategory">
-              <option value="ACCESSORIES">ACCESSORIES</option>
-              <option value="HOODIES" selected>HOODIES</option>
-              <option value="T-SHIRTS">T-SHIRTS</option>
-              <option value="LONGSLEEVES">LONGSLEEVES</option>
-              <option value="SHORTS">SHORTS</option>
-              <option value="SOCKS">SOCKS</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="adminProdSizes">사이즈 목록 (쉼표로 구분, 예: S, M, L, XL)</label>
-            <input type="text" id="adminProdSizes" value="S, M, L, XL">
-          </div>
-        </div>
-        <div class="admin-grid-2">
-          <div class="form-group">
-            <label for="adminProdImageFile">이미지 파일 선택 (여러 장 가능)</label>
-            <input type="file" id="adminProdImageFile" accept="image/*" multiple>
-            <div class="admin-img-preview" id="adminImgPreview" style="width:auto; min-width:72px; height:auto; min-height:72px; flex-wrap:wrap; gap:0.35rem; padding:0.35rem;">미리보기</div>
-          </div>
-          <div class="form-group">
-            <label for="adminProdImagePath">이미지 경로 (쉼표 , 로 여러 장 구분)</label>
-            <input type="text" id="adminProdImagePath" placeholder="예: brands/bape/img1.jpg, brands/bape/img2.jpg">
-          </div>
-        </div>
-        <button type="button" id="addAdminProductBtn" class="btn">상품 및 사이즈별 항목 추가</button>
+      <div class="admin-tabs-bar" role="tablist" aria-label="어드민 관리 카테고리">
+        <button type="button" class="admin-tab-btn active" data-admin-tab="banner" role="tab" aria-selected="true">배너 관리</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="catalog" role="tab" aria-selected="false">브랜드 / 카테고리</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="productAdd" role="tab" aria-selected="false">상품 등록 / GitHub</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="stock" role="tab" aria-selected="false">재고 / 품절 관리</button>
+        <button type="button" class="admin-tab-btn" data-admin-tab="orders" role="tab" aria-selected="false">주문 관리</button>
+      </div>
 
-        <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid #e5e5e5;">
-          <h4 style="font-size:0.8rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.65rem;">GitHub 저장소 바로 반영 (brands/&lt;brand&gt;/products.js &amp; 이미지)</h4>
+      <!-- 탭 1: 배너 관리 -->
+      <div class="admin-tab-pane active" data-admin-pane="banner">
+        <div class="admin-panel-box" id="adminBannerManager">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem;">
+            <h3 class="sub-heading" style="margin:0; border:none; padding:0;">프로모 배너 관리 (여러 개 추가 가능)</h3>
+            <button type="button" id="addAdminBannerBtn" class="btn btn-sm">+ 새 배너 추가</button>
+          </div>
+          <div id="adminBannerList" style="margin-bottom:1rem;"></div>
+          <div class="form-group" style="margin-bottom:0.85rem;">
+            <label style="display:flex; align-items:center; gap:0.5rem; text-transform:none; cursor:pointer;">
+              <input type="checkbox" id="adminBannerEnabled" checked style="width:auto; accent-color:#000000;">
+              <span>메인 화면에 배너 표시</span>
+            </label>
+          </div>
           <div class="admin-grid-2">
             <div class="form-group">
-              <label for="ghOwner">GitHub Owner (유저/조직)</label>
-              <input type="text" id="ghOwner" value="leeyungeon" placeholder="예: leeyungeon">
+              <label for="adminBannerTitle">메인 글씨 (제목)</label>
+              <input type="text" id="adminBannerTitle" placeholder="예: VINTAGECORE 엄격한 검수">
             </div>
             <div class="form-group">
-              <label for="ghRepo">GitHub Repository</label>
-              <input type="text" id="ghRepo" value="vintagecore" placeholder="예: vintagecore">
+              <label for="adminBannerSubtitle">서브 글씨 (부제목)</label>
+              <input type="text" id="adminBannerSubtitle" placeholder="예: 엄격한 가이드 바로 확인">
             </div>
           </div>
           <div class="admin-grid-2">
             <div class="form-group">
-              <label for="ghBranch">Branch</label>
-              <input type="text" id="ghBranch" value="main" placeholder="main">
+              <label for="adminBannerTitleSize">제목 글자 크기 (px)</label>
+              <input type="number" id="adminBannerTitleSize" min="12" max="64" value="26">
             </div>
             <div class="form-group">
-              <label for="ghToken">GitHub Personal Access Token (Contents RW)</label>
-              <input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_... 또는 ghp_... (브라우저에만 임시 저장)">
+              <label for="adminBannerSubtitleSize">부제목 글자 크기 (px)</label>
+              <input type="number" id="adminBannerSubtitleSize" min="10" max="36" value="15">
             </div>
           </div>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
-            <button type="button" id="pushBrandJsGithubBtn" class="btn btn-sm">GitHub에 products.js 커밋</button>
-            <button type="button" id="pushImageGithubBtn" class="btn btn-outline btn-sm">선택 이미지 GitHub 업로드</button>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="adminBannerTitleColor">제목 글자 색상</label>
+              <input type="color" id="adminBannerTitleColor" value="#ffffff" style="height:40px; padding:0.2rem;">
+            </div>
+            <div class="form-group">
+              <label for="adminBannerSubtitleColor">부제목 글자 색상</label>
+              <input type="color" id="adminBannerSubtitleColor" value="#cccccc" style="height:40px; padding:0.2rem;">
+            </div>
           </div>
-          <p id="ghStatusMsg" style="font-size:0.75rem; color:#555555; margin-bottom:0.75rem;"></p>
-
-          <label for="adminBrandJsOutput" style="display:block; font-size:0.74rem; font-weight:700; text-transform:uppercase; margin-bottom:0.35rem;">브랜드 products.js 출력 (복사/다운로드)</label>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="adminBannerBgColor">배너 배경 색상</label>
+              <input type="color" id="adminBannerBgColor" value="#0b0b0b" style="height:40px; padding:0.2rem;">
+            </div>
+            <div class="form-group">
+              <label for="adminBannerLink">클릭 시 이동 링크 (선택)</label>
+              <input type="text" id="adminBannerLink" placeholder="예: https://... 또는 비워두기">
+            </div>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="adminBannerPosition">배너 노출 위치 (페이지 내)</label>
+              <select id="adminBannerPosition">
+                <option value="after-hero">히어로 슬라이더 바로 아래</option>
+                <option value="after-bestseller" selected>베스트셀러 아래 (기본)</option>
+                <option value="after-products">전체상품 아래</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adminBannerTextAlign">배너 텍스트 정렬 위치</label>
+              <select id="adminBannerTextAlign">
+                <option value="left" selected>왼쪽 정렬</option>
+                <option value="center">가운데 정렬</option>
+                <option value="right">오른쪽 정렬</option>
+              </select>
+            </div>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="adminBannerImgPos">배경 이미지 초점 위치</label>
+              <select id="adminBannerImgPos">
+                <option value="left center">왼쪽 중앙</option>
+                <option value="center center">정중앙</option>
+                <option value="right center" selected>오른쪽 중앙 (기본)</option>
+              </select>
+            </div>
+            <div class="form-group"></div>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="adminBannerImgFile">배너 이미지 파일 업로드</label>
+              <input type="file" id="adminBannerImgFile" accept="image/*">
+              <div class="admin-img-preview" id="adminBannerImgPreview" style="width:160px; height:64px; margin-top:0.45rem;">미리보기</div>
+            </div>
+            <div class="form-group">
+              <label for="adminBannerImgPath">배너 이미지 경로 또는 URL</label>
+              <input type="text" id="adminBannerImgPath" placeholder="예: banner-promo.jpg 또는 https://...">
+            </div>
+          </div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" id="copyBrandJsBtn" class="btn btn-outline btn-sm">products.js 복사</button>
-            <button type="button" id="downloadBrandJsBtn" class="btn btn-outline btn-sm">products.js 다운로드</button>
+            <button type="button" id="saveAdminBannerBtn" class="btn btn-sm">배너 설정 저장 및 적용</button>
+            <button type="button" id="resetAdminBannerBtn" class="btn btn-outline btn-sm">기본값으로 초기화</button>
           </div>
-          <textarea id="adminBrandJsOutput" class="admin-code-box" readonly></textarea>
+          <p id="adminBannerStatusMsg" style="font-size:0.75rem; color:#555555; margin-top:0.5rem;"></p>
         </div>
       </div>
 
-      <h3 class="sub-heading">상품 및 사이즈별 품절 관리</h3>
-      <div id="adminStockList">불러오는 중...</div>
+      <!-- 탭 2: 브랜드 / 카테고리 관리 -->
+      <div class="admin-tab-pane" data-admin-pane="catalog">
+        <div class="admin-panel-box" id="adminBrandManager">
+          <h3 class="sub-heading" style="margin-top:0;">브랜드 및 카테고리 항목 추가 / index.html 자동 반영</h3>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="adminNewBrandInput">새 브랜드 이름</label>
+              <input type="text" id="adminNewBrandInput" placeholder="예: BALENCIAGA 또는 RICK OWENS">
+            </div>
+            <div class="form-group">
+              <label for="adminNewCategoryInput">새 상품 유형 (CATEGORY, 선택)</label>
+              <input type="text" id="adminNewCategoryInput" placeholder="예: JACKETS, PANTS 또는 비워두기">
+            </div>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.65rem;">
+            <button type="button" id="addBrandAndSyncIndexBtn" class="btn btn-sm">브랜드/유형 추가 및 index.html 자동 반영</button>
+            <button type="button" id="downloadUpdatedIndexBtn" class="btn btn-outline btn-sm">수정된 index.html 다운로드</button>
+          </div>
+          <div style="font-size:0.72rem; font-weight:700; color:#444; margin-bottom:0.25rem;">등록된 브랜드 (× 클릭 시 삭제)</div>
+          <div id="adminBrandListBadges" style="margin-bottom:0.65rem; display:flex; flex-wrap:wrap; gap:0.35rem;"></div>
+          <div style="font-size:0.72rem; font-weight:700; color:#444; margin-bottom:0.25rem;">등록된 카테고리/유형 (× 클릭 시 삭제)</div>
+          <div id="adminSubtypeListBadges" style="margin-bottom:0.5rem; display:flex; flex-wrap:wrap; gap:0.35rem;"></div>
+          <p id="indexSyncStatusMsg" style="font-size:0.75rem; color:#555555;"></p>
+          <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid #e5e5e5;">
+            <h4 style="font-size:0.78rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.45rem;">보안 응답 헤더 (vercel.json)</h4>
+            <p style="font-size:0.74rem; color:#555555; margin-bottom:0.55rem;">CSP·클릭재킹·MIME 스니핑·Referrer 정책을 HTTP 응답 헤더로 적용하려면 저장소 루트에 <code>vercel.json</code>을 추가하세요.</p>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" id="downloadVercelJsonBtn" class="btn btn-outline btn-sm">vercel.json 다운로드</button>
+              <button type="button" id="pushVercelJsonGithubBtn" class="btn btn-sm">GitHub에 vercel.json 커밋</button>
+            </div>
+            <p id="vercelJsonStatusMsg" style="font-size:0.74rem; color:#555555; margin-top:0.45rem;"></p>
+          </div>
+        </div>
+      </div>
 
-      <h3 class="sub-heading">주문 내역 관리</h3>
-      <div id="adminOrdersList">불러오는 중...</div>
+      <!-- 탭 3: 상품 등록 / GitHub 연동 -->
+      <div class="admin-tab-pane" data-admin-pane="productAdd">
+        <div class="admin-panel-box" id="adminProductCreator">
+          <h3 class="sub-heading" style="margin-top:0;">상품 및 사이즈 등록 / 이미지 자동 적용</h3>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="adminProdBrand">브랜드</label>
+              <select id="adminProdBrand">
+                <option value="STONE ISLAND">STONE ISLAND</option>
+                <option value="BAPE" selected>BAPE</option>
+                <option value="POLO RALPH LAUREN">POLO RALPH LAUREN</option>
+                <option value="CHROME HEARTS">CHROME HEARTS</option>
+                <option value="C.P COMPANY">C.P COMPANY</option>
+                <option value="SUPREME">SUPREME</option>
+                <option value="THOM BROWNE">THOM BROWNE</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adminProdPrice">가격 (원)</label>
+              <input type="number" id="adminProdPrice" min="0" step="1000" placeholder="150000">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="adminProdName">상품명</label>
+            <input type="text" id="adminProdName" placeholder="예: BAPE ABC Camo Reversible Shark Full Zip Hoodie Green">
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="adminProdCategory">상품 유형 (CATEGORY)</label>
+              <select id="adminProdCategory">
+                <option value="ACCESSORIES">ACCESSORIES</option>
+                <option value="HOODIES" selected>HOODIES</option>
+                <option value="T-SHIRTS">T-SHIRTS</option>
+                <option value="LONGSLEEVES">LONGSLEEVES</option>
+                <option value="SHORTS">SHORTS</option>
+                <option value="SOCKS">SOCKS</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="adminProdSizes">사이즈 목록 (쉼표로 구분, 예: S, M, L, XL)</label>
+              <input type="text" id="adminProdSizes" value="S, M, L, XL">
+            </div>
+          </div>
+          <div class="admin-grid-2">
+            <div class="form-group">
+              <label for="adminProdImageFile">이미지 파일 선택 (여러 장 가능)</label>
+              <input type="file" id="adminProdImageFile" accept="image/*" multiple>
+              <div class="admin-img-preview" id="adminImgPreview" style="width:auto; min-width:72px; height:auto; min-height:72px; flex-wrap:wrap; gap:0.35rem; padding:0.35rem;">미리보기</div>
+            </div>
+            <div class="form-group">
+              <label for="adminProdImagePath">이미지 경로 (쉼표 , 로 여러 장 구분)</label>
+              <input type="text" id="adminProdImagePath" placeholder="예: brands/bape/img1.jpg, brands/bape/img2.jpg">
+            </div>
+          </div>
+          <button type="button" id="addAdminProductBtn" class="btn">상품 및 사이즈별 항목 추가</button>
+
+          <div style="margin-top:1.25rem; padding-top:1rem; border-top:1px solid #e5e5e5;">
+            <h4 style="font-size:0.8rem; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:0.65rem;">GitHub 저장소 바로 반영 (brands/&lt;brand&gt;/products.js &amp; 이미지)</h4>
+            <div class="admin-grid-2">
+              <div class="form-group">
+                <label for="ghOwner">GitHub Owner (유저/조직)</label>
+                <input type="text" id="ghOwner" value="leeyungeon" placeholder="예: leeyungeon">
+              </div>
+              <div class="form-group">
+                <label for="ghRepo">GitHub Repository</label>
+                <input type="text" id="ghRepo" value="vintagecore" placeholder="예: vintagecore">
+              </div>
+            </div>
+            <div class="admin-grid-2">
+              <div class="form-group">
+                <label for="ghBranch">Branch</label>
+                <input type="text" id="ghBranch" value="main" placeholder="main">
+              </div>
+              <div class="form-group">
+                <label for="ghToken">GitHub Personal Access Token (Contents RW)</label>
+                <input type="password" id="ghToken" autocomplete="off" placeholder="github_pat_... 또는 ghp_... (브라우저에만 임시 저장)">
+              </div>
+            </div>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+              <button type="button" id="pushBrandJsGithubBtn" class="btn btn-sm">GitHub에 products.js 커밋</button>
+              <button type="button" id="pushImageGithubBtn" class="btn btn-outline btn-sm">선택 이미지 GitHub 업로드</button>
+            </div>
+            <p id="ghStatusMsg" style="font-size:0.75rem; color:#555555; margin-bottom:0.75rem;"></p>
+
+            <label for="adminBrandJsOutput" style="display:block; font-size:0.74rem; font-weight:700; text-transform:uppercase; margin-bottom:0.35rem;">브랜드 products.js 출력 (복사/다운로드)</label>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button type="button" id="copyBrandJsBtn" class="btn btn-outline btn-sm">products.js 복사</button>
+              <button type="button" id="downloadBrandJsBtn" class="btn btn-outline btn-sm">products.js 다운로드</button>
+            </div>
+            <textarea id="adminBrandJsOutput" class="admin-code-box" readonly></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 탭 4: 재고 / 품절 관리 -->
+      <div class="admin-tab-pane" data-admin-pane="stock">
+        <h3 class="sub-heading" style="margin-top:0;">상품 및 사이즈별 품절 관리</h3>
+        <div id="adminStockList">불러오는 중...</div>
+      </div>
+
+      <!-- 탭 5: 주문 내역 관리 -->
+      <div class="admin-tab-pane" data-admin-pane="orders">
+        <h3 class="sub-heading" style="margin-top:0;">주문 내역 관리</h3>
+        <div id="adminOrdersList">불러오는 중...</div>
+      </div>
     `;
 
     function teardownAdminPanel() {
@@ -6266,6 +6894,52 @@
       if (dlIndexBtn) dlIndexBtn.addEventListener('click', downloadUpdatedIndexHtml);
       const refreshAdminBtn = document.getElementById('refreshAdminBtn');
       if (refreshAdminBtn) refreshAdminBtn.addEventListener('click', refreshAdminAll);
+
+      const addBannerBtn = document.getElementById('addAdminBannerBtn');
+      if (addBannerBtn) addBannerBtn.addEventListener('click', addNewAdminBanner);
+      const adminBannerListEl = document.getElementById('adminBannerList');
+      if (adminBannerListEl) {
+        adminBannerListEl.addEventListener('click', (e) => {
+          const moveBtn = e.target.closest('.move-banner-btn[data-banner-id]');
+          if (moveBtn) {
+            e.stopPropagation();
+            moveAdminBanner(moveBtn.dataset.bannerId, Number(moveBtn.dataset.dir));
+            return;
+          }
+          const delBtn = e.target.closest('.delete-banner-btn[data-banner-id]');
+          if (delBtn) {
+            e.stopPropagation();
+            deleteAdminBanner(delBtn.dataset.bannerId);
+            return;
+          }
+          const itemEl = e.target.closest('.admin-banner-list-item[data-banner-select-id]');
+          if (itemEl) {
+            activeEditingBannerId = itemEl.dataset.bannerSelectId;
+            populateAdminBannerForm();
+          }
+        });
+      }
+      const saveBannerBtn = document.getElementById('saveAdminBannerBtn');
+      if (saveBannerBtn) saveBannerBtn.addEventListener('click', saveAdminBannerFromForm);
+      const resetBannerBtn = document.getElementById('resetAdminBannerBtn');
+      if (resetBannerBtn) resetBannerBtn.addEventListener('click', resetAdminBannerToDefault);
+      const bannerFileInput = document.getElementById('adminBannerImgFile');
+      if (bannerFileInput) bannerFileInput.addEventListener('change', handleAdminBannerFileChange);
+      populateAdminBannerForm();
+
+      document.querySelectorAll('.admin-tab-btn[data-admin-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tabKey = btn.dataset.adminTab;
+          document.querySelectorAll('.admin-tab-btn[data-admin-tab]').forEach(b => {
+            const active = b.dataset.adminTab === tabKey;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', String(active));
+          });
+          document.querySelectorAll('.admin-tab-pane[data-admin-pane]').forEach(pane => {
+            pane.classList.toggle('active', pane.dataset.adminPane === tabKey);
+          });
+        });
+      });
 
       loadGhConfig();
       renderBrandAndSubtypeControls();
