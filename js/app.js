@@ -183,51 +183,45 @@ window.selectSortOption = function (sortKey, labelText) {
   window.closeCategoryDrawer = () => scheduleClose(0);
 })();
 
-let isGoingHome = false;
+let goHomeGeneration = 0;
 
 window.goHome = async function () {
-  if (isGoingHome) return;
-  isGoingHome = true;
+  const myGen = ++goHomeGeneration;
 
-  try {
-    store.currentBrandFilter = "ALL";
-    store.currentSubtypeFilter = "ALL";
-    store.currentSortKey = "featured";
+  store.currentBrandFilter = "ALL";
+  store.currentSubtypeFilter = "ALL";
+  store.currentSortKey = "featured";
 
-    const sortLabelEl = document.getElementById("sortTriggerLabel");
-    if (sortLabelEl) sortLabelEl.textContent = "추천순";
-    document.querySelectorAll("#sortMenuList .sort-option-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.sortValue === "featured");
-    });
+  const sortLabelEl = document.getElementById("sortTriggerLabel");
+  if (sortLabelEl) sortLabelEl.textContent = "추천순";
+  document.querySelectorAll("#sortMenuList .sort-option-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.sortValue === "featured");
+  });
 
-    window.closePolicyModal?.();
-    window.closeSizeModal?.();
-    window.closeCartDrawer?.();
-    window.closeCategoryDrawer?.();
+  window.closePolicyModal?.();
+  window.closeSizeModal?.();
+  window.closeCartDrawer?.();
+  window.closeCategoryDrawer?.();
 
-    const shopSec = document.getElementById("shop");
-    const heading = document.getElementById("shopSectionHeading");
-    shopSec?.classList.remove("brand-view");
-    if (heading) heading.textContent = "전체 상품";
+  const shopSec = document.getElementById("shop");
+  const heading = document.getElementById("shopSectionHeading");
+  shopSec?.classList.remove("brand-view");
+  if (heading) heading.textContent = "전체 상품";
 
-    // 섹션 전환, 슬라이더 리셋, 상품 렌더링, 스크롤을 1회씩만 즉시 처리
-    await window.showSection("shop", { forceBrandView: false, skipLoad: true, skipBannerFetch: true });
-    window.resetHeroSlider?.();
-    window.scrollTo(0, 0);
+  await window.showSection("shop", { forceBrandView: false, skipLoad: true, skipBannerFetch: true });
+  if (myGen !== goHomeGeneration) return;
 
-    // 배너 최신화는 화면 전환 후 백그라운드에서 1회만 수행
-    fetchPromoBannersFromSupabase()
-      .then(() => {
-        if (document.getElementById("shop")?.classList.contains("active")) {
-          renderPromoBanner();
-        }
-      })
-      .catch((err) => safeConsoleError("PROMO_BANNER_REFRESH", err));
-  } finally {
-    setTimeout(() => {
-      isGoingHome = false;
-    }, 200);
-  }
+  window.resetHeroSlider?.();
+  window.scrollTo(0, 0);
+
+  fetchPromoBannersFromSupabase()
+    .then(() => {
+      if (myGen !== goHomeGeneration) return;
+      if (document.getElementById("shop")?.classList.contains("active")) {
+        renderPromoBanner();
+      }
+    })
+    .catch((err) => safeConsoleError("PROMO_BANNER_REFRESH", err));
 };
 
 window.selectBrandCategory = function (brand, subtype = "ALL") {
@@ -585,13 +579,16 @@ document.addEventListener("click", (e) => {
     window.selectBrandCategory(catBtn.dataset.brand || "ALL", "ALL");
     return;
   }
+  const homeTrigger = e.target.closest("#brandHomeBtn, #homeLogoLink, #brandWordmarkBtn, .brand-wordmark, .logo");
   if (
-    e.target.closest("#brandHomeBtn, #homeLogoLink, #brandWordmarkBtn, .brand-wordmark, .logo") ||
+    homeTrigger ||
     (e.target.tagName === "A" && e.target.textContent.trim().toUpperCase() === "VINTAGECORE") ||
     (e.target.tagName === "BUTTON" && e.target.textContent.trim().toUpperCase() === "VINTAGECORE")
   ) {
     e.preventDefault();
-    window.goHome();
+    if (typeof window.goHome === "function") {
+      window.goHome();
+    }
     return;
   }
   if (e.target.closest("#heroBestBtn")) {
