@@ -2,39 +2,39 @@
 window.VINTAGECORE_BRAND_PRODUCTS = window.VINTAGECORE_BRAND_PRODUCTS || {};
 window.VINTAGECORE_BRAND_PRODUCTS["MONCLER"] = [
   {
-    "id": 978,
-    "category": "T-SHIRTS",
+    "id": 982,
+    "category": "LONGSLEEVES",
     "name": "Test",
-    "price": 0,
+    "price": 99000,
     "size": "S",
-    "img": "brands/moncler/IMG_4350.webp",
+    "img": "brands/moncler/IMG_4340.jpeg",
     "is_sold_out": false
   },
   {
-    "id": 979,
-    "category": "T-SHIRTS",
+    "id": 983,
+    "category": "LONGSLEEVES",
     "name": "Test",
-    "price": 0,
+    "price": 99000,
     "size": "M",
-    "img": "brands/moncler/IMG_4350.webp",
+    "img": "brands/moncler/IMG_4340.jpeg",
     "is_sold_out": false
   },
   {
-    "id": 980,
-    "category": "T-SHIRTS",
+    "id": 984,
+    "category": "LONGSLEEVES",
     "name": "Test",
-    "price": 0,
+    "price": 99000,
     "size": "L",
-    "img": "brands/moncler/IMG_4350.webp",
+    "img": "brands/moncler/IMG_4340.jpeg",
     "is_sold_out": false
   },
   {
-    "id": 981,
-    "category": "T-SHIRTS",
+    "id": 985,
+    "category": "LONGSLEEVES",
     "name": "Test",
-    "price": 0,
+    "price": 99000,
     "size": "XL",
-    "img": "brands/moncler/IMG_4350.webp",
+    "img": "brands/moncler/IMG_4340.jpeg",
     "is_sold_out": false
   }
 ];
