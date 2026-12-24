@@ -2,39 +2,39 @@
 window.VINTAGECORE_BRAND_PRODUCTS = window.VINTAGECORE_BRAND_PRODUCTS || {};
 window.VINTAGECORE_BRAND_PRODUCTS["MONCLER"] = [
   {
-    "id": 982,
-    "category": "LONGSLEEVES",
+    "id": 986,
+    "category": "SOCKS",
     "name": "Test",
     "price": 99000,
     "size": "S",
-    "img": "brands/moncler/IMG_4340.jpeg",
+    "img": "brands/moncler/IMG_4350.webp",
     "is_sold_out": false
   },
   {
-    "id": 983,
-    "category": "LONGSLEEVES",
+    "id": 987,
+    "category": "SOCKS",
     "name": "Test",
     "price": 99000,
     "size": "M",
-    "img": "brands/moncler/IMG_4340.jpeg",
+    "img": "brands/moncler/IMG_4350.webp",
     "is_sold_out": false
   },
   {
-    "id": 984,
-    "category": "LONGSLEEVES",
+    "id": 988,
+    "category": "SOCKS",
     "name": "Test",
     "price": 99000,
     "size": "L",
-    "img": "brands/moncler/IMG_4340.jpeg",
+    "img": "brands/moncler/IMG_4350.webp",
     "is_sold_out": false
   },
   {
-    "id": 985,
-    "category": "LONGSLEEVES",
+    "id": 989,
+    "category": "SOCKS",
     "name": "Test",
     "price": 99000,
     "size": "XL",
-    "img": "brands/moncler/IMG_4340.jpeg",
+    "img": "brands/moncler/IMG_4350.webp",
     "is_sold_out": false
   }
 ];
