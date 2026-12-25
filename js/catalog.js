@@ -734,12 +734,17 @@ export function renderProducts() {
   if (!list) return;
 
   const rankMap = new Map(BRAND_ORDER.map((b, i) => [b, i]));
+  const searchQuery = String(store.searchQuery || "").trim().toLowerCase();
+  const searchTokens = searchQuery ? searchQuery.split(/\s+/).filter(Boolean) : [];
 
   let visibleGroups = store.groupedProducts.filter((g) => {
     const brandOk = store.currentBrandFilter === "ALL" || resolveBrand(g) === store.currentBrandFilter;
     const itemSub = resolveItemSubtype(g);
     const subOk = !store.currentSubtypeFilter || store.currentSubtypeFilter === "ALL" || itemSub === store.currentSubtypeFilter;
-    return brandOk && subOk;
+    if (!brandOk || !subOk) return false;
+    if (searchTokens.length === 0) return true;
+    const haystack = `${g.name || ""} ${resolveBrand(g)} ${itemSub} ${(g.variants || []).map((v) => v.name || "").join(" ")}`.toLowerCase();
+    return searchTokens.every((token) => haystack.includes(token));
   });
 
   if (store.currentSortKey === "featured") {
@@ -772,10 +777,11 @@ export function renderProducts() {
   if (countLabel) countLabel.innerText = `${visibleGroups.length} 제품`;
 
   if (visibleGroups.length === 0) {
-    const filterLabel =
-      store.currentBrandFilter === "ALL"
+    const filterLabel = searchQuery
+      ? `검색어 "${store.searchQuery.trim()}"`
+      : (store.currentBrandFilter === "ALL"
         ? (store.currentSubtypeFilter && store.currentSubtypeFilter !== "ALL" ? `전체 브랜드 · ${store.currentSubtypeFilter}` : "전체 상품")
-        : (store.currentSubtypeFilter && store.currentSubtypeFilter !== "ALL" ? `${store.currentBrandFilter} · ${store.currentSubtypeFilter}` : store.currentBrandFilter);
+        : (store.currentSubtypeFilter && store.currentSubtypeFilter !== "ALL" ? `${store.currentBrandFilter} · ${store.currentSubtypeFilter}` : store.currentBrandFilter));
     list.innerHTML = `
       <div style="grid-column:1 / -1; text-align:center; padding:3.5rem 1rem; color:#555; font-size:0.82rem;">
         <p style="font-weight:700; color:#000; margin-bottom:0.5rem;">[${escapeHtml(filterLabel)}]에 해당하는 상품이 없습니다.</p>
@@ -784,7 +790,10 @@ export function renderProducts() {
         </div>
       </div>
     `;
-    document.getElementById("resetToAllProductsBtn")?.addEventListener("click", () => window.selectBrandCategory("ALL", "ALL"));
+    document.getElementById("resetToAllProductsBtn")?.addEventListener("click", () => {
+      window.resetProductSearch?.();
+      window.selectBrandCategory("ALL", "ALL");
+    });
   } else {
     list.innerHTML = visibleGroups
       .map((grp) => {

@@ -183,6 +183,50 @@ window.selectSortOption = function (sortKey, labelText) {
   window.closeCategoryDrawer = () => scheduleClose(0);
 })();
 
+(function initProductSearch() {
+  const form = document.getElementById("productSearchForm");
+  const input = document.getElementById("productSearchInput");
+  const clearBtn = document.getElementById("productSearchClearBtn");
+  if (!form || !input) return;
+
+  function syncClearBtn() {
+    if (clearBtn) clearBtn.hidden = !input.value.trim();
+  }
+
+  window.resetProductSearch = function () {
+    store.searchQuery = "";
+    if (input) input.value = "";
+    syncClearBtn();
+  };
+
+  input.addEventListener("input", () => {
+    store.searchQuery = input.value;
+    syncClearBtn();
+    renderProducts();
+  });
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    store.searchQuery = input.value.trim();
+    input.value = store.searchQuery;
+    syncClearBtn();
+    renderProducts();
+    const header = document.querySelector(".collection-header");
+    if (header) {
+      const y = header.getBoundingClientRect().top + window.scrollY - 64;
+      window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    }
+  });
+
+  clearBtn?.addEventListener("click", () => {
+    window.resetProductSearch();
+    renderProducts();
+    input.focus();
+  });
+
+  syncClearBtn();
+})();
+
 function hideNonTargetSections(activeId) {
   document.querySelectorAll("section").forEach((sec) => {
     if (sec.id === activeId) {
@@ -205,6 +249,7 @@ window.goHome = async function () {
   store.currentBrandFilter = "ALL";
   store.currentSubtypeFilter = "ALL";
   store.currentSortKey = "featured";
+  window.resetProductSearch?.();
 
   const sortLabelEl = document.getElementById("sortTriggerLabel");
   if (sortLabelEl) sortLabelEl.textContent = "추천순";
@@ -250,6 +295,7 @@ window.selectBrandCategory = function (brand, subtype = "ALL") {
   store.currentBrandFilter = normalizedBrand;
   store.currentSubtypeFilter = normalizedSub;
   store.currentSortKey = "featured";
+  window.resetProductSearch?.();
   const shopSec = document.getElementById("shop");
   const heading = document.getElementById("shopSectionHeading");
   const isFiltered = normalizedBrand !== "ALL" || normalizedSub !== "ALL";

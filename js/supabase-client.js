@@ -13,6 +13,7 @@ export const store = {
   currentBrandFilter: "ALL",
   currentSubtypeFilter: "ALL",
   currentSortKey: "featured",
+  searchQuery: "",
   activeGroupKey: null,
   selectedSizeOption: null,
   cart: [],

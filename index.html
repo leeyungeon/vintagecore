@@ -245,6 +245,13 @@
         <div class="collection-toolbar">
           <span class="collection-count" id="productCountLabel">0 제품</span>
 
+          <div class="collection-toolbar-right">
+          <form class="search-form" id="productSearchForm" role="search" aria-label="상품 검색">
+            <input type="search" id="productSearchInput" class="search-input" placeholder="상품명, 브랜드 검색" autocomplete="off" aria-label="상품명 또는 브랜드 검색">
+            <button type="button" id="productSearchClearBtn" class="search-clear-btn" aria-label="검색어 지우기" hidden>✕</button>
+            <button type="submit" class="search-submit-btn" aria-label="검색">검색</button>
+          </form>
+
           <div class="sort-dropdown" id="sortDropdown">
             <button type="button" class="sort-trigger" id="sortTriggerBtn" aria-expanded="false" aria-haspopup="listbox">
               <span id="sortTriggerLabel">정렬 기준</span>
@@ -261,6 +268,7 @@
               <li><button type="button" class="sort-option sort-option-btn" data-sort="date-asc" data-sort-value="date-asc" data-label="날짜(오래된 날짜부터)" data-sort-label="날짜(오래된 날짜부터)">날짜(오래된 날짜부터)</button></li>
               <li><button type="button" class="sort-option sort-option-btn" data-sort="date-desc" data-sort-value="date-desc" data-label="날짜(최신 날짜부터)" data-sort-label="날짜(최신 날짜부터)">날짜(최신 날짜부터)</button></li>
             </ul>
+          </div>
           </div>
         </div>
       </div>

@@ -498,6 +498,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 1rem;
       padding-bottom: 0.7rem;
       margin-bottom: 2.2rem;
       border-bottom: 1px solid #e5e5e5;
@@ -507,6 +508,67 @@
     .collection-count {
       font-weight: 600;
       color: #222222;
+    }
+    .collection-toolbar-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .search-form {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      height: 32px;
+      min-width: 220px;
+      border-bottom: 1px solid #cccccc;
+      transition: border-color 0.2s ease;
+    }
+    .search-form:focus-within {
+      border-bottom-color: #000000;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 120px;
+      border: none;
+      background: transparent;
+      outline: none;
+      padding: 0 0.15rem;
+      font-family: inherit;
+      font-size: 0.74rem;
+      color: #000000;
+    }
+    .search-input::placeholder {
+      color: #999999;
+    }
+    .search-input::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .search-clear-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0 0.1rem;
+      font-size: 0.7rem;
+      line-height: 1;
+      color: #777777;
+    }
+    .search-clear-btn:hover {
+      color: #000000;
+    }
+    .search-submit-btn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0 0.1rem;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #000000;
     }
     .sort-dropdown {
       position: relative;
@@ -665,6 +727,9 @@
       .bestseller-section { padding: 0 1rem; margin-bottom: 3rem; }
       .collection-header,
       #shop .product-grid { padding: 0 1rem; }
+      .collection-toolbar { flex-wrap: wrap; }
+      .collection-toolbar-right { width: 100%; justify-content: space-between; gap: 0.75rem; }
+      .search-form { flex: 1; min-width: 0; }
       .sort-dropdown { min-width: 138px; }
       .sort-menu { min-width: 195px; }
       .product-grid { grid-template-columns: repeat(2, 1fr); gap: 1.8rem 0.8rem; }
