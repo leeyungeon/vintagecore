@@ -47,75 +47,39 @@ window.VINTAGECORE_BRAND_PRODUCTS["POLO RALPH LAUREN"] = [
     "is_sold_out": false
   },
   {
-    "id": 921,
-    "category": "HOODIES",
-    "name": "TEST",
+    "id": 1016,
+    "category": "KNIT",
+    "name": "Polo Ralph Lauren Men's Cable-Knit Cotton Polo-Collar Sweater",
     "price": 99000,
     "size": "S",
-    "img": "brands/polo-ralph-lauren/p_fa4bb53bb2bb4fac8302d8b99eafe03f.webp",
+    "img": "brands/polo-ralph-lauren/IMG_4420.jpeg",
     "is_sold_out": false
   },
   {
-    "id": 922,
-    "category": "HOODIES",
-    "name": "TEST",
+    "id": 1017,
+    "category": "KNIT",
+    "name": "Polo Ralph Lauren Men's Cable-Knit Cotton Polo-Collar Sweater",
     "price": 99000,
     "size": "M",
-    "img": "brands/polo-ralph-lauren/p_fa4bb53bb2bb4fac8302d8b99eafe03f.webp",
+    "img": "brands/polo-ralph-lauren/IMG_4420.jpeg",
     "is_sold_out": false
   },
   {
-    "id": 923,
-    "category": "HOODIES",
-    "name": "TEST",
+    "id": 1018,
+    "category": "KNIT",
+    "name": "Polo Ralph Lauren Men's Cable-Knit Cotton Polo-Collar Sweater",
     "price": 99000,
     "size": "L",
-    "img": "brands/polo-ralph-lauren/p_fa4bb53bb2bb4fac8302d8b99eafe03f.webp",
+    "img": "brands/polo-ralph-lauren/IMG_4420.jpeg",
     "is_sold_out": false
   },
   {
-    "id": 924,
-    "category": "HOODIES",
-    "name": "TEST",
+    "id": 1019,
+    "category": "KNIT",
+    "name": "Polo Ralph Lauren Men's Cable-Knit Cotton Polo-Collar Sweater",
     "price": 99000,
     "size": "XL",
-    "img": "brands/polo-ralph-lauren/p_fa4bb53bb2bb4fac8302d8b99eafe03f.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 925,
-    "category": "HOODIES",
-    "name": "DDD",
-    "price": 99000,
-    "size": "S",
-    "img": "brands/polo-ralph-lauren/p_fa4bb53bb2bb4fac8302d8b99eafe03f.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 926,
-    "category": "HOODIES",
-    "name": "DDD",
-    "price": 99000,
-    "size": "M",
-    "img": "brands/polo-ralph-lauren/p_fa4bb53bb2bb4fac8302d8b99eafe03f.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 927,
-    "category": "HOODIES",
-    "name": "DDD",
-    "price": 99000,
-    "size": "L",
-    "img": "brands/polo-ralph-lauren/p_fa4bb53bb2bb4fac8302d8b99eafe03f.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 928,
-    "category": "HOODIES",
-    "name": "DDD",
-    "price": 99000,
-    "size": "XL",
-    "img": "brands/polo-ralph-lauren/p_fa4bb53bb2bb4fac8302d8b99eafe03f.webp",
+    "img": "brands/polo-ralph-lauren/IMG_4420.jpeg",
     "is_sold_out": false
   }
 ];
