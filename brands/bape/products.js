@@ -189,5 +189,95 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "2XL",
     "img": "brands/bape/IMG_4395.jpeg, brands/bape/IMG_4396.jpeg",
     "is_sold_out": false
+  },
+  {
+    "id": 1073,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo Shark Full Zip Hoodie Red",
+    "price": 49800,
+    "size": "S",
+    "img": "brands/bape/img-my2y4ucn5i0v.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1074,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo Shark Full Zip Hoodie Red",
+    "price": 49800,
+    "size": "M",
+    "img": "brands/bape/img-my2y4ucn5i0v.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1075,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo Shark Full Zip Hoodie Red",
+    "price": 49800,
+    "size": "L",
+    "img": "brands/bape/img-my2y4ucn5i0v.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1076,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo Shark Full Zip Hoodie Red",
+    "price": 49800,
+    "size": "XL",
+    "img": "brands/bape/img-my2y4ucn5i0v.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1077,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo Shark Full Zip Hoodie Red",
+    "price": 49800,
+    "size": "2XL",
+    "img": "brands/bape/img-my2y4ucn5i0v.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1078,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo Shark Full Zip Hoodie Navy",
+    "price": 49800,
+    "size": "S",
+    "img": "brands/bape/img-my2yd6xn28x4.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1079,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo Shark Full Zip Hoodie Navy",
+    "price": 49800,
+    "size": "M",
+    "img": "brands/bape/img-my2yd6xn28x4.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1080,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo Shark Full Zip Hoodie Navy",
+    "price": 49800,
+    "size": "L",
+    "img": "brands/bape/img-my2yd6xn28x4.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1081,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo Shark Full Zip Hoodie Navy",
+    "price": 49800,
+    "size": "XL",
+    "img": "brands/bape/img-my2yd6xn28x4.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1082,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo Shark Full Zip Hoodie Navy",
+    "price": 49800,
+    "size": "2XL",
+    "img": "brands/bape/img-my2yd6xn28x4.jpg",
+    "is_sold_out": false
   }
 ];
