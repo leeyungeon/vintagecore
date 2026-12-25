@@ -279,5 +279,50 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "2XL",
     "img": "brands/bape/img-my2yd6xn28x4.jpg",
     "is_sold_out": false
+  },
+  {
+    "id": 1083,
+    "category": "T-SHIRTS",
+    "name": "BAPE College T-Shirt Black",
+    "price": 39900,
+    "size": "S",
+    "img": "brands/bape/img-my32ptwigvst.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1084,
+    "category": "T-SHIRTS",
+    "name": "BAPE College T-Shirt Black",
+    "price": 39900,
+    "size": "M",
+    "img": "brands/bape/img-my32ptwigvst.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1085,
+    "category": "T-SHIRTS",
+    "name": "BAPE College T-Shirt Black",
+    "price": 39900,
+    "size": "L",
+    "img": "brands/bape/img-my32ptwigvst.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1086,
+    "category": "T-SHIRTS",
+    "name": "BAPE College T-Shirt Black",
+    "price": 39900,
+    "size": "XL",
+    "img": "brands/bape/img-my32ptwigvst.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1087,
+    "category": "T-SHIRTS",
+    "name": "BAPE College T-Shirt Black",
+    "price": 39900,
+    "size": "2XL",
+    "img": "brands/bape/img-my32ptwigvst.jpg",
+    "is_sold_out": false
   }
 ];
