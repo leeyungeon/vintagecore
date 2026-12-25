@@ -2,7 +2,7 @@
 window.VINTAGECORE_BRAND_PRODUCTS = window.VINTAGECORE_BRAND_PRODUCTS || {};
 window.VINTAGECORE_BRAND_PRODUCTS["SUPREME"] = [
   {
-    "id": 1031,
+    "id": 1043,
     "category": "HOODIES",
     "name": "Supreme Satin Applique Zip Up Hooded Sweatshirt Black",
     "price": 69900,
@@ -11,7 +11,7 @@ window.VINTAGECORE_BRAND_PRODUCTS["SUPREME"] = [
     "is_sold_out": false
   },
   {
-    "id": 1032,
+    "id": 1044,
     "category": "HOODIES",
     "name": "Supreme Satin Applique Zip Up Hooded Sweatshirt Black",
     "price": 69900,
@@ -20,7 +20,7 @@ window.VINTAGECORE_BRAND_PRODUCTS["SUPREME"] = [
     "is_sold_out": false
   },
   {
-    "id": 1033,
+    "id": 1045,
     "category": "HOODIES",
     "name": "Supreme Satin Applique Zip Up Hooded Sweatshirt Black",
     "price": 69900,
@@ -29,7 +29,7 @@ window.VINTAGECORE_BRAND_PRODUCTS["SUPREME"] = [
     "is_sold_out": false
   },
   {
-    "id": 1034,
+    "id": 1046,
     "category": "HOODIES",
     "name": "Supreme Satin Applique Zip Up Hooded Sweatshirt Black",
     "price": 69900,
@@ -38,7 +38,7 @@ window.VINTAGECORE_BRAND_PRODUCTS["SUPREME"] = [
     "is_sold_out": false
   },
   {
-    "id": 1035,
+    "id": 1047,
     "category": "HOODIES",
     "name": "Supreme Satin Applique Zip Up Hooded Sweatshirt Black",
     "price": 69900,
@@ -47,61 +47,7 @@ window.VINTAGECORE_BRAND_PRODUCTS["SUPREME"] = [
     "is_sold_out": false
   },
   {
-    "id": 1036,
-    "category": "HOODIES",
-    "name": "Supreme Satin Applique Zip Up Hooded Sweatshirt Black",
-    "price": 69900,
-    "size": "3XL",
-    "img": "brands/supreme/------.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 1037,
-    "category": "HOODIES",
-    "name": "Supreme Satin Applique Zip Up Hooded Sweatshirt Black",
-    "price": 69900,
-    "size": "S",
-    "img": "brands/supreme/------.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 1038,
-    "category": "HOODIES",
-    "name": "Supreme Satin Applique Zip Up Hooded Sweatshirt Black",
-    "price": 69900,
-    "size": "M",
-    "img": "brands/supreme/------.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 1039,
-    "category": "HOODIES",
-    "name": "Supreme Satin Applique Zip Up Hooded Sweatshirt Black",
-    "price": 69900,
-    "size": "L",
-    "img": "brands/supreme/------.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 1040,
-    "category": "HOODIES",
-    "name": "Supreme Satin Applique Zip Up Hooded Sweatshirt Black",
-    "price": 69900,
-    "size": "XL",
-    "img": "brands/supreme/------.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 1041,
-    "category": "HOODIES",
-    "name": "Supreme Satin Applique Zip Up Hooded Sweatshirt Black",
-    "price": 69900,
-    "size": "2XL",
-    "img": "brands/supreme/------.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 1042,
+    "id": 1048,
     "category": "HOODIES",
     "name": "Supreme Satin Applique Zip Up Hooded Sweatshirt Black",
     "price": 69900,
