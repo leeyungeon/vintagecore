@@ -53,12 +53,9 @@ export function escapeHtml(value) {
 export function sanitizeUrl(url) {
   const raw = String(url ?? "").trim();
   if (!raw) return "";
-  if (
-    /^(https?:\/\/|\/|\.\/|\.\.\/|[a-zA-Z0-9_-]+\/[a-zA-Z0-9_./-]*$)/i.test(raw) &&
-    !/^\s*javascript:/i.test(raw)
-  ) {
-    return raw;
-  }
+  if (/^\s*javascript:/i.test(raw)) return "";
+  if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(raw)) return raw;
+  if (/^[^:?#\s]+\/[^?#]*$/.test(raw)) return raw;
   return "";
 }
 

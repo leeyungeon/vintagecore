@@ -533,11 +533,10 @@ async function prepareProductImageFile(file) {
   }
   const dataUrl = compressed || rawDataUrl;
   const safeName = (file.name || "product.jpg").replace(/[^a-zA-Z0-9._-]/g, "-");
-  const base = safeName.replace(/\.[^.]+$/, "") || "product";
-  const rawExt = safeName.includes(".") ? safeName.split(".").pop().toLowerCase() : "jpg";
+  const rawExt = (safeName.includes(".") ? safeName.split(".").pop().toLowerCase() : "jpg").replace(/[^a-z0-9]/g, "");
   const ext = compressed ? "jpg" : (rawExt || "jpg");
   const unique = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  return { dataUrl, fileName: `${base}-${unique}.${ext}` };
+  return { dataUrl, fileName: `img-${unique}.${ext}` };
 }
 
 async function buildProductImageEntry(file, brand) {
