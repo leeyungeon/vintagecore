@@ -47,39 +47,93 @@ window.VINTAGECORE_BRAND_PRODUCTS["DENIM TEARS"] = [
     "is_sold_out": false
   },
   {
-    "id": 1059,
+    "id": 1063,
     "category": "HOODIES",
     "name": "Denim Tears Cotton Wreath Hoodie Grey",
-    "price": 99000,
+    "price": 49900,
     "size": "S",
-    "img": "brands/denim-tears/img-my2t486yzmkh.jpg",
+    "img": "brands/denim-tears/img-my2t5a2dc5nt.jpg",
     "is_sold_out": false
   },
   {
-    "id": 1060,
+    "id": 1064,
     "category": "HOODIES",
     "name": "Denim Tears Cotton Wreath Hoodie Grey",
-    "price": 99000,
+    "price": 49900,
     "size": "M",
-    "img": "brands/denim-tears/img-my2t486yzmkh.jpg",
+    "img": "brands/denim-tears/img-my2t5a2dc5nt.jpg",
     "is_sold_out": false
   },
   {
-    "id": 1061,
+    "id": 1065,
     "category": "HOODIES",
     "name": "Denim Tears Cotton Wreath Hoodie Grey",
-    "price": 99000,
+    "price": 49900,
     "size": "L",
-    "img": "brands/denim-tears/img-my2t486yzmkh.jpg",
+    "img": "brands/denim-tears/img-my2t5a2dc5nt.jpg",
     "is_sold_out": false
   },
   {
-    "id": 1062,
+    "id": 1066,
     "category": "HOODIES",
     "name": "Denim Tears Cotton Wreath Hoodie Grey",
-    "price": 99000,
+    "price": 49900,
     "size": "XL",
-    "img": "brands/denim-tears/img-my2t486yzmkh.jpg",
+    "img": "brands/denim-tears/img-my2t5a2dc5nt.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1067,
+    "category": "HOODIES",
+    "name": "Denim Tears Cotton Wreath Hoodie Grey",
+    "price": 49900,
+    "size": "2XL",
+    "img": "brands/denim-tears/img-my2t5a2dc5nt.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1068,
+    "category": "HOODIES",
+    "name": "Denim Tears Cotton Wreath Hoodie black",
+    "price": 49900,
+    "size": "S",
+    "img": "brands/denim-tears/img-my2t9fs6z8di.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1069,
+    "category": "HOODIES",
+    "name": "Denim Tears Cotton Wreath Hoodie black",
+    "price": 49900,
+    "size": "M",
+    "img": "brands/denim-tears/img-my2t9fs6z8di.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1070,
+    "category": "HOODIES",
+    "name": "Denim Tears Cotton Wreath Hoodie black",
+    "price": 49900,
+    "size": "L",
+    "img": "brands/denim-tears/img-my2t9fs6z8di.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1071,
+    "category": "HOODIES",
+    "name": "Denim Tears Cotton Wreath Hoodie black",
+    "price": 49900,
+    "size": "XL",
+    "img": "brands/denim-tears/img-my2t9fs6z8di.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1072,
+    "category": "HOODIES",
+    "name": "Denim Tears Cotton Wreath Hoodie black",
+    "price": 49900,
+    "size": "2XL",
+    "img": "brands/denim-tears/img-my2t9fs6z8di.jpg",
     "is_sold_out": false
   }
 ];
