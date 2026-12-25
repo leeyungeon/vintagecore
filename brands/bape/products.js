@@ -369,5 +369,50 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "2XL",
     "img": "brands/bape/img-my32xvwzeg22.jpg",
     "is_sold_out": false
+  },
+  {
+    "id": 1093,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt Black Purple",
+    "price": 39900,
+    "size": "S",
+    "img": "brands/bape/img-my33045rorzq.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1094,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt Black Purple",
+    "price": 39900,
+    "size": "M",
+    "img": "brands/bape/img-my33045rorzq.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1095,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt Black Purple",
+    "price": 39900,
+    "size": "L",
+    "img": "brands/bape/img-my33045rorzq.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1096,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt Black Purple",
+    "price": 39900,
+    "size": "XL",
+    "img": "brands/bape/img-my33045rorzq.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1097,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt Black Purple",
+    "price": 39900,
+    "size": "2XL",
+    "img": "brands/bape/img-my33045rorzq.jpg",
+    "is_sold_out": false
   }
 ];
