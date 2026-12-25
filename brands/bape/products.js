@@ -414,5 +414,50 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "2XL",
     "img": "brands/bape/img-my33045rorzq.jpg",
     "is_sold_out": false
+  },
+  {
+    "id": 1098,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt Black Red",
+    "price": 39900,
+    "size": "S",
+    "img": "brands/bape/img-my332oxo5uce.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1099,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt Black Red",
+    "price": 39900,
+    "size": "M",
+    "img": "brands/bape/img-my332oxo5uce.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1100,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt Black Red",
+    "price": 39900,
+    "size": "L",
+    "img": "brands/bape/img-my332oxo5uce.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1101,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt Black Red",
+    "price": 39900,
+    "size": "XL",
+    "img": "brands/bape/img-my332oxo5uce.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1102,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt Black Red",
+    "price": 39900,
+    "size": "2XL",
+    "img": "brands/bape/img-my332oxo5uce.jpg",
+    "is_sold_out": false
   }
 ];
