@@ -1210,6 +1210,13 @@
     .admin-img-order-btn:hover:not(:disabled) { background: #000; color: #fff; border-color: #000; }
     .admin-img-order-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .admin-img-order-btn.del { color: #b91c1c; }
+    .admin-panel-box input[type="file"], .admin-edit-box input[type="file"] { max-width: 100%; font-size: 0.8rem; }
+    @media (max-width: 720px) {
+      #admin input, #admin select, #admin textarea { font-size: 16px; }
+      .admin-panel-box { padding: 0.9rem; }
+      .admin-img-order-item { width: calc(33.333% - 0.4rem); min-width: 88px; }
+      .admin-img-order-btn { height: 32px; font-size: 0.8rem; }
+    }
     .admin-code-box {
       width: 100%;
       min-height: 120px;

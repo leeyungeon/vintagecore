@@ -435,7 +435,8 @@ function renderAddImageOrderUI() {
   previewEl.className = "admin-img-order-list";
   previewEl.innerHTML = store.addImageOrderList
     .map((item, idx) => {
-      const sUrl = sanitizeUrl(item.previewUrl || item.path);
+      const rawPreview = String(item.previewUrl || "");
+      const sUrl = sanitizeUrl(rawPreview) || (isImageDataUrl(rawPreview) ? rawPreview : "") || sanitizeUrl(item.path);
       return `
         <div class="admin-img-order-item ${idx === 0 ? "is-primary" : ""}">
           <div class="admin-img-order-badge ${idx === 0 ? "" : "sub"}">${idx === 0 ? "대표 (1)" : idx + 1}</div>
@@ -464,7 +465,8 @@ function renderEditImageOrderUI(groupIndex) {
   }
   listEl.innerHTML = store.editImageOrderList
     .map((item, idx) => {
-      const sUrl = sanitizeUrl(item.previewUrl || item.path);
+      const rawPreview = String(item.previewUrl || "");
+      const sUrl = sanitizeUrl(rawPreview) || (isImageDataUrl(rawPreview) ? rawPreview : "") || sanitizeUrl(item.path);
       return `
         <div class="admin-img-order-item ${idx === 0 ? "is-primary" : ""}">
           <div class="admin-img-order-badge ${idx === 0 ? "" : "sub"}">${idx === 0 ? "대표 (1)" : idx + 1}</div>
@@ -480,24 +482,91 @@ function renderEditImageOrderUI(groupIndex) {
     .join("");
 }
 
-function handleAdminImageFileChange(event) {
-  const files = Array.from(event.target?.files || []);
-  const brand = document.getElementById("adminProdBrand")?.value || "BAPE";
-  files.forEach((file) => {
-    const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-    const autoPath = `brands/${brandToFolderSlug(brand)}/${safeFileName}`;
+function isImageDataUrl(value) {
+  return typeof value === "string" && value.startsWith("data:image/");
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = (e) => {
-      const dataUrl = String(e.target?.result || "");
-      store.pendingUploadedImages.push({ filePath: autoPath, dataUrl });
-      if (!store.pendingUploadedImageDataUrl) store.pendingUploadedImageDataUrl = dataUrl;
-      if (!store.pendingUploadedFileName) store.pendingUploadedFileName = safeFileName;
-      store.addImageOrderList.push({ path: autoPath, previewUrl: dataUrl, isNew: true });
-      renderAddImageOrderUI();
-    };
+    reader.onload = (e) => resolve(String(e.target?.result || ""));
+    reader.onerror = () => reject(new Error(`${file.name || "파일"}을(를) 읽지 못했습니다.`));
     reader.readAsDataURL(file);
   });
+}
+
+function compressImageDataUrl(dataUrl, maxSide = 1600, quality = 0.85) {
+  return new Promise((resolve) => {
+    if (typeof document === "undefined") return resolve("");
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const srcW = img.naturalWidth || img.width || 1;
+        const srcH = img.naturalHeight || img.height || 1;
+        const scale = Math.min(1, maxSide / Math.max(srcW, srcH));
+        const w = Math.max(1, Math.round(srcW * scale));
+        const h = Math.max(1, Math.round(srcH * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return resolve("");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      } catch (_) {
+        resolve("");
+      }
+    };
+    img.onerror = () => resolve("");
+    img.src = dataUrl;
+  });
+}
+
+async function prepareProductImageFile(file) {
+  const rawDataUrl = await readFileAsDataUrl(file);
+  const compressed = await compressImageDataUrl(rawDataUrl);
+  const fallbackAllowed = /^data:image\/(jpeg|jpg|png|webp|gif);/i.test(rawDataUrl);
+  if (!compressed && !fallbackAllowed) {
+    throw new Error("이 사진 형식은 브라우저에서 변환할 수 없습니다. JPG 또는 PNG로 올려 주세요.");
+  }
+  const dataUrl = compressed || rawDataUrl;
+  const safeName = (file.name || "product.jpg").replace(/[^a-zA-Z0-9._-]/g, "-");
+  const base = safeName.replace(/\.[^.]+$/, "") || "product";
+  const rawExt = safeName.includes(".") ? safeName.split(".").pop().toLowerCase() : "jpg";
+  const ext = compressed ? "jpg" : (rawExt || "jpg");
+  const unique = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  return { dataUrl, fileName: `${base}-${unique}.${ext}` };
+}
+
+async function buildProductImageEntry(file, brand) {
+  if (file.type && !file.type.startsWith("image/")) {
+    throw new Error(`${file.name || "선택한 파일"}은(는) 이미지가 아닙니다.`);
+  }
+  const { dataUrl, fileName } = await prepareProductImageFile(file);
+  const autoPath = `brands/${brandToFolderSlug(brand)}/${fileName}`;
+  return { path: autoPath, previewUrl: dataUrl, isNew: true };
+}
+
+async function handleAdminImageFileChange(event) {
+  const files = Array.from(event.target?.files || []);
+  const brand = document.getElementById("adminProdBrand")?.value || "BAPE";
+  const previewEl = document.getElementById("adminImgPreview");
   event.target.value = "";
+  if (files.length === 0) return;
+  if (previewEl) previewEl.innerText = "이미지 준비 중...";
+  for (const file of files) {
+    try {
+      const entry = await buildProductImageEntry(file, brand);
+      store.addImageOrderList.push(entry);
+      store.pendingUploadedImages.push({ filePath: entry.path, dataUrl: entry.previewUrl });
+      renderAddImageOrderUI();
+    } catch (err) {
+      alert(`이미지 준비 실패: ${err.message}`);
+    }
+  }
+  renderAddImageOrderUI();
 }
 
 function utf8ToBase64(str) {
@@ -517,22 +586,38 @@ function buildGhHeaders(token) {
   };
 }
 
-async function uploadPendingImagesToGithub({ owner, repo, branch, token, brand, rawImgPath, statusEl }) {
+function collectPendingImageItems() {
+  const items = [
+    ...(store.addImageOrderList || []),
+    ...(store.editImageOrderList || []),
+    ...(store.pendingUploadedImages || []).map((u) => ({ path: u.filePath, previewUrl: u.dataUrl }))
+  ];
+  return items.filter((item) => isImageDataUrl(item.previewUrl || item.dataUrl));
+}
+
+async function uploadPendingImagesToGithub({ owner, repo, branch, token, brand, rawImgPath, statusEl, items, mapByIndex = false }) {
   const pathList = parseImageList(rawImgPath || "");
+  const source = Array.isArray(items) ? items : collectPendingImageItems();
+  const fallbackDir = `brands/${brandToFolderSlug(brand)}`;
   const uploads = [];
-  if (Array.isArray(store.pendingUploadedImages) && store.pendingUploadedImages.length > 0) {
-    store.pendingUploadedImages.forEach((u, idx) => {
-      const targetPath = (pathList[idx] || u.filePath || "").trim();
-      if (u.dataUrl && u.dataUrl.includes(",") && targetPath && !targetPath.startsWith("data:")) {
-        uploads.push({ filePath: targetPath, base64: u.dataUrl.split(",")[1] });
+  const seenPaths = new Set();
+  source.forEach((item, idx) => {
+    const dataUrl = String(item.dataUrl || item.previewUrl || "");
+    if (!isImageDataUrl(dataUrl) || !dataUrl.includes(",")) return;
+    const declared = String(item.filePath || item.path || "").trim();
+    let targetPath = declared && !declared.startsWith("data:") ? declared : "";
+    if (mapByIndex && pathList.length > 0) {
+      if (targetPath && pathList.includes(targetPath)) {
+        // keep declared path
+      } else if (pathList[idx] && !isImageDataUrl(pathList[idx])) {
+        targetPath = pathList[idx];
       }
-    });
-  } else if (store.pendingUploadedImageDataUrl && store.pendingUploadedImageDataUrl.includes(",")) {
-    const fallbackPath = (pathList[0] || `brands/${brandToFolderSlug(brand)}/${store.pendingUploadedFileName || "product.jpg"}`).trim();
-    if (fallbackPath && !fallbackPath.startsWith("data:")) {
-      uploads.push({ filePath: fallbackPath, base64: store.pendingUploadedImageDataUrl.split(",")[1] });
     }
-  }
+    if (!targetPath) targetPath = `${fallbackDir}/${Date.now().toString(36)}-${idx + 1}.jpg`;
+    if (seenPaths.has(targetPath)) return;
+    seenPaths.add(targetPath);
+    uploads.push({ filePath: targetPath, base64: dataUrl.slice(dataUrl.indexOf(",") + 1) });
+  });
   if (uploads.length === 0) return { uploaded: [], skippedReason: "업로드할 이미지 파일 데이터가 없습니다." };
   const uploadedNames = [];
   for (const up of uploads) {
@@ -593,14 +678,52 @@ async function addAdminProductEntries() {
   const sizes = rawSizes.length > 0 ? rawSizes : ["FREE"];
   const pathInput = document.getElementById("adminProdImagePath");
   let imgPath = (pathInput?.value || "").trim();
-  if (!imgPath && store.pendingUploadedImages.length > 0) {
-    imgPath = store.pendingUploadedImages.map((u) => u.filePath).join(", ");
-    if (pathInput) pathInput.value = imgPath;
-  } else if (!imgPath && store.pendingUploadedImageDataUrl) {
-    imgPath = `brands/${brandToFolderSlug(brand)}/${store.pendingUploadedFileName || "product.jpg"}`;
+  const pendingItems = (store.addImageOrderList || []).filter((item) => isImageDataUrl(item.previewUrl));
+  if (!imgPath && pendingItems.length > 0) {
+    imgPath = pendingItems.map((item) => item.path).join(", ");
     if (pathInput) pathInput.value = imgPath;
   }
   if (!name) return alert("상품명을 입력해 주세요.");
+
+  const statusEl = document.getElementById("ghStatusMsg");
+  let ghCfg = { owner: "", repo: "", branch: "main", token: "" };
+  let ghConfigError = "";
+  try {
+    ghCfg = await getGhConfig();
+  } catch (ghErr) {
+    ghConfigError = ghErr.message;
+  }
+  let ghSummary = "저장소 연동 생략(암호/토큰 미입력)";
+
+  if (pendingItems.length > 0) {
+    if (!ghCfg.owner || !ghCfg.repo || !ghCfg.token) {
+      return alert(
+        `상품 사진을 올리려면 저장소 동기화 설정이 필요합니다. Owner, Repository, 토큰과 암호를 확인해 주세요.${ghConfigError ? ` (${ghConfigError})` : ""}`
+      );
+    }
+    try {
+      if (statusEl) statusEl.innerText = "상품 사진 업로드 준비 중...";
+      const imgRes = await uploadPendingImagesToGithub({
+        owner: ghCfg.owner,
+        repo: ghCfg.repo,
+        branch: ghCfg.branch,
+        token: ghCfg.token,
+        brand,
+        rawImgPath: imgPath,
+        statusEl,
+        items: pendingItems,
+        mapByIndex: true
+      });
+      ghSummary = `이미지 ${imgRes.uploaded.length}장 업로드`;
+      if (!imgPath) {
+        imgPath = imgRes.uploaded.join(", ");
+        if (pathInput) pathInput.value = imgPath;
+      }
+    } catch (ghErr) {
+      if (statusEl) statusEl.innerText = `이미지 업로드 실패: ${ghErr.message}`;
+      return alert(`이미지 업로드에 실패하여 상품을 등록하지 않았습니다: ${ghErr.message}`);
+    }
+  }
 
   const category = normalizeSubtype(document.getElementById("adminProdCategory")?.value || "HOODIES");
   let insRes = await supabase
@@ -631,23 +754,8 @@ async function addAdminProductEntries() {
   store.pendingUploadedFileName = "";
   renderAddImageOrderUI();
 
-  let ghSummary = "저장소 연동 생략(암호/토큰 미입력)";
-  try {
-    const ghCfg = await getGhConfig();
-    if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
-      const statusEl = document.getElementById("ghStatusMsg");
-      const messages = [];
-      const imgRes = await uploadPendingImagesToGithub({
-        owner: ghCfg.owner,
-        repo: ghCfg.repo,
-        branch: ghCfg.branch,
-        token: ghCfg.token,
-        brand,
-        rawImgPath: imgPath,
-        statusEl
-      });
-      if (imgRes.uploaded.length > 0) messages.push(`이미지 ${imgRes.uploaded.length}장 업로드`);
-
+  if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
+    try {
       const jsPath = `brands/${brandToFolderSlug(brand)}/products.js`;
       const jsCode = document.getElementById("adminBrandJsOutput")?.value || "";
       if (statusEl) statusEl.innerText = `${jsPath} 커밋 중...`;
@@ -660,12 +768,15 @@ async function addAdminProductEntries() {
         base64Content: utf8ToBase64(jsCode),
         commitMessage: `Update ${jsPath} from VintageCore`
       });
-      messages.push(`${jsPath} 반영`);
-      ghSummary = messages.join(" / ");
+      const parts = [];
+      if (!ghSummary.startsWith("저장소 연동 생략")) parts.push(ghSummary);
+      parts.push(`${jsPath} 반영`);
+      ghSummary = parts.join(" / ");
       if (statusEl) statusEl.innerText = `완료: ${ghSummary}`;
+    } catch (ghErr) {
+      ghSummary = `저장소 반영 오류: ${ghErr.message}`;
+      if (statusEl) statusEl.innerText = ghSummary;
     }
-  } catch (ghErr) {
-    ghSummary = `저장소 반영 오류: ${ghErr.message}`;
   }
 
   alert(`${name} (${sizes.join(", ")}) 등록 완료 (${insRes.data.length}건)\n- ${ghSummary}`);
@@ -741,7 +852,9 @@ async function pushSelectedImageToGithub() {
       token,
       brand,
       rawImgPath: document.getElementById("adminProdImagePath")?.value || "",
-      statusEl
+      statusEl,
+      items: collectPendingImageItems(),
+      mapByIndex: true
     });
     if (result.uploaded.length === 0) return alert(result.skippedReason);
     if (statusEl) statusEl.innerText = `완료 (${result.uploaded.length}장): ${result.uploaded.join(", ")}`;
@@ -1237,6 +1350,33 @@ async function saveGroupEdit(groupIndex) {
       : (box.querySelector(".edit-grp-img")?.value || "").trim();
   if (!nextName) return alert("상품명을 입력해 주세요.");
 
+  const pendingEditItems = (store.editImageOrderList || []).filter((item) => isImageDataUrl(item.previewUrl));
+  if (pendingEditItems.length > 0) {
+    let ghCfg;
+    try {
+      ghCfg = await getGhConfig();
+    } catch (ghErr) {
+      return alert(`GitHub 설정 오류: ${ghErr.message}`);
+    }
+    if (!ghCfg.owner || !ghCfg.repo || !ghCfg.token) {
+      return alert("상품 사진을 올리려면 저장소 동기화 설정이 필요합니다. Owner, Repository, 토큰과 암호를 확인해 주세요.");
+    }
+    try {
+      await uploadPendingImagesToGithub({
+        owner: ghCfg.owner,
+        repo: ghCfg.repo,
+        branch: ghCfg.branch,
+        token: ghCfg.token,
+        brand: nextBrand,
+        rawImgPath: nextImg,
+        statusEl: document.getElementById("ghStatusMsg"),
+        items: pendingEditItems
+      });
+    } catch (ghErr) {
+      return alert(`이미지 업로드에 실패하여 수정하지 않았습니다: ${ghErr.message}`);
+    }
+  }
+
   const numericIds = getSafeVariants(grp)
     .map((v) => Number(v.id))
     .filter((n) => Number.isFinite(n));
@@ -1256,28 +1396,7 @@ async function saveGroupEdit(groupIndex) {
     syncOpenSizeModal();
   });
 
-  if (store.editPendingImages.length > 0) {
-    try {
-      const ghCfg = await getGhConfig();
-      if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
-        const prevPending = store.pendingUploadedImages;
-        store.pendingUploadedImages = store.editPendingImages;
-        await uploadPendingImagesToGithub({
-          owner: ghCfg.owner,
-          repo: ghCfg.repo,
-          branch: ghCfg.branch,
-          token: ghCfg.token,
-          brand: nextBrand,
-          rawImgPath: nextImg,
-          statusEl: document.getElementById("ghStatusMsg")
-        });
-        store.pendingUploadedImages = prevPending;
-        store.editPendingImages = [];
-      }
-    } catch (e) {
-      alert(`이미지 업로드 중 오류: ${e.message}`);
-    }
-  }
+  store.editPendingImages = [];
   store.editImageOrderList = [];
   renderAdminStockList();
   syncBrandJsPreview(nextBrand);
@@ -1776,23 +1895,24 @@ function bindManagementEvents(adminSec) {
     if (e.target.id === "adminProdImageFile") return handleAdminImageFileChange(e);
     if (e.target.classList?.contains("edit-grp-img-file")) {
       const gIdx = Number(e.target.dataset.groupIdx);
+      const files = Array.from(e.target.files || []);
       const brand =
         document.querySelector(`[data-group-edit-box="${gIdx}"] .edit-grp-brand`)?.value ||
         store.groupedProducts[gIdx]?.brand ||
         "BAPE";
-      Array.from(e.target.files || []).forEach((file) => {
-        const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-        const autoPath = `brands/${brandToFolderSlug(brand)}/${safeFileName}`;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          const dataUrl = String(ev.target?.result || "");
-          store.editPendingImages.push({ filePath: autoPath, dataUrl });
-          store.editImageOrderList.push({ path: autoPath, previewUrl: dataUrl, isNew: true });
-          renderEditImageOrderUI(gIdx);
-        };
-        reader.readAsDataURL(file);
-      });
       e.target.value = "";
+      (async () => {
+        for (const file of files) {
+          try {
+            const entry = await buildProductImageEntry(file, brand);
+            store.editPendingImages.push({ filePath: entry.path, dataUrl: entry.previewUrl });
+            store.editImageOrderList.push(entry);
+            renderEditImageOrderUI(gIdx);
+          } catch (err) {
+            alert(`이미지 준비 실패: ${err.message}`);
+          }
+        }
+      })();
       return;
     }
     const statusSel = e.target.closest(".admin-order-status-select");
