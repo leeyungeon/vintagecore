@@ -38,48 +38,48 @@ window.VINTAGECORE_BRAND_PRODUCTS["THOM BROWNE"] = [
     "is_sold_out": false
   },
   {
-    "id": 1103,
+    "id": 1108,
     "category": "LONGSLEEVES",
-    "name": "Thom Browne Milano Stitch 4-Bar Crewneck Pullover Knit Medium Grey",
+    "name": "Thom Browne Milano Stitch 4-Bar Cardigan Black",
     "price": 89900,
     "size": "S",
-    "img": "brands/thom-browne/img-my33bhi83am4.jpg",
+    "img": "brands/thom-browne/img-my33r2807d3e.jpg",
     "is_sold_out": false
   },
   {
-    "id": 1104,
+    "id": 1109,
     "category": "LONGSLEEVES",
-    "name": "Thom Browne Milano Stitch 4-Bar Crewneck Pullover Knit Medium Grey",
+    "name": "Thom Browne Milano Stitch 4-Bar Cardigan Black",
     "price": 89900,
     "size": "M",
-    "img": "brands/thom-browne/img-my33bhi83am4.jpg",
+    "img": "brands/thom-browne/img-my33r2807d3e.jpg",
     "is_sold_out": false
   },
   {
-    "id": 1105,
+    "id": 1110,
     "category": "LONGSLEEVES",
-    "name": "Thom Browne Milano Stitch 4-Bar Crewneck Pullover Knit Medium Grey",
+    "name": "Thom Browne Milano Stitch 4-Bar Cardigan Black",
     "price": 89900,
     "size": "L",
-    "img": "brands/thom-browne/img-my33bhi83am4.jpg",
+    "img": "brands/thom-browne/img-my33r2807d3e.jpg",
     "is_sold_out": false
   },
   {
-    "id": 1106,
+    "id": 1111,
     "category": "LONGSLEEVES",
-    "name": "Thom Browne Milano Stitch 4-Bar Crewneck Pullover Knit Medium Grey",
+    "name": "Thom Browne Milano Stitch 4-Bar Cardigan Black",
     "price": 89900,
     "size": "XL",
-    "img": "brands/thom-browne/img-my33bhi83am4.jpg",
+    "img": "brands/thom-browne/img-my33r2807d3e.jpg",
     "is_sold_out": false
   },
   {
-    "id": 1107,
+    "id": 1112,
     "category": "LONGSLEEVES",
-    "name": "Thom Browne Milano Stitch 4-Bar Crewneck Pullover Knit Medium Grey",
+    "name": "Thom Browne Milano Stitch 4-Bar Cardigan Black",
     "price": 89900,
     "size": "2XL",
-    "img": "brands/thom-browne/img-my33bhi83am4.jpg",
+    "img": "brands/thom-browne/img-my33r2807d3e.jpg",
     "is_sold_out": false
   }
 ];
