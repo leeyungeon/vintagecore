@@ -146,60 +146,6 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "is_sold_out": false
   },
   {
-    "id": 972,
-    "category": "HOODIES",
-    "name": "BAPE 1st Camo Shark Full Zip Hoodie Yellow",
-    "price": 49800,
-    "size": "S",
-    "img": "brands/bape/a_231fb9fc624d4a79a4eae2d54b9f0693.webp, brands/bape/a_7ae5fdeeb2744474a72445296a802527.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 973,
-    "category": "HOODIES",
-    "name": "BAPE 1st Camo Shark Full Zip Hoodie Yellow",
-    "price": 49800,
-    "size": "M",
-    "img": "brands/bape/a_231fb9fc624d4a79a4eae2d54b9f0693.webp, brands/bape/a_7ae5fdeeb2744474a72445296a802527.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 974,
-    "category": "HOODIES",
-    "name": "BAPE 1st Camo Shark Full Zip Hoodie Yellow",
-    "price": 49800,
-    "size": "L",
-    "img": "brands/bape/a_231fb9fc624d4a79a4eae2d54b9f0693.webp, brands/bape/a_7ae5fdeeb2744474a72445296a802527.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 975,
-    "category": "HOODIES",
-    "name": "BAPE 1st Camo Shark Full Zip Hoodie Yellow",
-    "price": 49800,
-    "size": "XL",
-    "img": "brands/bape/a_231fb9fc624d4a79a4eae2d54b9f0693.webp, brands/bape/a_7ae5fdeeb2744474a72445296a802527.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 976,
-    "category": "HOODIES",
-    "name": "BAPE 1st Camo Shark Full Zip Hoodie Yellow",
-    "price": 49800,
-    "size": "2XL",
-    "img": "brands/bape/a_231fb9fc624d4a79a4eae2d54b9f0693.webp, brands/bape/a_7ae5fdeeb2744474a72445296a802527.webp",
-    "is_sold_out": false
-  },
-  {
-    "id": 977,
-    "category": "HOODIES",
-    "name": "BAPE 1st Camo Shark Full Zip Hoodie Yellow",
-    "price": 49800,
-    "size": "3XL",
-    "img": "brands/bape/a_231fb9fc624d4a79a4eae2d54b9f0693.webp, brands/bape/a_7ae5fdeeb2744474a72445296a802527.webp",
-    "is_sold_out": false
-  },
-  {
     "id": 995,
     "category": "HOODIES",
     "name": "BAPE Split Camo Shark Full Zip Hoodie Navy",
