@@ -189,41 +189,5 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "2XL",
     "img": "brands/bape/IMG_4395.jpeg, brands/bape/IMG_4396.jpeg",
     "is_sold_out": false
-  },
-  {
-    "id": 1049,
-    "category": "HOODIES",
-    "name": "test",
-    "price": 99000,
-    "size": "S",
-    "img": "brands/bape/img-my2sufscaj1w.jpg",
-    "is_sold_out": false
-  },
-  {
-    "id": 1050,
-    "category": "HOODIES",
-    "name": "test",
-    "price": 99000,
-    "size": "M",
-    "img": "brands/bape/img-my2sufscaj1w.jpg",
-    "is_sold_out": false
-  },
-  {
-    "id": 1051,
-    "category": "HOODIES",
-    "name": "test",
-    "price": 99000,
-    "size": "L",
-    "img": "brands/bape/img-my2sufscaj1w.jpg",
-    "is_sold_out": false
-  },
-  {
-    "id": 1052,
-    "category": "HOODIES",
-    "name": "test",
-    "price": 99000,
-    "size": "XL",
-    "img": "brands/bape/img-my2sufscaj1w.jpg",
-    "is_sold_out": false
   }
 ];
