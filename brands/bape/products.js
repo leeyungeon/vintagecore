@@ -324,5 +324,50 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "2XL",
     "img": "brands/bape/img-my32ptwigvst.jpg",
     "is_sold_out": false
+  },
+  {
+    "id": 1088,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo College T-Shirt Black Navy",
+    "price": 39900,
+    "size": "S",
+    "img": "brands/bape/img-my32xvwzeg22.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1089,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo College T-Shirt Black Navy",
+    "price": 39900,
+    "size": "M",
+    "img": "brands/bape/img-my32xvwzeg22.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1090,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo College T-Shirt Black Navy",
+    "price": 39900,
+    "size": "L",
+    "img": "brands/bape/img-my32xvwzeg22.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1091,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo College T-Shirt Black Navy",
+    "price": 39900,
+    "size": "XL",
+    "img": "brands/bape/img-my32xvwzeg22.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1092,
+    "category": "HOODIES",
+    "name": "BAPE Color Camo College T-Shirt Black Navy",
+    "price": 39900,
+    "size": "2XL",
+    "img": "brands/bape/img-my32xvwzeg22.jpg",
+    "is_sold_out": false
   }
 ];
