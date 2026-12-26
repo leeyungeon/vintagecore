@@ -98,31 +98,6 @@ window.openPolicyModal = function (key) {
   document.body.classList.add("modal-open");
 };
 
-window.selectPolicyTab = function (key) {
-  const tabs = document.querySelectorAll(".policy-tab[data-policy-tab]");
-  if (!tabs.length) return;
-  const tab = Array.from(tabs).find((el) => el.dataset.policyTab === key);
-  if (!tab) return;
-  tabs.forEach((el) => {
-    const active = el === tab;
-    el.classList.toggle("active", active);
-    el.setAttribute("aria-selected", String(active));
-  });
-  document.querySelectorAll(".policy-panel[data-policy-panel]").forEach((panel) => {
-    const active = panel.dataset.policyPanel === key;
-    panel.classList.toggle("active", active);
-    panel.hidden = !active;
-  });
-};
-
-window.openFooterPolicy = function (key) {
-  const map = { privacy: "privacy", refund: "shipping", shipping: "shipping", terms: "legal" };
-  const tabKey = map[key];
-  if (!tabKey) return;
-  window.selectPolicyTab(tabKey);
-  document.getElementById("policies")?.scrollIntoView({ behavior: "smooth", block: "start" });
-};
-
 window.closePolicyModal = function () {
   document.getElementById("policyModalOverlay")?.classList.add("hidden");
   const noticeHidden = document.getElementById("noticeOverlay")?.classList.contains("hidden");
@@ -726,10 +701,6 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#completeOrderBtn")) return window.completeOrder();
   if (e.target.closest("#policyModalCloseBtn")) return window.closePolicyModal();
   if (e.target.id === "policyModalOverlay") return window.closePolicyModal();
-  const policyTab = e.target.closest(".policy-tab[data-policy-tab]");
-  if (policyTab) return window.selectPolicyTab(policyTab.dataset.policyTab);
-  const footerPolicyBtn = e.target.closest(".footer-policy-btn[data-policy]");
-  if (footerPolicyBtn) return window.openFooterPolicy(footerPolicyBtn.dataset.policy);
   if (e.target.closest("#pdpBackBtn")) return closeProductDetail();
   if (e.target.closest("#pdpPrevImgBtn, #pdpPrevBtn")) return stepPdpGallery(-1);
   if (e.target.closest("#pdpNextImgBtn, #pdpNextBtn")) return stepPdpGallery(1);

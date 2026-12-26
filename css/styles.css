@@ -1462,35 +1462,6 @@
     .size-btn.selected { background: #000000; color: #ffffff; border-color: #000000; }
     .size-btn.sold-out, .size-btn:disabled { background: #f7f7f7; color: #aaaaaa; border-color: #e5e5e5; cursor: not-allowed; text-decoration: line-through; }
 
-    /* Terms & Policies */
-    .policy-section { background: #ffffff; border-top: 1px solid #e5e5e5; padding: 3rem 2rem; }
-    .policy-inner { max-width: 1380px; margin: 0 auto; }
-    .policy-inner > h2 { font-size: 1rem; font-weight: 800; color: #000000; margin-bottom: 1.2rem; padding-bottom: 0.7rem; border-bottom: 1px solid #000000; }
-    .policy-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.4rem; }
-    .policy-tab { background: #ffffff; border: 1px solid #cccccc; color: #555555; font-size: 0.78rem; font-weight: 700; padding: 0.6rem 1rem; cursor: pointer; }
-    .policy-tab:hover { border-color: #000000; color: #000000; }
-    .policy-tab.active { background: #000000; border-color: #000000; color: #ffffff; }
-    .policy-panel { display: none; font-size: 0.8rem; line-height: 1.85; color: #333333; }
-    .policy-panel.active { display: block; }
-    .policy-panel h3 { font-size: 0.84rem; font-weight: 800; color: #000000; margin: 1.5rem 0 0.6rem; }
-    .policy-panel h4 { font-size: 0.8rem; font-weight: 700; color: #000000; margin: 1rem 0 0.4rem; }
-    .policy-panel p + p { margin-top: 0.5rem; }
-    .policy-panel ul, .policy-panel ol { margin: 0.4rem 0 0.6rem; padding-left: 1.25rem; }
-    .policy-panel ul { list-style: disc; }
-    .policy-panel ol { list-style: decimal; }
-    .policy-panel li { margin-bottom: 0.25rem; }
-    .policy-panel .policy-subtitle { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; color: #000000; }
-    .policy-panel .policy-doc-title { font-size: 1rem; font-weight: 800; color: #000000; margin-top: 0.3rem; }
-    .policy-panel .policy-brandline { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: #777777; margin-top: 0.5rem; }
-    .policy-panel .policy-updated { font-size: 0.74rem; color: #777777; margin-top: 0.35rem; }
-    .policy-panel .policy-divider { border: none; border-top: 1px solid #d4d4d4; margin: 1.4rem 0; }
-    .policy-panel .policy-sign { margin-top: 1.8rem; font-weight: 800; color: #000000; }
-    .policy-panel .policy-tagline { font-size: 0.72rem; letter-spacing: 0.08em; color: #777777; margin-top: 0.2rem; }
-    @media (max-width: 720px) {
-      .policy-section { padding: 2.2rem 1rem; }
-      .policy-tab { font-size: 0.72rem; padding: 0.5rem 0.75rem; }
-    }
-
     /* Footer */
     .site-footer { background: #000000; color: #ffffff; padding: 3.5rem 2rem 3rem; margin-top: auto; flex-shrink: 0; }
     .footer-inner { max-width: 1380px; margin: 0 auto; }
@@ -1499,7 +1470,7 @@
     .footer-inquiry-link { font-size: 0.75rem; color: #e5e5e5; background: transparent; border: none; padding: 0; cursor: pointer; }
     .footer-inquiry-link:hover { color: #ffffff; text-decoration: underline; }
     .footer-policies { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 0.65rem; }
-    .footer-policy-btn { background: transparent; border: none; color: #d4d4d4; font-size: 0.72rem; font-weight: 600; cursor: pointer; padding: 0; }
+    .footer-policy-btn { background: transparent; border: none; color: #d4d4d4; font-size: 0.72rem; font-weight: 600; cursor: pointer; padding: 0; text-decoration: none; display: inline-block; }
     .footer-policy-btn:hover { color: #ffffff; text-decoration: underline; }
     .footer-copy { font-size: 0.72rem; color: #a3a3a3; }
     @media (max-width: 720px) {
