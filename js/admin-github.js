@@ -1542,6 +1542,7 @@ export async function loadAdminOrders() {
   container.innerHTML = data
     .map((o) => {
       const safeOrderId = escapeHtml(String(o.id)).replace(/'/g, "&#39;");
+      const safeOrderNumber = escapeHtml(String(o.order_number || "")).replace(/'/g, "&#39;");
       const safeStatus = allowedStatuses.includes(o.status) ? o.status : "입금대기";
       const profileCustoms = o.user_id ? customsMap.get(String(o.user_id)) || "" : "";
       const displayCustoms = o.customs_id || o.customsId || profileCustoms || "-";
@@ -1553,10 +1554,11 @@ export async function loadAdminOrders() {
           <div>통관고유번호: <strong>${escapeHtml(displayCustoms)}</strong></div>
           ${renderItemsListHtml(o.items)}
           <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${escapeHtml(safeStatus)}</strong></div>
-          <div style="margin-top:0.5rem;">
+          <div style="margin-top:0.5rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
             <select class="admin-order-status-select" data-order-id="${safeOrderId}">
               ${allowedStatuses.map((st) => `<option value="${escapeHtml(st)}" ${safeStatus === st ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
             </select>
+            <button type="button" class="btn btn-danger btn-sm admin-order-delete-btn" data-order-id="${safeOrderId}" data-order-number="${safeOrderNumber}">주문 삭제</button>
           </div>
         </div>
       `;
@@ -1576,6 +1578,21 @@ async function updateOrderStatus(orderId, status) {
   }
   await loadAdminOrders();
   alert(`상태가 '${status}'(으)로 변경되었습니다.`);
+}
+
+async function deleteOrder(orderId, orderNumber = "") {
+  if (typeof window.syncAuthState === "function") await window.syncAuthState();
+  if (!store.currentUser || !store.adminProfile) return alert("권한이 없습니다.");
+  const label = orderNumber ? `주문번호 ${orderNumber}` : `주문 ID ${orderId}`;
+  if (!confirm(`${label} 주문을 삭제하시겠습니까?\n삭제한 주문은 되돌릴 수 없습니다.`)) return;
+  const { data, error } = await supabase.from("orders").delete().eq("id", orderId).select("id");
+  if (error) {
+    await loadAdminOrders();
+    return alert(`삭제 실패: ${error.message}`);
+  }
+  await loadAdminOrders();
+  if (!data || data.length === 0) return alert("삭제 권한이 없거나 이미 삭제된 주문입니다.");
+  alert(`${label} 주문이 삭제되었습니다.`);
 }
 
 export async function refreshAdminAll() {
@@ -1913,6 +1930,8 @@ function bindManagementEvents(adminSec) {
     if (saveVarBtn) return saveVariantEdit(saveVarBtn.dataset.productId);
     const delVarBtn = e.target.closest(".delete-variant-btn");
     if (delVarBtn) return deleteVariantProduct(delVarBtn.dataset.productId, delVarBtn.dataset.productName, delVarBtn.dataset.productSize);
+    const delOrderBtn = e.target.closest(".admin-order-delete-btn");
+    if (delOrderBtn) return deleteOrder(delOrderBtn.dataset.orderId, delOrderBtn.dataset.orderNumber);
   });
 
   adminSec.addEventListener("change", (e) => {
