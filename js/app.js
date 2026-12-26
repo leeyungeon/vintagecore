@@ -59,52 +59,6 @@ import {
   openAdminPanel
 } from "./admin-github.js";
 
-const POLICY_CONTENTS = {
-  privacy: {
-    title: "개인정보 처리방침",
-    body: `
-      <p>• <strong>수집 항목:</strong> 이메일, 이름, 전화번호, 배송지 주소, 환불계좌 정보</p>
-      <p>• <strong>이용 목적:</strong> 회원가입, 주문 접수 및 무통장입금 확인, 상품 배송, 환불 처리</p>
-      <p>• <strong>문의:</strong> 카카오톡 ID <strong>vintage_core</strong></p>
-    `
-  },
-  refund: {
-    title: "교환 및 환불 안내",
-    body: `
-      <p>• 빈티지/아카이브 상품 특성상 미세한 사용감, 올 풀림, 연식 흔적은 불량 사유가 되지 않습니다.</p>
-      <p>• 상품 수령 후 7일 이내 미사용·원형 유지 상태에 한해 문의 접수가 가능하며, 단순 변심 반품 비용은 구매자 부담입니다.</p>
-      <p>• <strong>문의:</strong> 카카오톡 ID <strong>vintage_core</strong></p>
-    `
-  },
-  shipping: {
-    title: "배송 안내",
-    body: `
-      <p>• 무통장입금 확인 후 영업일 기준 1~3일 이내 출고됩니다.</p>
-      <p>• 택배사 사정 및 연휴 기간에는 배송이 다소 지연될 수 있습니다.</p>
-      <p>• <strong>문의:</strong> 카카오톡 ID <strong>vintage_core</strong></p>
-    `
-  }
-};
-
-window.openPolicyModal = function (key) {
-  const data = POLICY_CONTENTS[key];
-  const overlay = document.getElementById("policyModalOverlay");
-  const titleEl = document.getElementById("policyModalTitle");
-  const bodyEl = document.getElementById("policyModalBody");
-  if (!data || !overlay || !titleEl || !bodyEl) return;
-  titleEl.textContent = data.title;
-  bodyEl.innerHTML = data.body;
-  overlay.classList.remove("hidden");
-  document.body.classList.add("modal-open");
-};
-
-window.closePolicyModal = function () {
-  document.getElementById("policyModalOverlay")?.classList.add("hidden");
-  const noticeHidden = document.getElementById("noticeOverlay")?.classList.contains("hidden");
-  const sizeHidden = document.getElementById("sizeModalOverlay")?.classList.contains("hidden");
-  if (noticeHidden && sizeHidden) document.body.classList.remove("modal-open");
-};
-
 window.toggleSortDropdown = function (event) {
   event?.stopPropagation?.();
   const dropdown = document.getElementById("sortDropdown");
@@ -257,7 +211,6 @@ window.goHome = async function () {
     btn.classList.toggle("active", btn.dataset.sortValue === "featured");
   });
 
-  window.closePolicyModal?.();
   window.closeSizeModal?.();
   window.closeCartDrawer?.();
   window.closeCategoryDrawer?.();
@@ -699,8 +652,6 @@ document.addEventListener("click", (e) => {
     return window.showSection("signup");
   }
   if (e.target.closest("#completeOrderBtn")) return window.completeOrder();
-  if (e.target.closest("#policyModalCloseBtn")) return window.closePolicyModal();
-  if (e.target.id === "policyModalOverlay") return window.closePolicyModal();
   if (e.target.closest("#pdpBackBtn")) return closeProductDetail();
   if (e.target.closest("#pdpPrevImgBtn, #pdpPrevBtn")) return stepPdpGallery(-1);
   if (e.target.closest("#pdpNextImgBtn, #pdpNextBtn")) return stepPdpGallery(1);
@@ -724,7 +675,6 @@ document.addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeProductDetail();
-    window.closePolicyModal?.();
   }
   if (e.key === "Enter" || e.key === " ") {
     const card = e.target.closest(".product-card[data-group-idx]");

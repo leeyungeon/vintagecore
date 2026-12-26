@@ -336,8 +336,7 @@ export function closeCartDrawer() {
   document.getElementById("cartDrawerBackdrop")?.classList.add("hidden");
   const noticeHidden = document.getElementById("noticeOverlay")?.classList.contains("hidden");
   const sizeHidden = document.getElementById("sizeModalOverlay")?.classList.contains("hidden");
-  const policyHidden = document.getElementById("policyModalOverlay")?.classList.contains("hidden");
-  if (noticeHidden && sizeHidden && policyHidden) document.body.classList.remove("modal-open");
+  if (noticeHidden && sizeHidden) document.body.classList.remove("modal-open");
 }
 
 export function renderCart() {
