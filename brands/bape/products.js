@@ -599,7 +599,7 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "id": 1165,
     "category": "T-SHIRTS",
     "name": "BAPE ABC Camo By Bathing Ape T-Shirt Black Green",
-    "price": 99000,
+    "price": 39900,
     "size": "S",
     "img": "brands/bape/img-my4admvl55ln.jpg",
     "is_sold_out": false
@@ -608,7 +608,7 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "id": 1166,
     "category": "T-SHIRTS",
     "name": "BAPE ABC Camo By Bathing Ape T-Shirt Black Green",
-    "price": 99000,
+    "price": 39900,
     "size": "M",
     "img": "brands/bape/img-my4admvl55ln.jpg",
     "is_sold_out": false
@@ -617,7 +617,7 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "id": 1167,
     "category": "T-SHIRTS",
     "name": "BAPE ABC Camo By Bathing Ape T-Shirt Black Green",
-    "price": 99000,
+    "price": 39900,
     "size": "L",
     "img": "brands/bape/img-my4admvl55ln.jpg",
     "is_sold_out": false
@@ -626,7 +626,7 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "id": 1168,
     "category": "T-SHIRTS",
     "name": "BAPE ABC Camo By Bathing Ape T-Shirt Black Green",
-    "price": 99000,
+    "price": 39900,
     "size": "XL",
     "img": "brands/bape/img-my4admvl55ln.jpg",
     "is_sold_out": false
@@ -635,7 +635,7 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "id": 1169,
     "category": "T-SHIRTS",
     "name": "BAPE ABC Camo By Bathing Ape T-Shirt Black Green",
-    "price": 99000,
+    "price": 39900,
     "size": "2XL",
     "img": "brands/bape/img-my4admvl55ln.jpg",
     "is_sold_out": false
@@ -728,6 +728,51 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "price": 39900,
     "size": "2XL",
     "img": "brands/bape/img-my4afly7yrbu.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1180,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt White Purple",
+    "price": 39900,
+    "size": "S",
+    "img": "brands/bape/img-my4agju62y3l.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1181,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt White Purple",
+    "price": 39900,
+    "size": "M",
+    "img": "brands/bape/img-my4agju62y3l.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1182,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt White Purple",
+    "price": 39900,
+    "size": "L",
+    "img": "brands/bape/img-my4agju62y3l.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1183,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt White Purple",
+    "price": 39900,
+    "size": "XL",
+    "img": "brands/bape/img-my4agju62y3l.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1184,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt White Purple",
+    "price": 39900,
+    "size": "2XL",
+    "img": "brands/bape/img-my4agju62y3l.jpg",
     "is_sold_out": false
   }
 ];
