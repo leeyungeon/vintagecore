@@ -504,5 +504,95 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "2XL",
     "img": "brands/bape/img-my48qx67abm1.jpg",
     "is_sold_out": false
+  },
+  {
+    "id": 1155,
+    "category": "LONGSLEEVES",
+    "name": "BAPE Japan College City L/S T-Shirt Black",
+    "price": 49900,
+    "size": "S",
+    "img": "brands/bape/img-my48s7tu4vv9.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1156,
+    "category": "LONGSLEEVES",
+    "name": "BAPE Japan College City L/S T-Shirt Black",
+    "price": 49900,
+    "size": "M",
+    "img": "brands/bape/img-my48s7tu4vv9.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1157,
+    "category": "LONGSLEEVES",
+    "name": "BAPE Japan College City L/S T-Shirt Black",
+    "price": 49900,
+    "size": "L",
+    "img": "brands/bape/img-my48s7tu4vv9.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1158,
+    "category": "LONGSLEEVES",
+    "name": "BAPE Japan College City L/S T-Shirt Black",
+    "price": 49900,
+    "size": "XL",
+    "img": "brands/bape/img-my48s7tu4vv9.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1159,
+    "category": "LONGSLEEVES",
+    "name": "BAPE Japan College City L/S T-Shirt Black",
+    "price": 49900,
+    "size": "2XL",
+    "img": "brands/bape/img-my48s7tu4vv9.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1160,
+    "category": "T-SHIRTS",
+    "name": "BAPE Line Camo Big Ape Head T-Shirt White",
+    "price": 39900,
+    "size": "S",
+    "img": "brands/bape/img-my4aaqosmvba.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1161,
+    "category": "T-SHIRTS",
+    "name": "BAPE Line Camo Big Ape Head T-Shirt White",
+    "price": 39900,
+    "size": "M",
+    "img": "brands/bape/img-my4aaqosmvba.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1162,
+    "category": "T-SHIRTS",
+    "name": "BAPE Line Camo Big Ape Head T-Shirt White",
+    "price": 39900,
+    "size": "L",
+    "img": "brands/bape/img-my4aaqosmvba.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1163,
+    "category": "T-SHIRTS",
+    "name": "BAPE Line Camo Big Ape Head T-Shirt White",
+    "price": 39900,
+    "size": "XL",
+    "img": "brands/bape/img-my4aaqosmvba.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1164,
+    "category": "T-SHIRTS",
+    "name": "BAPE Line Camo Big Ape Head T-Shirt White",
+    "price": 39900,
+    "size": "2XL",
+    "img": "brands/bape/img-my4aaqosmvba.jpg",
+    "is_sold_out": false
   }
 ];
