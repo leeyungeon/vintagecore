@@ -1462,6 +1462,23 @@
     .size-btn.selected { background: #000000; color: #ffffff; border-color: #000000; }
     .size-btn.sold-out, .size-btn:disabled { background: #f7f7f7; color: #aaaaaa; border-color: #e5e5e5; cursor: not-allowed; text-decoration: line-through; }
 
+    /* Privacy Policy */
+    .privacy-section { background: #ffffff; border-top: 1px solid #e5e5e5; padding: 3rem 2rem; }
+    .privacy-inner { max-width: 1380px; margin: 0 auto; }
+    .privacy-inner > h2 { font-size: 1rem; font-weight: 800; color: #000000; margin-bottom: 1.2rem; padding-bottom: 0.7rem; border-bottom: 1px solid #000000; }
+    .privacy-content { font-size: 0.8rem; line-height: 1.85; color: #333333; }
+    .privacy-content h3 { font-size: 0.84rem; font-weight: 800; color: #000000; margin: 1.5rem 0 0.6rem; }
+    .privacy-content h4 { font-size: 0.8rem; font-weight: 700; color: #000000; margin: 1rem 0 0.4rem; }
+    .privacy-content p + p { margin-top: 0.5rem; }
+    .privacy-content ul, .privacy-content ol { margin: 0.4rem 0 0.6rem; padding-left: 1.25rem; }
+    .privacy-content ul { list-style: disc; }
+    .privacy-content ol { list-style: decimal; }
+    .privacy-content li { margin-bottom: 0.25rem; }
+    .privacy-content .privacy-sign { margin-top: 1.8rem; font-weight: 800; color: #000000; }
+    @media (max-width: 720px) {
+      .privacy-section { padding: 2.2rem 1rem; }
+    }
+
     /* Footer */
     .site-footer { background: #000000; color: #ffffff; padding: 3.5rem 2rem 3rem; margin-top: auto; flex-shrink: 0; }
     .footer-inner { max-width: 1380px; margin: 0 auto; }
