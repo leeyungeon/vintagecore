@@ -594,5 +594,50 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "2XL",
     "img": "brands/bape/img-my4aaqosmvba.jpg",
     "is_sold_out": false
+  },
+  {
+    "id": 1165,
+    "category": "T-SHIRTS",
+    "name": "BAPE ABC Camo By Bathing Ape T-Shirt Black Green",
+    "price": 99000,
+    "size": "S",
+    "img": "brands/bape/img-my4admvl55ln.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1166,
+    "category": "T-SHIRTS",
+    "name": "BAPE ABC Camo By Bathing Ape T-Shirt Black Green",
+    "price": 99000,
+    "size": "M",
+    "img": "brands/bape/img-my4admvl55ln.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1167,
+    "category": "T-SHIRTS",
+    "name": "BAPE ABC Camo By Bathing Ape T-Shirt Black Green",
+    "price": 99000,
+    "size": "L",
+    "img": "brands/bape/img-my4admvl55ln.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1168,
+    "category": "T-SHIRTS",
+    "name": "BAPE ABC Camo By Bathing Ape T-Shirt Black Green",
+    "price": 99000,
+    "size": "XL",
+    "img": "brands/bape/img-my4admvl55ln.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1169,
+    "category": "T-SHIRTS",
+    "name": "BAPE ABC Camo By Bathing Ape T-Shirt Black Green",
+    "price": 99000,
+    "size": "2XL",
+    "img": "brands/bape/img-my4admvl55ln.jpg",
+    "is_sold_out": false
   }
 ];
