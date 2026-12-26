@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';">
   <title>VINTAGECORE - 레플리카 전문 샵</title>
   <link rel="preload" as="image" href="banner1.webp" fetchpriority="high">
   <link rel="preconnect" href="https://esm.sh" crossorigin>
@@ -13,6 +13,7 @@
   <link rel="modulepreload" href="js/app.js">
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/notice.js" defer></script>
+  <script src="js/home.js" defer></script>
 </head>
 <body>
   <!-- 공지 모달 -->
@@ -36,7 +37,7 @@
         </label>
       </div>
       <p id="noticeWarn" class="notice-warn">본 상품들은 레플리카입니다. 모든 항목에 동의해야 입장할 수 있습니다.</p>
-      <button type="button" id="enterShopBtn" class="btn" onclick="enterShop()" disabled>동의하고 입장하기</button>
+      <button type="button" id="enterShopBtn" class="btn" disabled>동의하고 입장하기</button>
     </div>
   </div>
 
@@ -77,7 +78,7 @@
     <nav>
       <span id="userStatus" class="user-badge"></span>
       <button id="openNoticeNavBtn" type="button">공지보기</button>
-      <button id="cartNavBtn" type="button" onclick="openCartDrawer()">카트 (<span id="cartCount">0</span>)</button>
+      <button id="cartNavBtn" type="button">카트 (<span id="cartCount">0</span>)</button>
       <button id="myOrdersNavBtn" type="button" style="display:none;">내 주문</button>
       <button id="accountNavBtn" type="button" style="display:none;">계정 설정</button>
       <button id="authBtn" type="button">회원가입</button>
@@ -87,138 +88,6 @@
     </nav>
   </header>
 
-<script>
-(function() {
-  var homeRequestSeq = 0;
-
-  function forceShowShopSection() {
-    var sections = document.querySelectorAll("section");
-    for (var i = 0; i < sections.length; i++) {
-      var sec = sections[i];
-      if (sec.id === "shop") {
-        sec.hidden = false;
-        sec.style.display = "";
-        sec.classList.remove("brand-view");
-        sec.classList.add("active");
-      } else {
-        sec.classList.remove("active", "open");
-        sec.hidden = true;
-        sec.style.display = "none";
-      }
-    }
-
-    var heading = document.getElementById("shopSectionHeading");
-    if (heading) heading.textContent = "전체상품";
-
-    var pdpSec = document.getElementById("productDetail");
-    if (pdpSec) {
-      pdpSec.classList.remove("active", "open");
-      pdpSec.hidden = true;
-      pdpSec.style.display = "none";
-    }
-
-    var adminSec = document.getElementById("admin");
-    if (adminSec) {
-      adminSec.classList.remove("active");
-      adminSec.setAttribute("aria-hidden", "true");
-    }
-
-    document.body.classList.remove("modal-open", "drawer-open");
-    document.documentElement.classList.remove("modal-open");
-  }
-
-  function resetHeroTrackToFirstSlide() {
-    var track = document.getElementById("heroTrack");
-    if (!track) return;
-
-    var hasClones = track.querySelector('[data-clone="true"]') !== null;
-    var pct = hasClones ? 100 : 0;
-
-    track.classList.add("no-transition");
-    track.style.transition = "none";
-    track.style.webkitTransition = "none";
-    track.style.transform = "translate3d(-" + pct + "%, 0, 0)";
-    void track.offsetHeight;
-    track.style.transition = "";
-    track.style.webkitTransition = "";
-    requestAnimationFrame(function() {
-      track.classList.remove("no-transition");
-    });
-  }
-
-  // Ensure any subsequent section/modal/drawer trigger (like clicking a product card) restores display/hidden states cleanly
-  document.addEventListener("click", function(e) {
-    var target = e.target;
-    if (!target) return;
-
-    // If user clicks a product card or size/detail trigger while #shop or #productDetail/modal was hidden by home reset,
-    // allow normal handlers to run without blocking them.
-    var card = target.closest && target.closest(".product-card[data-group-idx], [data-group-idx], .product-item, .product-card");
-    if (card) {
-      var shopSec = document.getElementById("shop");
-      if (shopSec) {
-        shopSec.hidden = false;
-        shopSec.style.display = "";
-      }
-      var pdpSec = document.getElementById("productDetail");
-      if (pdpSec) {
-        pdpSec.hidden = false;
-        pdpSec.style.display = "";
-      }
-      var modalOverlay = document.getElementById("sizeModalOverlay");
-      if (modalOverlay) {
-        modalOverlay.style.display = "";
-      }
-    }
-  }, { capture: true });
-
-  function handleBrandHomeClick(e) {
-    if (e) {
-      e.preventDefault();
-      e.stopPropagation();
-    }
-
-    var seq = ++homeRequestSeq;
-    forceShowShopSection();
-    resetHeroTrackToFirstSlide();
-    if (window.scrollY > 0) {
-      window.scrollTo(0, 0);
-    }
-
-    if (typeof window.goHome === "function") {
-      try {
-        var res = window.goHome();
-        if (res && typeof res.then === "function") {
-          res.then(function() {
-            if (seq === homeRequestSeq) {
-              forceShowShopSection();
-              resetHeroTrackToFirstSlide();
-            }
-          }).catch(function() {
-            if (seq === homeRequestSeq) {
-              forceShowShopSection();
-              resetHeroTrackToFirstSlide();
-            }
-          });
-        }
-      } catch (_err) {
-        forceShowShopSection();
-      }
-    }
-  }
-
-  window.resetHeroTrackToFirstSlide = resetHeroTrackToFirstSlide;
-  window.forceShowShopSection = forceShowShopSection;
-
-  document.addEventListener("DOMContentLoaded", function() {
-    var brandBtn = document.getElementById("brandHomeBtn");
-    if (brandBtn) {
-      brandBtn.style.cursor = "pointer";
-      brandBtn.addEventListener("click", handleBrandHomeClick);
-    }
-  });
-})();
-</script>
   <div class="container">
     <!-- 1. 상품 목록 -->
     <section id="shop" class="section active">
@@ -280,7 +149,7 @@
     <!-- 1-2. 상품 상세 (PDP) -->
     <section id="productDetail" class="section" role="dialog" aria-modal="true" aria-label="상품 상세 정보">
       <div class="pdp-inner">
-        <button type="button" class="pdp-back-btn" onclick="closeProductDetail()">‹ 목록으로 돌아가기</button>
+        <button type="button" id="pdpBackBtn" class="pdp-back-btn">‹ 목록으로 돌아가기</button>
         <div class="pdp-layout">
           <div class="pdp-thumbs" id="pdpThumbs"></div>
           <div class="pdp-main-gallery">
@@ -328,7 +197,7 @@
     <!-- 2. 회원가입 -->
     <section id="signup" class="section">
       <h2>회원가입</h2>
-      <form id="signupForm" method="post" action="javascript:void(0);">
+      <form id="signupForm">
         <div class="form-group">
           <label for="signupEmail">이메일 (로그인용)</label>
           <input type="email" id="signupEmail" autocomplete="email" required placeholder="example@email.com">
@@ -376,7 +245,7 @@
     <!-- 3. 로그인 -->
     <section id="login" class="section">
       <h2>로그인</h2>
-      <form id="loginForm" method="post" action="javascript:void(0);">
+      <form id="loginForm">
         <div class="form-group">
           <label for="loginEmail">이메일</label>
           <input type="email" id="loginEmail" autocomplete="email" required>
@@ -392,7 +261,7 @@
     <!-- 4. 장바구니 -->
     <section id="cart" class="section">
       <div class="cart-top-bar">
-        <button type="button" class="cart-continue-btn" onclick="goHome()">‹ 계속 쇼핑하기</button>
+        <button type="button" id="cartContinueBtn" class="cart-continue-btn">‹ 계속 쇼핑하기</button>
         <h2 class="cart-page-title">카트</h2>
         <span class="cart-item-count" id="cartPageCount">0 품목(들)</span>
       </div>
@@ -414,7 +283,7 @@
           <span>총</span>
           <span id="cartTotal">₩0</span>
         </div>
-        <button type="button" id="cartCheckoutBtn" class="cart-checkout-btn" onclick="goToCheckout()">구매하기</button>
+        <button type="button" id="cartCheckoutBtn" class="cart-checkout-btn">구매하기</button>
       </div>
     </section>
 
@@ -448,7 +317,7 @@
         <p style="font-size:0.78rem; color:#555555; margin-bottom:1.1rem;">
           회원 정보와 개인통관고유부호를 수정하면 Supabase <code>profiles</code> 테이블과 계정 메타데이터에 반영되며, 주문 시 기본 정보로 사용됩니다.
         </p>
-        <form id="accountSettingsForm" method="post" action="javascript:void(0);">
+        <form id="accountSettingsForm">
           <div class="form-group">
             <label for="accEmail">이메일 (로그인 계정)</label>
             <input type="email" id="accEmail" readonly style="background:#f3f3f3; color:#555555;">
@@ -485,10 +354,10 @@
   </div>
 
   <!-- 슬라이드오버 카트 드로어 -->
-  <div id="cartDrawerBackdrop" class="cart-drawer-backdrop hidden" onclick="closeCartDrawer()"></div>
+  <div id="cartDrawerBackdrop" class="cart-drawer-backdrop hidden"></div>
   <aside id="cartDrawer" class="cart-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
     <div class="cart-drawer-header">
-      <button type="button" class="cart-drawer-close" onclick="closeCartDrawer()" aria-label="카트 닫기">✕</button>
+      <button type="button" id="closeCartDrawerBtn" class="cart-drawer-close" aria-label="카트 닫기">✕</button>
       <div id="cartDrawerTitle" class="cart-drawer-title">카트</div>
       <span id="cartDrawerCount" class="cart-drawer-count">품목(들)</span>
     </div>
@@ -509,8 +378,8 @@
         <span id="cartDrawerTotal">₩0</span>
       </div>
       <div class="cart-drawer-actions">
-        <button type="button" class="cart-drawer-btn" onclick="openFullCartPage()">장바구니보기</button>
-        <button type="button" class="cart-drawer-btn" onclick="checkoutFromDrawer()">구매하기</button>
+        <button type="button" id="openFullCartBtn" class="cart-drawer-btn">장바구니보기</button>
+        <button type="button" id="drawerCheckoutBtn" class="cart-drawer-btn">구매하기</button>
       </div>
     </div>
   </aside>
@@ -531,13 +400,13 @@
     </div>
   </footer>
 
-  <script src="brands/stone-island/products.js" defer onerror="void(0)"></script>
-  <script src="brands/bape/products.js" defer onerror="void(0)"></script>
-  <script src="brands/polo-ralph-lauren/products.js" defer onerror="void(0)"></script>
-  <script src="brands/chrome-hearts/products.js" defer onerror="void(0)"></script>
-  <script src="brands/cp-company/products.js" defer onerror="void(0)"></script>
-  <script src="brands/supreme/products.js" defer onerror="void(0)"></script>
-  <script src="brands/thom-browne/products.js" defer onerror="void(0)"></script>
+  <script src="brands/stone-island/products.js" defer></script>
+  <script src="brands/bape/products.js" defer></script>
+  <script src="brands/polo-ralph-lauren/products.js" defer></script>
+  <script src="brands/chrome-hearts/products.js" defer></script>
+  <script src="brands/cp-company/products.js" defer></script>
+  <script src="brands/supreme/products.js" defer></script>
+  <script src="brands/thom-browne/products.js" defer></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

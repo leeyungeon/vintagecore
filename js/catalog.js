@@ -525,7 +525,7 @@ export function renderPromoBanner() {
     const safeLink = sanitizeUrl(cfg.link);
     const linkAttrs = safeLink
       ? `href="${escapeHtml(safeLink)}"${/^https?:\/\//i.test(safeLink) ? ' target="_blank" rel="noopener noreferrer"' : ""}`
-      : `href="javascript:void(0);"`;
+      : `role="presentation"`;
 
     const cardHtml = `
       <a class="promo-banner-card ${safeLink ? "" : "no-link"}" ${linkAttrs} style="background-color:${escapeHtml(bgHex)}; justify-content:${justify}; margin-bottom:1rem;">

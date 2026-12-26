@@ -641,12 +641,10 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("#drawerCheckoutBtn")) return window.checkoutFromDrawer();
   if (e.target.closest("#cartCheckoutBtn")) return window.goToCheckout();
   if (e.target.closest("#cartContinueBtn")) return window.goHome();
-  if (e.target.closest("#signupSubmitBtn")) return window.signup();
   if (e.target.closest("#showLoginLink")) {
     e.preventDefault();
     return window.showSection("login");
   }
-  if (e.target.closest("#loginSubmitBtn")) return window.login();
   if (e.target.closest("#showSignupLink")) {
     e.preventDefault();
     return window.showSection("signup");
@@ -688,6 +686,12 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("submit", (e) => {
   if (e.target.id === "accountSettingsForm") {
     handleAccountSettingsSubmit(e);
+  } else if (e.target.id === "signupForm") {
+    e.preventDefault();
+    window.signup();
+  } else if (e.target.id === "loginForm") {
+    e.preventDefault();
+    window.login();
   }
 });
 

@@ -900,14 +900,31 @@ const VERCEL_SECURITY_CONFIG_JSON =
             { key: "X-Content-Type-Options", value: "nosniff" },
             { key: "X-Frame-Options", value: "DENY" },
             { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-            { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+            { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+            { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
             {
               key: "Content-Security-Policy",
               value:
-                "default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
+                "default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
             }
           ]
+        },
+        {
+          source: "/banner1.webp",
+          headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }]
+        },
+        {
+          source: "/banner2.webp",
+          headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }]
+        },
+        {
+          source: "/banner3.webp",
+          headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }]
         }
+      ],
+      redirects: [
+        { source: "/README.md", destination: "/", permanent: false },
+        { source: "/supabase_promo_banners.sql", destination: "/", permanent: false }
       ]
     },
     null,
@@ -1083,11 +1100,11 @@ function getAdminGroupThumbHtml(grp) {
   return `
     <div style="width:60px; height:60px; flex:0 0 60px; position:relative; border:1px solid #e5e5e5; border-radius:4px; background:#f7f7f7; overflow:hidden; display:flex; align-items:center; justify-content:center;">
       <img
+        class="admin-group-thumb-img"
         src="${escapeHtml(chosenUrl)}"
         alt="${escapeHtml(grp.name || "")}"
         loading="lazy"
         style="width:100%; height:100%; object-fit:cover; display:block;"
-        onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"
       >
       <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#888; font-size:0.65rem; font-weight:700; text-align:center; padding:2px;">${label}</span>
     </div>
@@ -1512,7 +1529,7 @@ export async function loadAdminOrders() {
   const container = document.getElementById("adminOrdersList");
   if (!container) return;
   if (error) {
-    container.innerHTML = `조회 오류: ${error.message}`;
+    container.innerHTML = `조회 오류: ${escapeHtml(error.message)}`;
     return;
   }
   if (!data || data.length === 0) {
@@ -1758,6 +1775,17 @@ export function teardownAdminPanel() {
 function bindManagementEvents(adminSec) {
   if (!adminSec || adminSec.dataset.eventsBound === "true") return;
   adminSec.dataset.eventsBound = "true";
+
+  adminSec.addEventListener(
+    "error",
+    (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== "IMG" || !img.classList.contains("admin-group-thumb-img")) return;
+      img.style.display = "none";
+      if (img.nextElementSibling) img.nextElementSibling.style.display = "flex";
+    },
+    true
+  );
 
   adminSec.addEventListener("click", (e) => {
     if (!ensureAdminGate()) return;

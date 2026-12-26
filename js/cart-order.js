@@ -323,6 +323,17 @@ export function removeFromCart(index) {
   renderCart();
 }
 
+document.addEventListener("click", (e) => {
+  const btn = e.target?.closest?.("[data-cart-action]");
+  if (!btn) return;
+  const idx = Number(btn.dataset.idx);
+  if (!Number.isInteger(idx) || idx < 0) return;
+  const action = btn.dataset.cartAction;
+  if (action === "dec") updateCartQty(idx, -1);
+  else if (action === "inc") updateCartQty(idx, 1);
+  else if (action === "remove") removeFromCart(idx);
+});
+
 export function openCartDrawer() {
   window.closeCategoryDrawer?.();
   renderCart();
@@ -388,12 +399,12 @@ export function renderCart() {
               <div class="cart-item-unit-price">₩${unitPrice.toLocaleString()}</div>
             </div>
             <div class="cart-qty-control" aria-label="수량 조절">
-              <button type="button" class="cart-qty-btn" onclick="updateCartQty(${idx}, -1)" aria-label="수량 감소">-</button>
+              <button type="button" class="cart-qty-btn" data-cart-action="dec" data-idx="${idx}" aria-label="수량 감소">-</button>
               <span class="cart-qty-val">${qty}</span>
-              <button type="button" class="cart-qty-btn" onclick="updateCartQty(${idx}, 1)" aria-label="수량 증가">+</button>
+              <button type="button" class="cart-qty-btn" data-cart-action="inc" data-idx="${idx}" aria-label="수량 증가">+</button>
             </div>
             <div class="cart-item-line-total">₩${(unitPrice * qty).toLocaleString()}</div>
-            <button type="button" class="cart-remove-btn" onclick="removeFromCart(${idx})" aria-label="상품 삭제">✕</button>
+            <button type="button" class="cart-remove-btn" data-cart-action="remove" data-idx="${idx}" aria-label="상품 삭제">✕</button>
           </div>
         `;
       })
@@ -418,11 +429,11 @@ export function renderCart() {
               <div class="cart-drawer-item-sub">Size: ${escapeHtml(item.size)}</div>
               <div class="cart-drawer-item-price">₩${unitPrice.toLocaleString()}</div>
             </div>
-            <button type="button" class="cart-drawer-remove" onclick="removeFromCart(${idx})" aria-label="상품 삭제">✕</button>
+            <button type="button" class="cart-drawer-remove" data-cart-action="remove" data-idx="${idx}" aria-label="상품 삭제">✕</button>
             <div class="cart-drawer-qty" aria-label="수량 조절">
-              <button type="button" class="cart-drawer-qty-btn" onclick="updateCartQty(${idx}, -1)" aria-label="수량 감소">-</button>
+              <button type="button" class="cart-drawer-qty-btn" data-cart-action="dec" data-idx="${idx}" aria-label="수량 감소">-</button>
               <span class="cart-drawer-qty-val">${qty}</span>
-              <button type="button" class="cart-drawer-qty-btn" onclick="updateCartQty(${idx}, 1)" aria-label="수량 증가">+</button>
+              <button type="button" class="cart-drawer-qty-btn" data-cart-action="inc" data-idx="${idx}" aria-label="수량 증가">+</button>
             </div>
           </div>
         `;
@@ -687,7 +698,7 @@ export async function loadMyOrders() {
 
   const container = document.getElementById("myOrdersList");
   if (error) {
-    container.innerHTML = `조회 오류: ${error.message}`;
+    container.innerHTML = `조회 오류: ${escapeHtml(error.message)}`;
     return;
   }
   if (!data || data.length === 0) {
