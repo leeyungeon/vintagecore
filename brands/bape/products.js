@@ -459,5 +459,50 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "2XL",
     "img": "brands/bape/img-my332oxo5uce.jpg",
     "is_sold_out": false
+  },
+  {
+    "id": 1150,
+    "category": "LONGSLEEVES",
+    "name": "BAPE College L/S T-Shirt White",
+    "price": 49900,
+    "size": "S",
+    "img": "brands/bape/img-my48qx67abm1.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1151,
+    "category": "LONGSLEEVES",
+    "name": "BAPE College L/S T-Shirt White",
+    "price": 49900,
+    "size": "M",
+    "img": "brands/bape/img-my48qx67abm1.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1152,
+    "category": "LONGSLEEVES",
+    "name": "BAPE College L/S T-Shirt White",
+    "price": 49900,
+    "size": "L",
+    "img": "brands/bape/img-my48qx67abm1.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1153,
+    "category": "LONGSLEEVES",
+    "name": "BAPE College L/S T-Shirt White",
+    "price": 49900,
+    "size": "XL",
+    "img": "brands/bape/img-my48qx67abm1.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1154,
+    "category": "LONGSLEEVES",
+    "name": "BAPE College L/S T-Shirt White",
+    "price": 49900,
+    "size": "2XL",
+    "img": "brands/bape/img-my48qx67abm1.jpg",
+    "is_sold_out": false
   }
 ];
