@@ -639,5 +639,95 @@ window.VINTAGECORE_BRAND_PRODUCTS["BAPE"] = [
     "size": "2XL",
     "img": "brands/bape/img-my4admvl55ln.jpg",
     "is_sold_out": false
+  },
+  {
+    "id": 1170,
+    "category": "T-SHIRTS",
+    "name": "BAPE ABC Camo By Bathing Ape T-Shirt White Green",
+    "price": 39900,
+    "size": "S",
+    "img": "brands/bape/img-my4aeqhh0ukj.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1171,
+    "category": "T-SHIRTS",
+    "name": "BAPE ABC Camo By Bathing Ape T-Shirt White Green",
+    "price": 39900,
+    "size": "M",
+    "img": "brands/bape/img-my4aeqhh0ukj.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1172,
+    "category": "T-SHIRTS",
+    "name": "BAPE ABC Camo By Bathing Ape T-Shirt White Green",
+    "price": 39900,
+    "size": "L",
+    "img": "brands/bape/img-my4aeqhh0ukj.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1173,
+    "category": "T-SHIRTS",
+    "name": "BAPE ABC Camo By Bathing Ape T-Shirt White Green",
+    "price": 39900,
+    "size": "XL",
+    "img": "brands/bape/img-my4aeqhh0ukj.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1174,
+    "category": "T-SHIRTS",
+    "name": "BAPE ABC Camo By Bathing Ape T-Shirt White Green",
+    "price": 39900,
+    "size": "2XL",
+    "img": "brands/bape/img-my4aeqhh0ukj.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1175,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt White Red",
+    "price": 39900,
+    "size": "S",
+    "img": "brands/bape/img-my4afly7yrbu.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1176,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt White Red",
+    "price": 39900,
+    "size": "M",
+    "img": "brands/bape/img-my4afly7yrbu.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1177,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt White Red",
+    "price": 39900,
+    "size": "L",
+    "img": "brands/bape/img-my4afly7yrbu.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1178,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt White Red",
+    "price": 39900,
+    "size": "XL",
+    "img": "brands/bape/img-my4afly7yrbu.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1179,
+    "category": "T-SHIRTS",
+    "name": "BAPE Color Camo College T-Shirt White Red",
+    "price": 39900,
+    "size": "2XL",
+    "img": "brands/bape/img-my4afly7yrbu.jpg",
+    "is_sold_out": false
   }
 ];
