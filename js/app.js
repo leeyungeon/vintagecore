@@ -764,13 +764,19 @@ window.addEventListener("DOMContentLoaded", async () => {
   refreshBrandAndSubtypeLists([]);
   renderBrandAndSubtypeControls();
   renderCart();
-  await fetchPromoBannersFromSupabase();
-  renderPromoBanner();
-  await syncAuthState();
-  await loadProducts({}, () => {
+
+  const bannersTask = fetchPromoBannersFromSupabase()
+    .then(() => renderPromoBanner())
+    .catch((err) => safeConsoleError("PROMO_BANNER_FETCH", err));
+
+  const authTask = syncAuthState().catch((err) => safeConsoleError("AUTH_SYNC", err));
+
+  const productsTask = loadProducts({}, () => {
     syncOpenSizeModal();
     if (ensureAdminGate() && document.getElementById("admin")?.classList.contains("active")) {
       renderAdminStockList();
     }
-  });
+  }).catch((err) => safeConsoleError("PRODUCTS_INIT", err));
+
+  await Promise.allSettled([bannersTask, authTask, productsTask]);
 });

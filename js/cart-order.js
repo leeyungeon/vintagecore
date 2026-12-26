@@ -179,7 +179,7 @@ function renderPdpRelated(currentGrp) {
       const safeName = escapeHtml(grp.name);
       return `
         <div class="product-card" role="button" tabindex="0" data-group-idx="${idx}">
-          <div class="product-img">${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" decoding="async">` : "VINTAGECORE"}</div>
+          <div class="product-img">${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${safeName}" loading="lazy" decoding="async">` : "VINTAGECORE"}</div>
           <h3>${safeName}</h3>
           <p class="product-price">₩${Number(grp.price).toLocaleString()}</p>
           ${allSoldOut ? '<p class="product-soldout-label">매진</p>' : ""}
