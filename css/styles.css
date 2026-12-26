@@ -1467,7 +1467,7 @@
     .footer-inner { max-width: 1380px; margin: 0 auto; }
     .footer-top { margin-bottom: 2.2rem; }
     .footer-heading { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; margin-bottom: 0.75rem; }
-    .footer-inquiry-link { font-size: 0.75rem; color: #e5e5e5; background: transparent; border: none; padding: 0; cursor: pointer; }
+    .footer-inquiry-link { font-size: 0.75rem; color: #e5e5e5; background: transparent; border: none; padding: 0; cursor: pointer; text-decoration: none; display: inline-block; }
     .footer-inquiry-link:hover { color: #ffffff; text-decoration: underline; }
     .footer-policies { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 0.65rem; }
     .footer-policy-btn { background: transparent; border: none; color: #d4d4d4; font-size: 0.72rem; font-weight: 600; cursor: pointer; padding: 0; text-decoration: none; display: inline-block; }
