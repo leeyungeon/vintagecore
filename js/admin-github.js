@@ -1606,6 +1606,14 @@ function formatSalesBucketShortLabel(period, startStr) {
   return `${p.m}/${p.d}`;
 }
 
+const SALES_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function formatSalesDateDots(dateStr) {
+  const p = parseSalesBucketDate(dateStr);
+  if (!p) return String(dateStr || "");
+  return `${p.y}.${String(p.m).padStart(2, "0")}.${String(p.d).padStart(2, "0")}`;
+}
+
 export async function loadAdminSalesStats(period = adminSalesPeriod) {
   adminSalesPeriod = ADMIN_SALES_PERIODS[period] ? period : "day";
   if (!ensureAdminGate()) return;
@@ -1615,19 +1623,33 @@ export async function loadAdminSalesStats(period = adminSalesPeriod) {
   const totalEl = document.getElementById("adminSalesTotal");
   const countEl = document.getElementById("adminSalesOrderCount");
   const rangeEl = document.getElementById("adminSalesRange");
+  const startInput = document.getElementById("adminSalesStartDate");
+  const endInput = document.getElementById("adminSalesEndDate");
+  const startVal = String(startInput?.value || "").trim();
+  const endVal = String(endInput?.value || "").trim();
+  const hasStart = SALES_DATE_PATTERN.test(startVal);
+  const hasEnd = SALES_DATE_PATTERN.test(endVal);
+  if (hasStart !== hasEnd) return alert("시작일과 종료일을 모두 선택해 주세요.");
+  if (hasStart && startVal > endVal) return alert("시작일은 종료일보다 늦을 수 없습니다.");
+  const useRange = hasStart && hasEnd;
   if (!listEl || !chartEl) return;
   const reqSeq = ++adminSalesRequestSeq;
 
-  if (rangeEl) rangeEl.innerText = `최근 ${cfg.limit}${cfg.unitLabel} · 입금확인·배송중·완료 주문 기준 · 한국 시간(Asia/Seoul) 기준`;
+  const rangeNote = useRange
+    ? `${formatSalesDateDots(startVal)} ~ ${formatSalesDateDots(endVal)}`
+    : `최근 ${cfg.limit}${cfg.unitLabel}`;
+  if (rangeEl) rangeEl.innerText = `${rangeNote} · 입금확인·배송중·완료 주문 기준 · 한국 시간(Asia/Seoul) 기준`;
   listEl.innerHTML = "불러오는 중...";
   chartEl.innerHTML = "";
   if (totalEl) totalEl.innerText = "...";
   if (countEl) countEl.innerText = "...";
 
-  const { data, error } = await supabase.rpc("get_sales_stats", {
-    p_period: adminSalesPeriod,
-    p_limit: cfg.limit
-  });
+  const rpcParams = { p_period: adminSalesPeriod, p_limit: cfg.limit };
+  if (useRange) {
+    rpcParams.p_start_date = startVal;
+    rpcParams.p_end_date = endVal;
+  }
+  const { data, error } = await supabase.rpc("get_sales_stats", rpcParams);
   if (reqSeq !== adminSalesRequestSeq) return;
 
   if (error) {
@@ -1921,6 +1943,20 @@ function buildManagementMarkup() {
             <button type="button" class="btn btn-outline btn-sm admin-sales-period-btn" data-sales-period="month">월별</button>
           </div>
         </div>
+        <div class="admin-sales-filter">
+          <div class="form-group">
+            <label for="adminSalesStartDate">시작일</label>
+            <input type="date" id="adminSalesStartDate">
+          </div>
+          <div class="form-group">
+            <label for="adminSalesEndDate">종료일</label>
+            <input type="date" id="adminSalesEndDate">
+          </div>
+          <div class="admin-action-row">
+            <button type="button" id="loadAdminSalesBtn" class="btn btn-sm">조회</button>
+            <button type="button" id="resetAdminSalesRangeBtn" class="btn btn-outline btn-sm">초기화</button>
+          </div>
+        </div>
         <div class="admin-sales-summary">
           <div class="admin-sales-card">
             <div class="admin-sales-card-label">기간 내 매출 합계</div>
@@ -1988,6 +2024,15 @@ function bindManagementEvents(adminSec) {
         btn.classList.toggle("btn-outline", !isActive);
       });
       return loadAdminSalesStats(nextPeriod);
+    }
+
+    if (e.target.closest("#loadAdminSalesBtn")) return loadAdminSalesStats();
+    if (e.target.closest("#resetAdminSalesRangeBtn")) {
+      const startInput = document.getElementById("adminSalesStartDate");
+      const endInput = document.getElementById("adminSalesEndDate");
+      if (startInput) startInput.value = "";
+      if (endInput) endInput.value = "";
+      return loadAdminSalesStats();
     }
 
     if (e.target.closest("#refreshAdminBtn")) return refreshAdminAll();

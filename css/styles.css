@@ -1294,6 +1294,22 @@
       gap: 0.5rem;
       margin-bottom: 0.85rem;
     }
+    .admin-sales-filter {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 0.6rem;
+      margin-bottom: 0.85rem;
+    }
+    .admin-sales-filter .form-group { flex: 1 1 150px; min-width: 0; margin-bottom: 0; }
+    .admin-sales-filter input[type="date"] {
+      width: 100%;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid #cccccc;
+      background: #ffffff;
+      color: #000000;
+      font-size: 0.8rem;
+    }
     .admin-sales-summary {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1387,6 +1403,7 @@
       .admin-sales-summary { grid-template-columns: 1fr; }
       .admin-sales-chart { height: 120px; }
       .admin-sales-card-value { font-size: 1rem; }
+      .admin-sales-filter .form-group { flex: 1 1 100%; }
     }
 
     /* PDP */
