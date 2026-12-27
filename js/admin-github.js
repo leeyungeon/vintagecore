@@ -900,14 +900,31 @@ const VERCEL_SECURITY_CONFIG_JSON =
             { key: "X-Content-Type-Options", value: "nosniff" },
             { key: "X-Frame-Options", value: "DENY" },
             { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-            { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+            { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
+            { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
             {
               key: "Content-Security-Policy",
               value:
-                "default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
+                "default-src 'self' https://esm.sh https://*.supabase.co; script-src 'self' https://esm.sh; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: blob:; connect-src 'self' https://esm.sh https://*.supabase.co wss://*.supabase.co https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';"
             }
           ]
+        },
+        {
+          source: "/banner1.webp",
+          headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }]
+        },
+        {
+          source: "/banner2.webp",
+          headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }]
+        },
+        {
+          source: "/banner3.webp",
+          headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }]
         }
+      ],
+      redirects: [
+        { source: "/README.md", destination: "/", permanent: false },
+        { source: "/supabase_promo_banners.sql", destination: "/", permanent: false }
       ]
     },
     null,
@@ -1083,11 +1100,11 @@ function getAdminGroupThumbHtml(grp) {
   return `
     <div style="width:60px; height:60px; flex:0 0 60px; position:relative; border:1px solid #e5e5e5; border-radius:4px; background:#f7f7f7; overflow:hidden; display:flex; align-items:center; justify-content:center;">
       <img
+        class="admin-group-thumb-img"
         src="${escapeHtml(chosenUrl)}"
         alt="${escapeHtml(grp.name || "")}"
         loading="lazy"
         style="width:100%; height:100%; object-fit:cover; display:block;"
-        onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';"
       >
       <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; color:#888; font-size:0.65rem; font-weight:700; text-align:center; padding:2px;">${label}</span>
     </div>
@@ -1512,7 +1529,7 @@ export async function loadAdminOrders() {
   const container = document.getElementById("adminOrdersList");
   if (!container) return;
   if (error) {
-    container.innerHTML = `조회 오류: ${error.message}`;
+    container.innerHTML = `조회 오류: ${escapeHtml(error.message)}`;
     return;
   }
   if (!data || data.length === 0) {
@@ -1525,6 +1542,7 @@ export async function loadAdminOrders() {
   container.innerHTML = data
     .map((o) => {
       const safeOrderId = escapeHtml(String(o.id)).replace(/'/g, "&#39;");
+      const safeOrderNumber = escapeHtml(String(o.order_number || "")).replace(/'/g, "&#39;");
       const safeStatus = allowedStatuses.includes(o.status) ? o.status : "입금대기";
       const profileCustoms = o.user_id ? customsMap.get(String(o.user_id)) || "" : "";
       const displayCustoms = o.customs_id || o.customsId || profileCustoms || "-";
@@ -1536,10 +1554,11 @@ export async function loadAdminOrders() {
           <div>통관고유번호: <strong>${escapeHtml(displayCustoms)}</strong></div>
           ${renderItemsListHtml(o.items)}
           <div style="margin-top:0.5rem;">결제금액: ${Number(o.total_amount).toLocaleString()}원 / 상태: <strong>${escapeHtml(safeStatus)}</strong></div>
-          <div style="margin-top:0.5rem;">
+          <div style="margin-top:0.5rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
             <select class="admin-order-status-select" data-order-id="${safeOrderId}">
               ${allowedStatuses.map((st) => `<option value="${escapeHtml(st)}" ${safeStatus === st ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
             </select>
+            <button type="button" class="btn btn-danger btn-sm admin-order-delete-btn" data-order-id="${safeOrderId}" data-order-number="${safeOrderNumber}">주문 삭제</button>
           </div>
         </div>
       `;
@@ -1694,6 +1713,21 @@ async function updateOrderStatus(orderId, status) {
   }
   await loadAdminOrders();
   alert(`상태가 '${status}'(으)로 변경되었습니다.`);
+}
+
+async function deleteOrder(orderId, orderNumber = "") {
+  if (typeof window.syncAuthState === "function") await window.syncAuthState();
+  if (!store.currentUser || !store.adminProfile) return alert("권한이 없습니다.");
+  const label = orderNumber ? `주문번호 ${orderNumber}` : `주문 ID ${orderId}`;
+  if (!confirm(`${label} 주문을 삭제하시겠습니까?\n삭제한 주문은 되돌릴 수 없습니다.`)) return;
+  const { data, error } = await supabase.from("orders").delete().eq("id", orderId).select("id");
+  if (error) {
+    await loadAdminOrders();
+    return alert(`삭제 실패: ${error.message}`);
+  }
+  await loadAdminOrders();
+  if (!data || data.length === 0) return alert("삭제 권한이 없거나 이미 삭제된 주문입니다.");
+  alert(`${label} 주문이 삭제되었습니다.`);
 }
 
 export async function refreshAdminAll() {
@@ -1922,6 +1956,17 @@ function bindManagementEvents(adminSec) {
   if (!adminSec || adminSec.dataset.eventsBound === "true") return;
   adminSec.dataset.eventsBound = "true";
 
+  adminSec.addEventListener(
+    "error",
+    (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== "IMG" || !img.classList.contains("admin-group-thumb-img")) return;
+      img.style.display = "none";
+      if (img.nextElementSibling) img.nextElementSibling.style.display = "flex";
+    },
+    true
+  );
+
   adminSec.addEventListener("click", (e) => {
     if (!ensureAdminGate()) return;
 
@@ -2060,6 +2105,8 @@ function bindManagementEvents(adminSec) {
     if (saveVarBtn) return saveVariantEdit(saveVarBtn.dataset.productId);
     const delVarBtn = e.target.closest(".delete-variant-btn");
     if (delVarBtn) return deleteVariantProduct(delVarBtn.dataset.productId, delVarBtn.dataset.productName, delVarBtn.dataset.productSize);
+    const delOrderBtn = e.target.closest(".admin-order-delete-btn");
+    if (delOrderBtn) return deleteOrder(delOrderBtn.dataset.orderId, delOrderBtn.dataset.orderNumber);
   });
 
   adminSec.addEventListener("change", (e) => {

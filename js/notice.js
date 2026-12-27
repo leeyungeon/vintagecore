@@ -39,5 +39,9 @@
     }
   });
 
-  document.addEventListener('DOMContentLoaded', checkNoticeBoxes);
+  document.addEventListener('DOMContentLoaded', function() {
+    var btn = document.getElementById('enterShopBtn');
+    if (btn) btn.addEventListener('click', window.enterShop);
+    checkNoticeBoxes();
+  });
 })();

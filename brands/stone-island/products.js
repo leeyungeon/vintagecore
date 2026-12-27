@@ -47,39 +47,48 @@ window.VINTAGECORE_BRAND_PRODUCTS["STONE ISLAND"] = [
     "is_sold_out": false
   },
   {
-    "id": 1000,
-    "category": "HOODIES",
-    "name": "Stone Island Organic Cotton Fleece Regular-Fit Hooded Sweatshirt with Pouch Pocket Black",
+    "id": 1118,
+    "category": "LONGSLEEVES",
+    "name": "Stone Island Organic Cotton Fleece Crewneck Sweatshirt with Ribbed Details White",
     "price": 49900,
     "size": "S",
-    "img": "brands/stone-island/IMG_4399.jpeg",
+    "img": "brands/stone-island/img-my34171thfaa.jpg",
     "is_sold_out": false
   },
   {
-    "id": 1001,
-    "category": "HOODIES",
-    "name": "Stone Island Organic Cotton Fleece Regular-Fit Hooded Sweatshirt with Pouch Pocket Black",
+    "id": 1119,
+    "category": "LONGSLEEVES",
+    "name": "Stone Island Organic Cotton Fleece Crewneck Sweatshirt with Ribbed Details White",
     "price": 49900,
     "size": "M",
-    "img": "brands/stone-island/IMG_4399.jpeg",
+    "img": "brands/stone-island/img-my34171thfaa.jpg",
     "is_sold_out": false
   },
   {
-    "id": 1002,
-    "category": "HOODIES",
-    "name": "Stone Island Organic Cotton Fleece Regular-Fit Hooded Sweatshirt with Pouch Pocket Black",
+    "id": 1120,
+    "category": "LONGSLEEVES",
+    "name": "Stone Island Organic Cotton Fleece Crewneck Sweatshirt with Ribbed Details White",
     "price": 49900,
     "size": "L",
-    "img": "brands/stone-island/IMG_4399.jpeg",
+    "img": "brands/stone-island/img-my34171thfaa.jpg",
     "is_sold_out": false
   },
   {
-    "id": 1003,
-    "category": "HOODIES",
-    "name": "Stone Island Organic Cotton Fleece Regular-Fit Hooded Sweatshirt with Pouch Pocket Black",
+    "id": 1121,
+    "category": "LONGSLEEVES",
+    "name": "Stone Island Organic Cotton Fleece Crewneck Sweatshirt with Ribbed Details White",
     "price": 49900,
     "size": "XL",
-    "img": "brands/stone-island/IMG_4399.jpeg",
+    "img": "brands/stone-island/img-my34171thfaa.jpg",
+    "is_sold_out": false
+  },
+  {
+    "id": 1122,
+    "category": "LONGSLEEVES",
+    "name": "Stone Island Organic Cotton Fleece Crewneck Sweatshirt with Ribbed Details White",
+    "price": 49900,
+    "size": "2XL",
+    "img": "brands/stone-island/img-my34171thfaa.jpg",
     "is_sold_out": false
   }
 ];
