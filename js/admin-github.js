@@ -1723,6 +1723,130 @@ export async function loadAdminSalesStats(period = adminSalesPeriod) {
   `;
 }
 
+const ADMIN_MEMBER_PERIODS = {
+  day: { limit: 30, unitLabel: "일" },
+  week: { limit: 12, unitLabel: "주" },
+  month: { limit: 12, unitLabel: "개월" }
+};
+let adminMemberPeriod = "day";
+let adminMemberRequestSeq = 0;
+
+export async function loadAdminMemberStats(period = adminMemberPeriod) {
+  adminMemberPeriod = ADMIN_MEMBER_PERIODS[period] ? period : "day";
+  if (!ensureAdminGate()) return;
+  const cfg = ADMIN_MEMBER_PERIODS[adminMemberPeriod];
+  const listEl = document.getElementById("adminMembersList");
+  const chartEl = document.getElementById("adminMembersChart");
+  const totalEl = document.getElementById("adminMembersTotal");
+  const peakEl = document.getElementById("adminMembersPeak");
+  const rangeEl = document.getElementById("adminMembersRange");
+  const startInput = document.getElementById("adminMembersStartDate");
+  const endInput = document.getElementById("adminMembersEndDate");
+  const startVal = String(startInput?.value || "").trim();
+  const endVal = String(endInput?.value || "").trim();
+  const hasStart = SALES_DATE_PATTERN.test(startVal);
+  const hasEnd = SALES_DATE_PATTERN.test(endVal);
+  if (hasStart !== hasEnd) return alert("시작일과 종료일을 모두 선택해 주세요.");
+  if (hasStart && startVal > endVal) return alert("시작일은 종료일보다 늦을 수 없습니다.");
+  const useRange = hasStart && hasEnd;
+  if (!listEl || !chartEl) return;
+  const reqSeq = ++adminMemberRequestSeq;
+
+  const rangeNote = useRange
+    ? `${formatSalesDateDots(startVal)} ~ ${formatSalesDateDots(endVal)}`
+    : `최근 ${cfg.limit}${cfg.unitLabel}`;
+  if (rangeEl) rangeEl.innerText = `${rangeNote} · 관리자 계정 제외 · 한국 시간(Asia/Seoul) 기준`;
+  listEl.innerHTML = "불러오는 중...";
+  chartEl.innerHTML = "";
+  if (totalEl) totalEl.innerText = "...";
+  if (peakEl) peakEl.innerText = "...";
+
+  const rpcParams = { p_period: adminMemberPeriod, p_limit: cfg.limit };
+  if (useRange) {
+    rpcParams.p_start_date = startVal;
+    rpcParams.p_end_date = endVal;
+  }
+  const { data, error } = await supabase.rpc("get_member_stats", rpcParams);
+  if (reqSeq !== adminMemberRequestSeq) return;
+
+  if (error) {
+    const missingFn = error.code === "PGRST202" || /get_member_stats/i.test(String(error.message || ""));
+    if (totalEl) totalEl.innerText = "-";
+    if (peakEl) peakEl.innerText = "-";
+    listEl.innerHTML = missingFn
+      ? "회원 통계 함수를 찾을 수 없습니다. Supabase에서 <code>supabase_member_stats.sql</code>을 먼저 실행해 주세요."
+      : `조회 오류: ${escapeHtml(error.message || "알 수 없는 오류")}`;
+    return;
+  }
+
+  const rows = Array.isArray(data) ? data : [];
+  const totalMembers = rows.reduce((sum, r) => sum + Number(r.member_count || 0), 0);
+  if (totalEl) totalEl.innerText = `${totalMembers.toLocaleString("ko-KR")}명`;
+
+  let peakRow = null;
+  rows.forEach((r) => {
+    if (!peakRow || Number(r.member_count || 0) > Number(peakRow.member_count || 0)) peakRow = r;
+  });
+  const peakCount = Number(peakRow?.member_count || 0);
+  if (peakEl) {
+    peakEl.innerText =
+      peakCount > 0
+        ? `${formatSalesBucketFullLabel(adminMemberPeriod, peakRow.bucket_start)} · ${peakCount.toLocaleString("ko-KR")}명`
+        : "-";
+  }
+
+  if (rows.length === 0) {
+    chartEl.innerHTML = "";
+    listEl.innerHTML = "표시할 회원 데이터가 없습니다.";
+    return;
+  }
+
+  const maxCount = Math.max(...rows.map((r) => Number(r.member_count || 0)), 0);
+  chartEl.innerHTML = rows
+    .map((r) => {
+      const count = Number(r.member_count || 0);
+      const pct = maxCount > 0 ? Math.max(count > 0 ? 4 : 0, (count / maxCount) * 100) : 0;
+      const fullLabel = formatSalesBucketFullLabel(adminMemberPeriod, r.bucket_start);
+      const shortLabel = formatSalesBucketShortLabel(adminMemberPeriod, r.bucket_start);
+      const title = `${fullLabel} · 신규 가입 ${count.toLocaleString("ko-KR")}명`;
+      return `
+        <div class="admin-sales-bar-col" title="${escapeHtml(title)}">
+          <div class="admin-sales-bar-track">
+            <div class="admin-sales-bar ${count > 0 ? "" : "is-zero"}" style="height:${pct.toFixed(1)}%;"></div>
+          </div>
+          <span class="admin-sales-bar-label">${escapeHtml(shortLabel)}</span>
+        </div>
+      `;
+    })
+    .join("");
+
+  listEl.innerHTML = `
+    <table class="admin-sales-table">
+      <thead>
+        <tr>
+          <th>기간</th>
+          <th class="num">신규 가입자 수</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows
+          .slice()
+          .reverse()
+          .map((r) => {
+            const fullLabel = formatSalesBucketFullLabel(adminMemberPeriod, r.bucket_start);
+            return `
+              <tr>
+                <td>${escapeHtml(fullLabel)}</td>
+                <td class="num">${Number(r.member_count || 0).toLocaleString("ko-KR")}명</td>
+              </tr>
+            `;
+          })
+          .join("")}
+      </tbody>
+    </table>
+  `;
+}
+
 async function updateOrderStatus(orderId, status) {
   if (typeof window.syncAuthState === "function") await window.syncAuthState();
   if (!store.currentUser || !store.adminProfile) return alert("권한이 없습니다.");
@@ -1762,6 +1886,7 @@ export async function refreshAdminAll() {
   renderAdminStockList();
   await loadAdminOrders();
   await loadAdminSalesStats();
+  await loadAdminMemberStats();
 }
 
 function buildManagementMarkup() {
@@ -1779,6 +1904,7 @@ function buildManagementMarkup() {
       <button type="button" class="admin-tab-btn" data-admin-tab="stock" role="tab">재고 / 품절</button>
       <button type="button" class="admin-tab-btn" data-admin-tab="orders" role="tab">주문 내역</button>
       <button type="button" class="admin-tab-btn" data-admin-tab="sales" role="tab">매출 통계</button>
+      <button type="button" class="admin-tab-btn" data-admin-tab="members" role="tab">회원 통계</button>
     </div>
 
     <div class="admin-tab-pane active" data-admin-pane="banner">
@@ -1972,6 +2098,46 @@ function buildManagementMarkup() {
         <div id="adminSalesList" class="admin-sales-table-wrap">불러오는 중...</div>
       </div>
     </div>
+
+    <div class="admin-tab-pane" data-admin-pane="members">
+      <div class="admin-panel-box">
+        <div class="admin-sales-head">
+          <h3 class="sub-heading" style="margin:0; border:none; padding:0;">신규 가입 회원 통계</h3>
+          <div class="admin-action-row" role="group" aria-label="조회 기간">
+            <button type="button" class="btn btn-sm admin-members-period-btn active" data-members-period="day">일별</button>
+            <button type="button" class="btn btn-outline btn-sm admin-members-period-btn" data-members-period="week">주별</button>
+            <button type="button" class="btn btn-outline btn-sm admin-members-period-btn" data-members-period="month">월별</button>
+          </div>
+        </div>
+        <div class="admin-sales-filter">
+          <div class="form-group">
+            <label for="adminMembersStartDate">시작일</label>
+            <input type="date" id="adminMembersStartDate">
+          </div>
+          <div class="form-group">
+            <label for="adminMembersEndDate">종료일</label>
+            <input type="date" id="adminMembersEndDate">
+          </div>
+          <div class="admin-action-row">
+            <button type="button" id="loadAdminMembersBtn" class="btn btn-sm">조회</button>
+            <button type="button" id="resetAdminMembersRangeBtn" class="btn btn-outline btn-sm">초기화</button>
+          </div>
+        </div>
+        <div class="admin-sales-summary">
+          <div class="admin-sales-card">
+            <div class="admin-sales-card-label">기간 내 신규 가입</div>
+            <div class="admin-sales-card-value" id="adminMembersTotal">-</div>
+          </div>
+          <div class="admin-sales-card">
+            <div class="admin-sales-card-label">가장 많은 기간</div>
+            <div class="admin-sales-card-value" id="adminMembersPeak">-</div>
+          </div>
+        </div>
+        <p id="adminMembersRange" class="admin-sales-note">최근 30일 · 관리자 계정 제외 · 한국 시간(Asia/Seoul) 기준</p>
+        <div id="adminMembersChart" class="admin-sales-chart"></div>
+        <div id="adminMembersList" class="admin-sales-table-wrap">불러오는 중...</div>
+      </div>
+    </div>
   `;
 }
 
@@ -2012,6 +2178,7 @@ function bindManagementEvents(adminSec) {
       adminSec.querySelectorAll(".admin-tab-btn").forEach((b) => b.classList.toggle("active", b === tabBtn));
       adminSec.querySelectorAll(".admin-tab-pane").forEach((p) => p.classList.toggle("active", p.dataset.adminPane === targetTab));
       if (targetTab === "sales") loadAdminSalesStats();
+      if (targetTab === "members") loadAdminMemberStats();
       return;
     }
 
@@ -2033,6 +2200,26 @@ function bindManagementEvents(adminSec) {
       if (startInput) startInput.value = "";
       if (endInput) endInput.value = "";
       return loadAdminSalesStats();
+    }
+
+    const memberPeriodBtn = e.target.closest(".admin-members-period-btn");
+    if (memberPeriodBtn) {
+      const nextPeriod = memberPeriodBtn.dataset.membersPeriod || "day";
+      adminSec.querySelectorAll(".admin-members-period-btn").forEach((btn) => {
+        const isActive = btn === memberPeriodBtn;
+        btn.classList.toggle("active", isActive);
+        btn.classList.toggle("btn-outline", !isActive);
+      });
+      return loadAdminMemberStats(nextPeriod);
+    }
+
+    if (e.target.closest("#loadAdminMembersBtn")) return loadAdminMemberStats();
+    if (e.target.closest("#resetAdminMembersRangeBtn")) {
+      const startInput = document.getElementById("adminMembersStartDate");
+      const endInput = document.getElementById("adminMembersEndDate");
+      if (startInput) startInput.value = "";
+      if (endInput) endInput.value = "";
+      return loadAdminMemberStats();
     }
 
     if (e.target.closest("#refreshAdminBtn")) return refreshAdminAll();
