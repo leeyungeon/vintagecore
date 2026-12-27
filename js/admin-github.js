@@ -1547,6 +1547,141 @@ export async function loadAdminOrders() {
     .join("");
 }
 
+const ADMIN_SALES_PERIODS = {
+  day: { limit: 30, unitLabel: "일" },
+  week: { limit: 12, unitLabel: "주" },
+  month: { limit: 12, unitLabel: "개월" }
+};
+let adminSalesPeriod = "day";
+let adminSalesRequestSeq = 0;
+
+function formatSalesKrw(value) {
+  return `₩${Math.max(0, Math.round(Number(value || 0))).toLocaleString("ko-KR")}`;
+}
+
+function parseSalesBucketDate(startStr) {
+  const parts = String(startStr || "").split("-").map((n) => parseInt(n, 10));
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return null;
+  return { y: parts[0], m: parts[1], d: parts[2] };
+}
+
+function formatSalesBucketFullLabel(period, startStr) {
+  const p = parseSalesBucketDate(startStr);
+  if (!p) return String(startStr || "");
+  const mm = String(p.m).padStart(2, "0");
+  const dd = String(p.d).padStart(2, "0");
+  if (period === "month") return `${p.y}.${mm}`;
+  if (period === "week") {
+    const start = new Date(Date.UTC(p.y, p.m - 1, p.d));
+    const end = new Date(Date.UTC(p.y, p.m - 1, p.d + 6));
+    return `${start.getUTCMonth() + 1}/${start.getUTCDate()} ~ ${end.getUTCMonth() + 1}/${end.getUTCDate()}`;
+  }
+  return `${p.y}.${mm}.${dd}`;
+}
+
+function formatSalesBucketShortLabel(period, startStr) {
+  const p = parseSalesBucketDate(startStr);
+  if (!p) return "";
+  const mm = String(p.m).padStart(2, "0");
+  if (period === "month") return `${String(p.y).slice(-2)}.${mm}`;
+  return `${p.m}/${p.d}`;
+}
+
+export async function loadAdminSalesStats(period = adminSalesPeriod) {
+  adminSalesPeriod = ADMIN_SALES_PERIODS[period] ? period : "day";
+  if (!ensureAdminGate()) return;
+  const cfg = ADMIN_SALES_PERIODS[adminSalesPeriod];
+  const listEl = document.getElementById("adminSalesList");
+  const chartEl = document.getElementById("adminSalesChart");
+  const totalEl = document.getElementById("adminSalesTotal");
+  const countEl = document.getElementById("adminSalesOrderCount");
+  const rangeEl = document.getElementById("adminSalesRange");
+  if (!listEl || !chartEl) return;
+  const reqSeq = ++adminSalesRequestSeq;
+
+  if (rangeEl) rangeEl.innerText = `최근 ${cfg.limit}${cfg.unitLabel} · 취소 주문 제외 · 한국 시간(Asia/Seoul) 기준`;
+  listEl.innerHTML = "불러오는 중...";
+  chartEl.innerHTML = "";
+  if (totalEl) totalEl.innerText = "...";
+  if (countEl) countEl.innerText = "...";
+
+  const { data, error } = await supabase.rpc("get_sales_stats", {
+    p_period: adminSalesPeriod,
+    p_limit: cfg.limit
+  });
+  if (reqSeq !== adminSalesRequestSeq) return;
+
+  if (error) {
+    const missingFn = error.code === "PGRST202" || /get_sales_stats/i.test(String(error.message || ""));
+    if (totalEl) totalEl.innerText = "-";
+    if (countEl) countEl.innerText = "-";
+    listEl.innerHTML = missingFn
+      ? "매출 통계 함수를 찾을 수 없습니다. Supabase에서 <code>supabase_sales_stats.sql</code>을 먼저 실행해 주세요."
+      : `조회 오류: ${escapeHtml(error.message || "알 수 없는 오류")}`;
+    return;
+  }
+
+  const rows = Array.isArray(data) ? data : [];
+  const totalSales = rows.reduce((sum, r) => sum + Number(r.total_amount || 0), 0);
+  const totalOrders = rows.reduce((sum, r) => sum + Number(r.order_count || 0), 0);
+  if (totalEl) totalEl.innerText = formatSalesKrw(totalSales);
+  if (countEl) countEl.innerText = `${totalOrders.toLocaleString("ko-KR")}건`;
+
+  if (rows.length === 0) {
+    chartEl.innerHTML = "";
+    listEl.innerHTML = "표시할 매출 데이터가 없습니다.";
+    return;
+  }
+
+  const maxAmount = Math.max(...rows.map((r) => Number(r.total_amount || 0)), 0);
+  chartEl.innerHTML = rows
+    .map((r) => {
+      const amount = Number(r.total_amount || 0);
+      const count = Number(r.order_count || 0);
+      const pct = maxAmount > 0 ? Math.max(amount > 0 ? 4 : 0, (amount / maxAmount) * 100) : 0;
+      const fullLabel = formatSalesBucketFullLabel(adminSalesPeriod, r.bucket_start);
+      const shortLabel = formatSalesBucketShortLabel(adminSalesPeriod, r.bucket_start);
+      const title = `${fullLabel} · ${formatSalesKrw(amount)} · ${count}건`;
+      return `
+        <div class="admin-sales-bar-col" title="${escapeHtml(title)}">
+          <div class="admin-sales-bar-track">
+            <div class="admin-sales-bar ${amount > 0 ? "" : "is-zero"}" style="height:${pct.toFixed(1)}%;"></div>
+          </div>
+          <span class="admin-sales-bar-label">${escapeHtml(shortLabel)}</span>
+        </div>
+      `;
+    })
+    .join("");
+
+  listEl.innerHTML = `
+    <table class="admin-sales-table">
+      <thead>
+        <tr>
+          <th>기간</th>
+          <th class="num">주문 건수</th>
+          <th class="num">매출 합계</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows
+          .slice()
+          .reverse()
+          .map((r) => {
+            const fullLabel = formatSalesBucketFullLabel(adminSalesPeriod, r.bucket_start);
+            return `
+              <tr>
+                <td>${escapeHtml(fullLabel)}</td>
+                <td class="num">${Number(r.order_count || 0).toLocaleString("ko-KR")}건</td>
+                <td class="num">${formatSalesKrw(r.total_amount)}</td>
+              </tr>
+            `;
+          })
+          .join("")}
+      </tbody>
+    </table>
+  `;
+}
+
 async function updateOrderStatus(orderId, status) {
   if (typeof window.syncAuthState === "function") await window.syncAuthState();
   if (!store.currentUser || !store.adminProfile) return alert("권한이 없습니다.");
@@ -1570,6 +1705,7 @@ export async function refreshAdminAll() {
   });
   renderAdminStockList();
   await loadAdminOrders();
+  await loadAdminSalesStats();
 }
 
 function buildManagementMarkup() {
@@ -1586,6 +1722,7 @@ function buildManagementMarkup() {
       <button type="button" class="admin-tab-btn" data-admin-tab="productAdd" role="tab">상품 등록 / 저장소</button>
       <button type="button" class="admin-tab-btn" data-admin-tab="stock" role="tab">재고 / 품절</button>
       <button type="button" class="admin-tab-btn" data-admin-tab="orders" role="tab">주문 내역</button>
+      <button type="button" class="admin-tab-btn" data-admin-tab="sales" role="tab">매출 통계</button>
     </div>
 
     <div class="admin-tab-pane active" data-admin-pane="banner">
@@ -1739,6 +1876,32 @@ function buildManagementMarkup() {
     <div class="admin-tab-pane" data-admin-pane="orders">
       <div id="adminOrdersList">불러오는 중...</div>
     </div>
+
+    <div class="admin-tab-pane" data-admin-pane="sales">
+      <div class="admin-panel-box">
+        <div class="admin-sales-head">
+          <h3 class="sub-heading" style="margin:0; border:none; padding:0;">매출 통계</h3>
+          <div class="admin-action-row" role="group" aria-label="조회 기간">
+            <button type="button" class="btn btn-sm admin-sales-period-btn active" data-sales-period="day">일별</button>
+            <button type="button" class="btn btn-outline btn-sm admin-sales-period-btn" data-sales-period="week">주별</button>
+            <button type="button" class="btn btn-outline btn-sm admin-sales-period-btn" data-sales-period="month">월별</button>
+          </div>
+        </div>
+        <div class="admin-sales-summary">
+          <div class="admin-sales-card">
+            <div class="admin-sales-card-label">기간 내 매출 합계</div>
+            <div class="admin-sales-card-value" id="adminSalesTotal">-</div>
+          </div>
+          <div class="admin-sales-card">
+            <div class="admin-sales-card-label">주문 건수</div>
+            <div class="admin-sales-card-value" id="adminSalesOrderCount">-</div>
+          </div>
+        </div>
+        <p id="adminSalesRange" class="admin-sales-note">최근 30일 · 취소 주문 제외 · 한국 시간(Asia/Seoul) 기준</p>
+        <div id="adminSalesChart" class="admin-sales-chart"></div>
+        <div id="adminSalesList" class="admin-sales-table-wrap">불러오는 중...</div>
+      </div>
+    </div>
   `;
 }
 
@@ -1767,7 +1930,19 @@ function bindManagementEvents(adminSec) {
       const targetTab = tabBtn.dataset.adminTab;
       adminSec.querySelectorAll(".admin-tab-btn").forEach((b) => b.classList.toggle("active", b === tabBtn));
       adminSec.querySelectorAll(".admin-tab-pane").forEach((p) => p.classList.toggle("active", p.dataset.adminPane === targetTab));
+      if (targetTab === "sales") loadAdminSalesStats();
       return;
+    }
+
+    const salesPeriodBtn = e.target.closest(".admin-sales-period-btn");
+    if (salesPeriodBtn) {
+      const nextPeriod = salesPeriodBtn.dataset.salesPeriod || "day";
+      adminSec.querySelectorAll(".admin-sales-period-btn").forEach((btn) => {
+        const isActive = btn === salesPeriodBtn;
+        btn.classList.toggle("active", isActive);
+        btn.classList.toggle("btn-outline", !isActive);
+      });
+      return loadAdminSalesStats(nextPeriod);
     }
 
     if (e.target.closest("#refreshAdminBtn")) return refreshAdminAll();

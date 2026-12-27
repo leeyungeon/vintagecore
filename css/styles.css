@@ -1286,6 +1286,108 @@
       background: #ffffff;
       color: #000000;
     }
+    .admin-sales-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .admin-sales-summary {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+    .admin-sales-card {
+      border: 1px solid #000000;
+      background: #ffffff;
+      padding: 0.75rem 0.9rem;
+    }
+    .admin-sales-card-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #555555;
+      margin-bottom: 0.3rem;
+    }
+    .admin-sales-card-value {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #000000;
+      word-break: break-all;
+    }
+    .admin-sales-note {
+      font-size: 0.72rem;
+      color: #555555;
+      margin: 0 0 0.6rem;
+    }
+    .admin-sales-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 150px;
+      padding: 0.6rem 0.5rem 0.35rem;
+      border: 1px solid #e5e5e5;
+      background: #ffffff;
+      overflow-x: auto;
+      margin-bottom: 0.85rem;
+    }
+    .admin-sales-bar-col {
+      flex: 1 0 20px;
+      min-width: 20px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 3px;
+    }
+    .admin-sales-bar-track {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .admin-sales-bar {
+      width: 70%;
+      max-width: 30px;
+      background: #000000;
+    }
+    .admin-sales-bar.is-zero { background: #e5e5e5; min-height: 2px; }
+    .admin-sales-bar-label {
+      font-size: 0.56rem;
+      color: #666666;
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .admin-sales-table-wrap { overflow-x: auto; }
+    .admin-sales-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      background: #ffffff;
+    }
+    .admin-sales-table th,
+    .admin-sales-table td {
+      border-bottom: 1px solid #e5e5e5;
+      padding: 0.45rem 0.55rem;
+      text-align: left;
+    }
+    .admin-sales-table th {
+      background: #f4f1ea;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+    .admin-sales-table th.num,
+    .admin-sales-table td.num { text-align: right; white-space: nowrap; }
+    @media (max-width: 720px) {
+      .admin-sales-summary { grid-template-columns: 1fr; }
+      .admin-sales-chart { height: 120px; }
+      .admin-sales-card-value { font-size: 1rem; }
+    }
 
     /* PDP */
     #productDetail {
