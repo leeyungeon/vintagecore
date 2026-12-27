@@ -586,11 +586,6 @@ export async function completeOrder() {
       };
     });
   }
-  const totalAmount = authoritativeItems.reduce(
-    (sum, item) => sum + Math.max(0, Number(item.price || 0)) * Math.max(1, Number(item.qty || 1)),
-    0
-  );
-
   const customsIdVal = String(eff.customsId || "").trim().toUpperCase().slice(0, 30);
   const { error: rpcError } = await supabase.rpc("create_verified_order", {
     p_order_number: orderNumber,
@@ -602,25 +597,7 @@ export async function completeOrder() {
     p_items: authoritativeItems,
     p_customs_id: customsIdVal
   });
-
-  let error = null;
-  if (rpcError) {
-    if (!store.usingFallbackProducts) return alert(`주문 검증 처리에 실패했습니다: ${rpcError.message}`);
-    const insRes = await supabase.from("orders").insert({
-      order_number: orderNumber,
-      user_id: store.currentUser.id,
-      customer_name: String(eff.name || depositor).slice(0, 80),
-      customer_phone: String(eff.phone || "").slice(0, 40),
-      customer_address: String(eff.address || "").slice(0, 240),
-      refund_account: String(eff.refundAccount || "").slice(0, 100),
-      depositor_name: depositor.slice(0, 80),
-      total_amount: totalAmount,
-      items: authoritativeItems
-    });
-    error = insRes.error;
-  }
-
-  if (error) return alert(`주문 저장 실패: ${error.message}`);
+  if (rpcError) return alert(`주문 검증 처리에 실패했습니다: ${rpcError.message}`);
 
   alert(`주문이 접수되었습니다!\n주문번호: ${orderNumber}\n안내된 계좌로 입금해 주세요.`);
   store.cart = [];
