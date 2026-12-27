@@ -1730,6 +1730,25 @@ const ADMIN_MEMBER_PERIODS = {
 };
 let adminMemberPeriod = "day";
 let adminMemberRequestSeq = 0;
+const ADMIN_MEMBER_LIST_LIMIT = 100;
+const ADMIN_MEMBER_LIST_NOTE = "가입일 최신순 · 한국 시간(Asia/Seoul) 기준";
+
+function formatMemberJoinedAt(value) {
+  if (!value) return "-";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "-";
+  const parts = new Intl.DateTimeFormat("ko-KR", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(date);
+  const pick = (type) => parts.find((p) => p.type === type)?.value || "";
+  return `${pick("year")}.${pick("month")}.${pick("day")} ${pick("hour")}:${pick("minute")}`;
+}
 
 export async function loadAdminMemberStats(period = adminMemberPeriod) {
   adminMemberPeriod = ADMIN_MEMBER_PERIODS[period] ? period : "day";
@@ -1740,6 +1759,8 @@ export async function loadAdminMemberStats(period = adminMemberPeriod) {
   const totalEl = document.getElementById("adminMembersTotal");
   const peakEl = document.getElementById("adminMembersPeak");
   const rangeEl = document.getElementById("adminMembersRange");
+  const usersEl = document.getElementById("adminMembersUsers");
+  const usersNoteEl = document.getElementById("adminMembersUsersNote");
   const startInput = document.getElementById("adminMembersStartDate");
   const endInput = document.getElementById("adminMembersEndDate");
   const startVal = String(startInput?.value || "").trim();
@@ -1760,14 +1781,23 @@ export async function loadAdminMemberStats(period = adminMemberPeriod) {
   chartEl.innerHTML = "";
   if (totalEl) totalEl.innerText = "...";
   if (peakEl) peakEl.innerText = "...";
+  if (usersEl) usersEl.innerHTML = "불러오는 중...";
+  if (usersNoteEl) usersNoteEl.innerText = ADMIN_MEMBER_LIST_NOTE;
 
   const rpcParams = { p_period: adminMemberPeriod, p_limit: cfg.limit };
   if (useRange) {
     rpcParams.p_start_date = startVal;
     rpcParams.p_end_date = endVal;
   }
-  const { data, error } = await supabase.rpc("get_member_stats", rpcParams);
+  const listParams = { ...rpcParams, p_list_limit: ADMIN_MEMBER_LIST_LIMIT };
+  const [statsRes, membersRes] = await Promise.all([
+    supabase.rpc("get_member_stats", rpcParams),
+    supabase.rpc("get_new_members", listParams)
+  ]);
   if (reqSeq !== adminMemberRequestSeq) return;
+  const { data, error } = statsRes;
+  const membersData = membersRes?.data;
+  const membersError = membersRes?.error;
 
   if (error) {
     const missingFn = error.code === "PGRST202" || /get_member_stats/i.test(String(error.message || ""));
@@ -1776,6 +1806,11 @@ export async function loadAdminMemberStats(period = adminMemberPeriod) {
     listEl.innerHTML = missingFn
       ? "회원 통계 함수를 찾을 수 없습니다. Supabase에서 <code>supabase_member_stats.sql</code>을 먼저 실행해 주세요."
       : `조회 오류: ${escapeHtml(error.message || "알 수 없는 오류")}`;
+    if (usersEl) {
+      usersEl.innerHTML = missingFn
+        ? "회원 통계 함수를 찾을 수 없습니다. Supabase에서 <code>supabase_member_stats.sql</code>을 먼저 실행해 주세요."
+        : `조회 오류: ${escapeHtml(error.message || "알 수 없는 오류")}`;
+    }
     return;
   }
 
@@ -1793,6 +1828,52 @@ export async function loadAdminMemberStats(period = adminMemberPeriod) {
       peakCount > 0
         ? `${formatSalesBucketFullLabel(adminMemberPeriod, peakRow.bucket_start)} · ${peakCount.toLocaleString("ko-KR")}명`
         : "-";
+  }
+
+  const memberRows = Array.isArray(membersData) ? membersData : [];
+  if (membersError) {
+    const missingListFn = membersError.code === "PGRST202" || /get_new_members/i.test(String(membersError.message || ""));
+    if (usersEl) {
+      usersEl.innerHTML = missingListFn
+        ? "회원 목록 함수를 찾을 수 없습니다. Supabase에서 <code>supabase_member_stats.sql</code>을 다시 실행해 주세요."
+        : `조회 오류: ${escapeHtml(membersError.message || "알 수 없는 오류")}`;
+    }
+  } else if (usersEl) {
+    if (usersNoteEl) {
+      usersNoteEl.innerText = `신규 가입 회원 ${memberRows.length.toLocaleString("ko-KR")}명${
+        memberRows.length >= ADMIN_MEMBER_LIST_LIMIT ? ` (최근 ${ADMIN_MEMBER_LIST_LIMIT}명까지 표시)` : ""
+      } · ${ADMIN_MEMBER_LIST_NOTE}`;
+    }
+    usersEl.innerHTML =
+      memberRows.length === 0
+        ? "기간 내 신규 가입 회원이 없습니다."
+        : `
+    <table class="admin-sales-table">
+      <thead>
+        <tr>
+          <th>가입일 (한국 시간)</th>
+          <th>이름</th>
+          <th>이메일</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${memberRows
+          .map((m) => {
+            const joinedLabel = formatMemberJoinedAt(m.joined_at);
+            const memberName = String(m.name || "").trim() || "-";
+            const memberEmail = String(m.email || "").trim() || "-";
+            return `
+              <tr>
+                <td class="admin-member-date">${escapeHtml(joinedLabel)}</td>
+                <td>${escapeHtml(memberName)}</td>
+                <td class="admin-member-email">${escapeHtml(memberEmail)}</td>
+              </tr>
+            `;
+          })
+          .join("")}
+      </tbody>
+    </table>
+  `;
   }
 
   if (rows.length === 0) {
@@ -2136,6 +2217,9 @@ function buildManagementMarkup() {
         <p id="adminMembersRange" class="admin-sales-note">최근 30일 · 관리자 계정 제외 · 한국 시간(Asia/Seoul) 기준</p>
         <div id="adminMembersChart" class="admin-sales-chart"></div>
         <div id="adminMembersList" class="admin-sales-table-wrap">불러오는 중...</div>
+        <h4 class="admin-members-subtitle">신규 가입 회원 목록</h4>
+        <p id="adminMembersUsersNote" class="admin-sales-note">가입일 최신순 · 한국 시간(Asia/Seoul) 기준</p>
+        <div id="adminMembersUsers" class="admin-sales-table-wrap">불러오는 중...</div>
       </div>
     </div>
   `;

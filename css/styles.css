@@ -1399,6 +1399,14 @@
     }
     .admin-sales-table th.num,
     .admin-sales-table td.num { text-align: right; white-space: nowrap; }
+    .admin-members-subtitle {
+      margin: 1.2rem 0 0.35rem;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: #000000;
+    }
+    .admin-sales-table td.admin-member-date { white-space: nowrap; }
+    .admin-sales-table td.admin-member-email { word-break: break-all; }
     @media (max-width: 720px) {
       .admin-sales-summary { grid-template-columns: 1fr; }
       .admin-sales-chart { height: 120px; }
