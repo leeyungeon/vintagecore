@@ -1618,7 +1618,7 @@ export async function loadAdminSalesStats(period = adminSalesPeriod) {
   if (!listEl || !chartEl) return;
   const reqSeq = ++adminSalesRequestSeq;
 
-  if (rangeEl) rangeEl.innerText = `최근 ${cfg.limit}${cfg.unitLabel} · 취소 주문 제외 · 한국 시간(Asia/Seoul) 기준`;
+  if (rangeEl) rangeEl.innerText = `최근 ${cfg.limit}${cfg.unitLabel} · 입금확인·배송중·완료 주문 기준 · 한국 시간(Asia/Seoul) 기준`;
   listEl.innerHTML = "불러오는 중...";
   chartEl.innerHTML = "";
   if (totalEl) totalEl.innerText = "...";
@@ -1931,7 +1931,7 @@ function buildManagementMarkup() {
             <div class="admin-sales-card-value" id="adminSalesOrderCount">-</div>
           </div>
         </div>
-        <p id="adminSalesRange" class="admin-sales-note">최근 30일 · 취소 주문 제외 · 한국 시간(Asia/Seoul) 기준</p>
+        <p id="adminSalesRange" class="admin-sales-note">최근 30일 · 입금확인·배송중·완료 주문 기준 · 한국 시간(Asia/Seoul) 기준</p>
         <div id="adminSalesChart" class="admin-sales-chart"></div>
         <div id="adminSalesList" class="admin-sales-table-wrap">불러오는 중...</div>
       </div>

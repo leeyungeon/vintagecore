@@ -1,6 +1,6 @@
 -- VINTAGECORE 매출 통계(일별/주별/월별) Supabase 집계 함수 및 인덱스
 -- public.orders 테이블을 기간별로 합산합니다.
--- 취소(status = '취소') 주문은 매출과 주문 건수에서 제외합니다.
+-- 매출과 주문 건수에는 입금확인·배송중·완료 상태 주문만 포함합니다. (입금대기, 취소 제외)
 -- 기간 구분은 한국 시간(Asia/Seoul) 기준이며, 주별은 월요일 시작입니다.
 
 -- 기간 조회용 인덱스
@@ -64,7 +64,7 @@ begin
       coalesce(sum(greatest(coalesce(o.total_amount, 0), 0)), 0)::bigint as total_amount
     from public.orders o
     where o.created_at >= (v_start_date::timestamp at time zone 'Asia/Seoul')
-      and coalesce(o.status, '') <> '취소'
+      and o.status in ('입금확인', '배송중', '완료')
     group by 1
   )
   select
